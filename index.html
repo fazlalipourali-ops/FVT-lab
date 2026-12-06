@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FVT · Voice Lab</title>
 <meta name="theme-color" content="#050509">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FVT Lab">
 <style>
 /* VOICE: premium vocal research laboratory — precise, calm, confident
    IDEA: a lab instrument panel: dark bench, glowing traces, readouts in mono
@@ -93,6 +100,51 @@ nav.tabs svg{width:23px;height:23px}
 .meter .l{font-size:12px;color:var(--mute)}.meter .v{font:500 22px Mono;direction:ltr;text-align:start}
 [dir=rtl] .meter .v{text-align:right}
 .meter .bar{height:6px;border-radius:3px;background:#1A2030;margin-top:6px;overflow:hidden}.meter .bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .1s}
+.lbar{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.lspecf{height:260px;margin-top:8px;background:#05050A}
+.lph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mute);font:400 14px Vaz,Int,sans-serif;direction:rtl}
+[lang=en] .lph{direction:ltr}
+.recb{position:absolute;top:8px;right:8px;font:500 12px Mono;color:#fff;background:var(--pink);padding:3px 8px;border-radius:8px;box-shadow:0 0 14px #FF3DAA88}
+.trace{height:130px}
+body.focus header.top,body.focus nav.tabs,body.focus .hideF{display:none!important}
+body.focus main{padding:10px 10px 20px}
+body.focus .live{padding:12px}
+body.focus .readout .nt{font-size:48px}
+body.focus .lspecf{height:calc(100vh - 400px);min-height:240px}
+@media (orientation:landscape) and (max-height:500px){body.focus .lspecf{height:calc(100vh - 205px);min-height:150px}body.focus .lbar{margin-top:4px}body.focus .ctl .btn{min-height:42px}body.focus .trace,body.focus .cents,body.focus .xland{display:none}body.focus .readout .nt{font-size:30px}}
+.wavef{height:58px;margin-bottom:6px}.lwavef{height:54px;margin-top:10px;background:#05050A}.lpsdf{height:120px;margin-top:8px;background:#05050A}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chip-btn{font:500 12px Mono;padding:6px 10px;border-radius:10px;border:1px solid #D4AF5A66;color:#D4AF5A;background:#16130A;direction:ltr}
+.chip-btn.add{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.hint{font-size:12px;color:var(--mute)}
+.seg.wide{display:flex}.seg.wide button{flex:1;height:38px;font-size:13px}
+.pals{display:flex;gap:10px}.pal{flex:1;height:44px;border-radius:12px;border:2px solid transparent}.pal.on{border-color:var(--ink);box-shadow:0 0 14px #ffffff33}
+body.focus .lpsdf{height:90px}
+.live.ontarget{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 34px #46D19A55}
+.tgp{margin-top:12px;padding:12px;border-radius:16px;background:#07090F;border:1px solid var(--line);font-family:Vaz,Int,sans-serif}
+.chips2{flex-wrap:wrap;margin-top:6px}.chips2 button{font:400 12px Vaz,Int,sans-serif;height:32px}
+.tgmeter{margin-top:10px}.tgbig{font:500 30px Mono;text-align:center}.tgbar{height:8px;border-radius:4px;background:#1A2030;overflow:hidden;margin:6px 0;direction:ltr}.tgbar i{display:block;height:100%;width:0;border-radius:4px;transition:width .12s}
+.tgrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}.tgb{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);font:500 20px Mono}.tgv{min-width:76px;text-align:center;font-size:18px}
+.atts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;justify-content:center}.att{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid var(--pink);color:var(--pink)}.att.ok{border-color:var(--ok);color:var(--ok)}
+.refspecf{height:96px;margin-top:6px;background:#05050A}
+.singp{margin-top:12px}.singst{font:900 48px Unb;text-align:center;color:var(--pink);text-shadow:0 0 20px #FF3DAA88;margin:8px 0}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:4px 0 10px}.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.score{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.score b{font-size:34px;color:var(--ok)}.score span{font-size:13px;color:var(--mute)}
+.cmpspec{height:120px}.tagab{position:absolute;top:6px;right:8px;font:900 12px Unb;padding:2px 8px;border-radius:8px;color:#05050A}.tagab.a{background:var(--blue)}.tagab.b{background:var(--pink)}
+.take.isref{border-color:#D4AF5A66}.iconbtn.star{color:var(--gold)}.tk-act{display:grid;grid-template-columns:repeat(2,40px);gap:0;flex:none}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}.task.pass{border-color:#46D19A88}.task.fail{border-color:#FF3DAA66}
+.task .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.task p{margin:4px 0 0;font-size:14px;color:#B9C3D2}
+.tres{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}.task.pass .badge{color:var(--ok)}.task.fail .badge{color:var(--pink)}
+.report{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}.rp-head{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.rp-cr{flex:1;min-width:0;text-align:right}.tv{font-variant-numeric:tabular-nums}
+.rp-lv{font:900 15px Est,Int,sans-serif;margin:18px 0 4px}.sign{display:flex;justify-content:space-between;margin-top:30px;padding-top:30px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
+@media print{body{background:#fff!important;color:#000}header.top,nav.tabs,.noprint,.splash{display:none!important}main{padding:0}.report{border:0;background:#fff;color:#000}.report .hint,.report .disc{color:#444}#stname{border:0;background:#fff;color:#000;font-size:18px;padding:0}table.cmp td,table.cmp th{border-color:#ccc}}
+.crit{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.9}.crit>span:first-child{color:var(--gold)}
+.coachbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.credit{margin-top:8px;padding:10px;border-radius:12px;border:1px dashed #D4AF5A66;background:#16130A}.crrow{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;margin:4px 0}.crrow span:first-child{flex:1}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.plan{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:4px}.plan b{font:900 15px Est,Int,sans-serif}.plan .pr{font-size:13px;color:var(--gold)}.plan small{font-size:11px;color:var(--mute)}
+.warnbar{background:#2A2416;color:#E8C878;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px;text-align:center}
+.srcsel{margin:6px 0 8px}.srcsel .seg{margin-top:4px}.srcsel .seg button{font:400 13px Vaz,Int,sans-serif}.srcsel .hint{display:block;margin-top:6px;line-height:1.8}
 .fallback{border:1.5px dashed var(--line);border-radius:18px;padding:16px;margin-top:14px;font-size:14px;color:var(--mute)}
 .fallback b{color:var(--ink);display:block;margin-bottom:4px}
 </style>
@@ -443,7 +495,7 @@ function livePitch(buf, sr) {
 
 // synthetic demo voice: sung vowel /a/ with glide and vibrato
 function synth(opts) {
-  const o = Object.assign({ sr: 44100, dur: 4.5, f0a: 196, f0b: 262, vib: 30, breath: 0.015, jit: 0.003, F: [750, 1150, 2700, 3400] }, opts || {});
+  const o = Object.assign({ att: 0.06, sr: 44100, dur: 4.5, f0a: 196, f0b: 262, vib: 30, breath: 0.015, jit: 0.003, F: [750, 1150, 2700, 3400] }, opts || {});
   const n = Math.floor(o.sr * o.dur), src = new Float32Array(n);
   let ph = 0, rnd = 1;
   const rand = () => { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647 - 0.5; };
@@ -456,7 +508,7 @@ function synth(opts) {
     ph += f / o.sr;
     if (ph >= 1) { ph -= 1; pjit = rand() * 2 * o.jit; }
     const g = ph < 0.4 ? 0.5 - 0.5 * Math.cos(Math.PI * ph / 0.4) : ph < 0.6 ? Math.cos(Math.PI * (ph - 0.4) / 0.4) : 0;
-    const env = Math.min(1, t / 0.06) * Math.min(1, (o.dur - t) / 0.15);
+    const env = Math.min(1, t / o.att) * Math.min(1, (o.dur - t) / 0.15);
     src[i] = env * (g + o.breath * rand() * 8 * (0.3 + g));
   }
   let y = new Float32Array(n);
@@ -509,6 +561,10 @@ const ICON = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   del: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  target: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  exam: '<path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 };
 const svg = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICON[k]}</svg>`;
@@ -520,7 +576,10 @@ function dbAll() { return new Promise(res => { if (!idb) return res([...mem.valu
 function dbPut(r) { mem.set(r.id, r); return new Promise(res => { if (!idb) return res(); try { const tx = idb.transaction('takes', 'readwrite'); tx.objectStore('takes').put(r); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); } }); }
 function dbDel(id) { mem.delete(id); return new Promise(res => { if (!idb) return res(); try { const tx = idb.transaction('takes', 'readwrite'); tx.objectStore('takes').delete(id); tx.oncomplete = res; tx.onerror = res; } catch (e) { res(); } }); }
 
-const S = { view: 'lab', takes: [], cur: null, A: null, B: null, busy: null, fmax: 5000, showF0: true, cursor: 0, playing: false, renaming: null, confirmDel: null, open: {}, live: null, liveErr: null, msg: null };
+let SET = { pal: 'fvt', range: 'auto', recMax: 60, marks: [] };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('fvt-set') || '{}')); } catch (e) {}
+const saveSet = () => { try { localStorage.setItem('fvt-set', JSON.stringify(SET)); } catch (e) {} };
+const S = { view: 'lab', py: null, fmt: false, peak: false, showLvl: true, lpeak: true, takes: [], cur: null, A: null, B: null, busy: null, fmax: 5000, showF0: true, cursor: 0, playing: false, renaming: null, confirmDel: null, open: {}, live: null, liveErr: null, msg: null, lfmax: 5000, focus: false };
 const cache = new Map(); // id -> {res, buf}
 let actx = null; const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
 
@@ -531,17 +590,18 @@ async function decode(bytes) {
   for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / b.numberOfChannels; }
   return { buf: b, mono: m, sr: b.sampleRate };
 }
-async function importBytes(bytes, name) {
-  S.busy = { p: 0, name }; if (S.view !== 'studio') go('studio'); else render();
+async function importBytes(bytes, name, opt) {
+  opt = opt || {};
+  S.busy = { p: 0, name }; if (!opt.stay) { if (S.view !== 'studio') go('studio'); else render(); }
   try {
     const dec = await decode(bytes);
     const res = await D.analyze(dec.mono, dec.sr, p => { S.busy.p = p; const i = document.querySelector('.busy .pb i'); if (i) i.style.width = (p * 100).toFixed(0) + '%'; });
     const id = 't' + Date.now().toString(36);
-    const rec = { id, name, at: Date.now(), dur: res.dur, bytes, stats: res.stats, f0: Array.from(res.f0, v => Math.round(v * 10) / 10), ltas: res.ltas.map(v => Math.round(v * 10) / 10) };
+    const rec = { id, name, at: Date.now(), dur: res.dur, bytes, mime: opt.mime || '', ref: !!opt.ref, stats: res.stats, f0: Array.from(res.f0, v => Math.round(v * 10) / 10), ltas: res.ltas.map(v => Math.round(v * 10) / 10) };
     await dbPut(rec); cache.set(id, { res, buf: dec.buf });
-    S.takes.unshift(rec); S.cur = id; S.cursor = 0; S.busy = null; go('analysis');
+    S.takes.unshift(rec); S.busy = null; if (opt.stay) { return rec; } S.cur = id; S.cursor = 0; go('analysis'); return rec;
   } catch (e) {
-    S.busy = null; S.msg = e && e.message === 'silent' ? t('در این فایل صدایی پیدا نشد.', 'No sound found in this file.') : t('این فایل باز نشد. یک فایل صوتی دیگر (m4a، mp3، wav) امتحان کن.', 'This file could not be opened. Try another audio file (m4a, mp3, wav).'); render();
+    S.busy = null; if (opt.stay) { S.examMsg = t('این ضبط تحلیل نشد؛ دوباره امتحان کن.', 'This take could not be analysed; try again.'); render(); return null; } S.msg = e && e.message === 'silent' ? t('در این فایل صدایی پیدا نشد.', 'No sound found in this file.') : t('این فایل باز نشد. یک فایل صوتی دیگر (m4a، mp3، wav) امتحان کن.', 'This file could not be opened. Try another audio file (m4a, mp3, wav).'); render();
   }
 }
 async function ensure(id) {
@@ -573,11 +633,15 @@ function fit(cv, draw) {
   const ro = new ResizeObserver(() => { const r = fig.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr); draw(); });
   ro.observe(fig); ros.push(ro);
 }
-const LUT = (() => { const st = [[0, [5, 5, 9]], [0.35, [14, 32, 80]], [0.6, [79, 184, 245]], [0.82, [255, 61, 170]], [1, [255, 245, 250]]], o = new Uint8ClampedArray(256 * 3);
-  for (let i = 0; i < 256; i++) { const x = i / 255; let k = 0; while (k < st.length - 2 && x > st[k + 1][0]) k++; const [a, ca] = st[k], [b, cb] = st[k + 1], f = (x - a) / (b - a); for (let j = 0; j < 3; j++) o[i * 3 + j] = ca[j] + (cb[j] - ca[j]) * f; } return o; })();
+const mkLUT = st => { const o = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) { const x = i / 255; let k = 0; while (k < st.length - 2 && x > st[k + 1][0]) k++; const [a, ca] = st[k], [b, cb] = st[k + 1], f = (x - a) / (b - a); for (let j = 0; j < 3; j++) o[i * 3 + j] = ca[j] + (cb[j] - ca[j]) * f; } return o; };
+const PALS = { fvt: mkLUT([[0, [5, 5, 9]], [0.35, [14, 32, 80]], [0.6, [79, 184, 245]], [0.82, [255, 61, 170]], [1, [255, 245, 250]]]),
+  gray: mkLUT([[0, [4, 4, 6]], [0.45, [60, 62, 70]], [0.8, [190, 192, 200]], [1, [255, 255, 255]]]),
+  heat: mkLUT([[0, [4, 2, 6]], [0.4, [90, 10, 30]], [0.65, [230, 70, 20]], [0.85, [255, 200, 40]], [1, [255, 255, 230]]]) };
+let LUT = PALS[SET.pal] || PALS.fvt;
 const specImg = new Map();
 function specBitmap(id, res, fmax) {
-  const key = id + fmax; if (specImg.has(key)) return specImg.get(key);
+  const key = id + fmax + SET.pal; if (specImg.has(key)) return specImg.get(key);
   const nb = Math.round(fmax / (D.SR / 512)), W = Math.min(res.frames, 2400), step = res.frames / W;
   const cv = document.createElement('canvas'); cv.width = Math.max(1, W); cv.height = nb; const g = cv.getContext('2d'), im = g.createImageData(cv.width, nb);
   for (let x = 0; x < W; x++) { const fr = Math.floor(x * step); for (let b = 0; b < nb; b++) { const v = res.spec[fr * res.bins + b], p = ((nb - 1 - b) * W + x) * 4; im.data[p] = LUT[v * 3]; im.data[p + 1] = LUT[v * 3 + 1]; im.data[p + 2] = LUT[v * 3 + 2]; im.data[p + 3] = 255; } }
@@ -585,18 +649,34 @@ function specBitmap(id, res, fmax) {
 }
 function txt(g, s, x, y, col, size, align) { g.fillStyle = col; g.font = `500 ${size}px Mono, monospace`; g.textAlign = align || 'left'; g.fillText(s, x, y); }
 
+/* ---------- measurement helpers ---------- */
+const binDb = v => v * 90 / 255 - 100;
+function peakOf(res) { if (res._peak) return res._peak; const pk = new Float32Array(res.bins).fill(-100); for (let i = 0; i < res.frames; i++) for (let b = 0; b < res.bins; b++) { const v = binDb(res.spec[i * res.bins + b]); if (v > pk[b]) pk[b] = v; } return (res._peak = pk); }
+function fmtTrack(res) { if (res._fmt) return res._fmt; const out = []; for (let i = 0; i < res.frames; i += 4) out.push(res.f0[i] ? D.sliceAt(res.x16, i).formants : null); return (res._fmt = out); }
+function drawMarksH(g, W, H, fmax, dpr) { SET.marks.filter(m => m < fmax).forEach(m => { const y = H - m / fmax * H; g.strokeStyle = '#D4AF5A'; g.lineWidth = 1.5 * dpr; g.setLineDash([6 * dpr, 5 * dpr]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); txt(g, m + ' Hz', W - 6 * dpr, y - 4 * dpr, '#D4AF5A', 10 * dpr, 'right'); }); }
+const hzLabel = f => Math.round(f) + ' Hz · ' + D.note(f).name;
+
 /* ---------- live lab ---------- */
+async function getTabAudio() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw Object.assign(new Error('nodisp'), { code: 'nodisp' });
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, selfBrowserSurface: 'exclude', systemAudio: 'include', surfaceSwitching: 'include' });
+  const at = st.getAudioTracks(); st.getVideoTracks().forEach(x => x.stop());
+  if (!at.length) throw Object.assign(new Error('noaudio'), { code: 'noaudio' });
+  return new MediaStream(at);
+}
 async function startLive() {
   S.liveErr = null;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const stream = S.srcMode === 'tab' ? await getTabAudio() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const c = ac(); await (c.resume && c.resume());
     const srcN = c.createMediaStreamSource(stream), an = c.createAnalyser(); an.fftSize = 2048; srcN.connect(an);
-    S.live = { stream, an, buf: new Float32Array(2048), hist: [], rec: null, chunks: [], last: { f0: 0, db: -90, clarity: 0 } };
-    render(); liveLoop();
-  } catch (e) { S.liveErr = true; render(); }
+    const an2 = c.createAnalyser(); an2.fftSize = 4096; an2.smoothingTimeConstant = 0; an2.minDecibels = -105; an2.maxDecibels = -25; srcN.connect(an2);
+    S.live = { stream, an, an2, fd: new Uint8Array(an2.frequencyBinCount), buf: new Float32Array(2048), hist: [], lhist: [], rec: null, chunks: [], last: { f0: 0, db: -90, clarity: 0 } };
+    try { S.live.wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+    render(); liveLoop(); const sec = document.querySelector('.live'); sec && sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (e) { S.liveErr = (e && e.code) || true; render(); }
 }
-function stopLive() { if (!S.live) return; try { S.live.rec && S.live.rec.state !== 'inactive' && S.live.rec.stop(); } catch (e) {} S.live.stream.getTracks().forEach(x => x.stop()); cancelAnimationFrame(S.live.raf); S.live = null; }
+function stopLive() { if (!S.live) return; if (S.sing && S.sing.on) { try { S.sing.src && S.sing.src.stop(); } catch (e) {} S.sing.on = false; } try { S.live.wake && S.live.wake.release(); } catch (e) {} setFocus(false); try { S.live.rec && S.live.rec.state !== 'inactive' && S.live.rec.stop(); } catch (e) {} S.live.stream.getTracks().forEach(x => x.stop()); cancelAnimationFrame(S.live.raf); S.live = null; }
 function liveLoop() {
   const lv = S.live; if (!lv) return;
   lv.an.getFloatTimeDomainData(lv.buf);
@@ -607,8 +687,47 @@ function liveLoop() {
   const lvB = $('#lvbar'), lvV = $('#lvv'), clB = $('#clbar'), clV = $('#clv');
   if (lvB) { const p = clamp((r.db + 60) / 60, 0, 1); lvB.style.width = p * 100 + '%'; lvB.style.background = p > .92 ? 'var(--pink)' : 'var(--blue)'; lvV.textContent = r.db.toFixed(0) + ' dBFS'; }
   if (clB) { const c = r.f0 ? clamp(r.clarity || 0, 0, 1) : 0; clB.style.width = c * 100 + '%'; clB.style.background = 'var(--ok)'; clV.textContent = r.f0 ? Math.round(c * 100) + '%' : '–'; }
-  drawLiveTrace(); lv.raf = requestAnimationFrame(liveLoop);
+  lv.lhist.push(r.db); if (lv.lhist.length > 480) lv.lhist.shift();
+  liveRing(); targetTick(r); singTick(r);
+  drawLiveSpec(r.f0); drawLiveWave(); drawLivePSD(); if (S.sing && S.sing.on) drawSingTrace(); else drawLiveTrace();
+  if (lv.rec && lv.rec.state === 'recording' && (performance.now() - lv.recAt) / 1000 >= SET.recMax) liveRecord();
+  const rb = $('#recbadge'); if (rb) { if (lv.rec && lv.rec.state === 'recording') { const t0 = (performance.now() - lv.recAt) / 1000; rb.style.display = ''; rb.textContent = 'REC ' + String(Math.floor(t0 / 60)).padStart(2, '0') + ':' + String(Math.floor(t0 % 60)).padStart(2, '0'); } else rb.style.display = 'none'; }
+  lv.raf = requestAnimationFrame(liveLoop);
 }
+function drawLiveSpec(f0) {
+  const cv = $('#lspec'), ov = $('#lspecov'), lv = S.live; if (!cv || !lv) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height; if (W < 4 || H < 4) return;
+  const step = Math.max(1, Math.round(W / 420)), fmax = S.lfmax, binHz = ac().sampleRate / 4096;
+  g.drawImage(cv, -step, 0);
+  lv.an2.getByteFrequencyData(lv.fd);
+  const col = g.createImageData(step, H);
+  for (let y = 0; y < H; y++) { const f = (1 - (y + 0.5) / H) * fmax, v = lv.fd[Math.min(lv.fd.length - 1, Math.round(f / binHz))]; for (let x = 0; x < step; x++) { const q = (y * step + x) * 4; col.data[q] = LUT[v * 3]; col.data[q + 1] = LUT[v * 3 + 1]; col.data[q + 2] = LUT[v * 3 + 2]; col.data[q + 3] = 255; } }
+  g.putImageData(col, W - step, 0);
+  const dpr = W / cv.clientWidth;
+  if (f0 && f0 < fmax) { g.fillStyle = '#FFFFFF'; g.fillRect(W - step, H - f0 / fmax * H - 1.5 * dpr, step, 3 * dpr); }
+  if (ov) { const o = ov.getContext('2d'), OW = ov.width, OH = ov.height; o.clearRect(0, 0, OW, OH); drawMarksH(o, OW, OH, fmax, dpr);
+    [500, 1000, 2000, 3000, 4000, 6000, 8000].filter(f => f < fmax).forEach(f => { const y = OH - f / fmax * OH; o.fillStyle = '#ffffff1f'; o.fillRect(0, y, OW, 1); txt(o, f >= 1000 ? f / 1000 + 'k' : String(f), 4 * dpr, y - 3 * dpr, '#9AA6BF', 10 * dpr); });
+    if (f0 && f0 < fmax) { const y = OH - f0 / fmax * OH; o.fillStyle = '#4FB8F5'; o.shadowColor = '#4FB8F5'; o.shadowBlur = 12 * dpr; o.beginPath(); o.arc(OW - 7 * dpr, y, 5 * dpr, 0, 7); o.fill(); o.shadowBlur = 0; txt(o, D.note(f0).name, OW - 16 * dpr, y - 8 * dpr, '#EAF2FA', 11 * dpr, 'right'); } }
+}
+function drawLiveWave() {
+  const cv = $('#lwave'), lv = S.live; if (!cv || !lv) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, b = lv.buf, dpr = W / cv.clientWidth;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#141A28'; g.fillRect(0, H / 2, W, 1);
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 1.5 * dpr; g.beginPath();
+  let st = 0; for (let i = 1; i < b.length / 2; i++) if (b[i - 1] < 0 && b[i] >= 0) { st = i; break; }
+  const n = Math.min(b.length - st, 1024); for (let i = 0; i < n; i++) { const x = i / n * W, y = H / 2 - b[st + i] * H * 0.45 / Math.max(0.05, lv.pk || 0.05); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  let m = 0; for (let i = 0; i < b.length; i++) m = Math.max(m, Math.abs(b[i])); lv.pk = Math.max(m, (lv.pk || 0) * 0.97);
+}
+function drawLivePSD() {
+  const cv = $('#lpsd'), lv = S.live; if (!cv || !lv) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = W / cv.clientWidth, fd = lv.fd, binHz = ac().sampleRate / 4096, fmax = S.lfmax, nb = Math.min(fd.length, Math.round(fmax / binHz));
+  g.clearRect(0, 0, W, H); if (!lv.peak || lv.peak.length !== fd.length) lv.peak = new Uint8Array(fd.length);
+  [1000, 2000, 3000, 4000, 6000].filter(f => f < fmax).forEach(f => { const x = f / fmax * W; g.fillStyle = '#141A28'; g.fillRect(x, 0, 1, H); txt(g, f / 1000 + 'k', x + 3 * dpr, H - 3 * dpr, '#5B6680', 10 * dpr); });
+  SET.marks.filter(m => m < fmax).forEach(m => { const x = m / fmax * W; g.fillStyle = '#D4AF5A'; g.fillRect(x - dpr / 2, 0, dpr, H); });
+  const Y = v => H - 12 * dpr - v / 255 * (H - 16 * dpr);
+  if (S.lpeak) { for (let k = 0; k < nb; k++) if (fd[k] > lv.peak[k]) lv.peak[k] = fd[k]; g.strokeStyle = '#D4AF5A'; g.lineWidth = 1.2 * dpr; g.beginPath(); for (let k = 0; k < nb; k++) { const x = k / nb * W; k ? g.lineTo(x, Y(lv.peak[k])) : g.moveTo(x, Y(lv.peak[k])); } g.stroke(); }
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 1.6 * dpr; g.beginPath(); for (let k = 0; k < nb; k++) { const x = k / nb * W; k ? g.lineTo(x, Y(fd[k])) : g.moveTo(x, Y(fd[k])); } g.stroke();
+  g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = '#4FB8F514'; g.fill();
+}
+function setFocus(on) { S.focus = !!on; document.body.classList.toggle('focus', S.focus); const b = $('#focusbtn'); if (b) b.textContent = S.focus ? t('خروج از تمام‌صفحه', 'Exit full screen') : t('تمام‌صفحه', 'Full screen'); }
 function drawLiveTrace() {
   const cv = $('#livecv'); if (!cv || !S.live) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, h = S.live.hist;
   g.clearRect(0, 0, W, H);
@@ -617,14 +736,15 @@ function drawLiveTrace() {
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 2.5 * dpr; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * dpr; g.beginPath(); let pen = false;
   h.forEach((v, i) => { const x = i / 479 * W; if (!Number.isFinite(v)) { pen = false; return; } const y = H - (v - lo) / (hi - lo) * H; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
   g.stroke(); g.shadowBlur = 0;
+  if (S.showLvl) { const lh = S.live.lhist; g.strokeStyle = '#FF3DAA99'; g.lineWidth = 1.5 * dpr; g.beginPath(); let pn = false; lh.forEach((v, i) => { const x = i / 479 * W, y = H - clamp((v + 60) / 60, 0, 1) * H; pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; }); g.stroke(); }
 }
 function liveRecord() {
   const lv = S.live; if (!lv) return;
   if (lv.rec && lv.rec.state === 'recording') { lv.rec.stop(); return; }
   try {
-    lv.chunks = []; lv.rec = new MediaRecorder(lv.stream);
+    lv.chunks = []; lv.rec = new MediaRecorder(lv.stream); lv.recAt = performance.now();
     lv.rec.ondataavailable = e => e.data.size && lv.chunks.push(e.data);
-    lv.rec.onstop = async () => { const b = new Blob(lv.chunks, { type: lv.rec.mimeType }); const bytes = await b.arrayBuffer(); stopLive(); importBytes(bytes, nextName()); };
+    lv.rec.onstop = async () => { const b = new Blob(lv.chunks, { type: lv.rec.mimeType }); const bytes = await b.arrayBuffer(); const mime = lv.rec.mimeType, nm = S.srcMode === 'tab' ? t('کلاس ', 'Class ') + new Date().toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB') + ' · ' + faN(S.takes.length + 1) : nextName(); stopLive(); importBytes(bytes, nm, { mime }); };
     lv.rec.start(); const rb = $('#liverec'); if (rb) { rb.classList.add('on'); rb.innerHTML = svg('stop', 40); }
   } catch (e) { S.msg = t('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.'); render(); }
 }
@@ -635,26 +755,39 @@ const R = {};
 R.lab = () => {
   TT.textContent = t('آزمایشگاه صدا', 'Voice laboratory');
   const lv = S.live;
-  return `<div class="eye">FVT voice laboratory</div><h2 class="h-title"><span class="b">${t('صدایت', 'See')}</span> ${t('را', 'your')} <span class="p">${t('ببین', 'voice')}</span></h2>
-  <p class="lead">${t('زیر و بمی، نت، بلندی و وضوح صدایت را لحظه‌به‌لحظه ببین.', 'Watch your pitch, note, level and clarity as you sing or speak.')}</p>
+  return `<div class="hideF"><div class="eye">FVT voice laboratory</div><h2 class="h-title"><span class="b">${t('صدایت', 'See')}</span> ${t('را', 'your')} <span class="p">${t('ببین', 'voice')}</span></h2>
+  <p class="lead">${t('هنگام خواندن، طیف‌نگار زنده، نت، بلندی و وضوح صدایت را همان لحظه ببین.', 'See the live spectrogram, note, level and clarity while you sing.')}</p></div>
   <section class="live" style="direction:ltr">
    <div class="readout"><span class="nt" id="nt">${lv ? '–' : 'A3'}</span><span class="hz mono" id="hz">${lv ? '— <small>Hz</small>' : '220.0 <small>Hz</small>'}</span></div>
    <div class="cents"><div class="scale"></div><div class="needle" id="needle"></div><div class="lb"><span>−50¢</span><span>0</span><span>+50¢</span></div></div>
+   ${lv ? targetPanel() : ''}
+   ${lv && S.sing && S.sing.ref ? `<div class="lbar"><span class="eye">Reference · ${esc((S.takes.find(x => x.id === S.sing.ref) || {}).name || '')}</span></div><div class="fig refspecf"><canvas id="refspec"></canvas><canvas id="refspecov"></canvas></div>` : ''}
+   <div class="lbar"><span class="eye">Live spectrogram</span><div class="seg"><button class="${S.lfmax === 3000 ? 'on' : ''}" data-lf="3000">3k</button><button class="${S.lfmax === 5000 ? 'on' : ''}" data-lf="5000">5k</button><button class="${S.lfmax === 8000 ? 'on' : ''}" data-lf="8000">8k</button></div></div>
+   <div class="fig lwavef xland"><canvas id="lwave"></canvas></div>
+   <div class="fig lspecf">${lv ? '' : `<div class="lph">${t('بعد از «شروع با میکروفون»، طیف صدایت اینجا زنده رسم می‌شود.', 'After “Start with microphone”, your spectrum is drawn here live.')}</div>`}<canvas id="lspec"></canvas><canvas id="lspecov"></canvas><span class="recb" id="recbadge" style="display:none">REC</span></div>
+   <div class="lbar xland"><span class="eye">Spectrum · peak hold</span><div class="seg"><button class="${S.lpeak ? 'on' : ''}" data-a="lpeak">PEAK</button><button data-a="lpeakclr">CLR</button></div></div>
+   <div class="fig lpsdf xland"><canvas id="lpsd"></canvas></div>
+   <div class="lbar xland"><span class="eye">Pitch · <span style="color:var(--pink)">level</span></span><div class="seg"><button class="${S.showLvl ? 'on' : ''}" data-a="lvlt">dB</button></div></div>
    <div class="trace"><canvas id="livecv"></canvas></div>
-   <div class="meters" dir="${L === 'fa' ? 'rtl' : 'ltr'}"><div class="meter"><div class="l">${t('بلندی', 'Level')}</div><div class="v" id="lvv">–</div><div class="bar"><i id="lvbar"></i></div></div>
+   <div class="meters hideF" dir="${L === 'fa' ? 'rtl' : 'ltr'}"><div class="meter"><div class="l">${t('بلندی', 'Level')}</div><div class="v" id="lvv">–</div><div class="bar"><i id="lvbar"></i></div></div>
    <div class="meter"><div class="l">${t('وضوح لحظه‌ای', 'Live clarity')}</div><div class="v" id="clv">–</div><div class="bar"><i id="clbar"></i></div></div></div>
   </section>
-  ${lv ? `<div class="row" style="margin-top:4px"><button class="btn ghost" data-a="livestop">${svg('stop', 18)}${t('توقف', 'Stop')}</button><button class="btn solid" id="liverec" data-a="liverec">${svg('mic', 20)}${t('ضبط برای تحلیل', 'Record for analysis')}</button></div>`
-  : `<button class="btn wide pink" data-a="live" style="margin-top:4px">${svg('mic', 20)}${t('شروع با میکروفون', 'Start with microphone')}</button>`}
-  ${S.liveErr ? `<div class="fallback"><b>${t('میکروفون زنده اینجا در دسترس نیست', 'Live microphone is not available here')}</b>${t('این پیش‌نمایش اجازه‌ی میکروفون ندارد؛ در نسخه‌ی نصبی FVT فعال می‌شود. تا آن موقع در استودیو با ضبط‌کننده‌ی گوشی ضبط کن و تحلیل کامل بگیر.', 'This preview cannot use the microphone; it works in the installed FVT app. Meanwhile, record in the Studio with your phone’s recorder and get the full analysis.')}<div style="height:10px"></div><button class="btn sm" data-go="studio">${t('رفتن به استودیو', 'Open Studio')}</button></div>` : ''}
-  <div class="panel" style="margin-top:14px"><div class="eye">Quick start</div>
-  <p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('۱. یک «آ» کشیده و راحت بخوان یا ضبط کن. ۲. در «تحلیل» طیف‌نگار، منحنی زیر و بمی و شاخص‌ها را ببین. ۳. بعد از تمرین دوباره ضبط کن و در «مقایسه» قبل و بعد را کنار هم بگذار.', '1. Sing or record a comfortable sustained “ah”. 2. Open Analysis for the spectrogram, pitch curve and measures. 3. Record again after practice and put before and after side by side in Compare.')}</p></div>`;
+  ${lv ? `<div class="row ctl" style="margin-top:4px"><button class="btn ghost" data-a="livestop">${svg('stop', 18)}${t('توقف', 'Stop')}</button><button class="btn solid" id="liverec" data-a="liverec">${svg('mic', 20)}${t('ضبط برای تحلیل', 'Record for analysis')}</button></div>
+  ${singPanel()}
+  <button class="btn wide ghost sm" id="focusbtn" data-a="focus" style="margin-top:10px">${S.focus ? t('خروج از تمام‌صفحه', 'Exit full screen') : t('تمام‌صفحه', 'Full screen')}</button>`
+  : `<div class="srcsel"><span class="hint">${t('منبع صدا', 'Audio source')}</span><div class="seg wide"><button class="${S.srcMode !== 'tab' ? 'on' : ''}" data-src="mic">${t('میکروفون', 'Microphone')}</button><button class="${S.srcMode === 'tab' ? 'on' : ''}" data-src="tab">${t('کلاس آنلاین (گوگل میت)', 'Online class (Google Meet)')}</button></div>
+  ${S.srcMode === 'tab' ? `<p class="hint">${t('روی کامپیوتر و با Chrome: در پنجره‌ی بعد، تب گوگل میت را انتخاب کن و «Share tab audio» را روشن بگذار. بعد همین صفحه را در میت Share کن. برای دقت بیشتر، از هنرجو بخواه حذف نویز میت را خاموش کند.', 'On a computer with Chrome: in the next window choose the Google Meet tab and keep “Share tab audio” on. Then share this page in Meet. For better accuracy, ask the student to turn off Meet noise cancellation.')}</p>` : ''}</div>
+  <button class="btn wide pink" data-a="live" style="margin-top:4px">${svg('mic', 20)}${S.srcMode === 'tab' ? t('شروع با صدای کلاس', 'Start with class audio') : t('شروع با میکروفون', 'Start with microphone')}</button>`}
+  ${S.liveErr ? `<div class="fallback"><b>${S.liveErr === 'nodisp' ? t('این دستگاه گرفتن صدای تب را پشتیبانی نمی‌کند', 'This device cannot capture tab audio') : S.liveErr === 'noaudio' ? t('صدای تب انتخاب نشد', 'No tab audio was shared') : t('میکروفون در دسترس نیست', 'Microphone is not available')}</b>${S.liveErr === 'nodisp' ? t('صدای کلاس آنلاین فقط روی کامپیوتر با Chrome یا Edge کار می‌کند.', 'Online-class audio works only on a computer with Chrome or Edge.') : S.liveErr === 'noaudio' ? t('دوباره شروع کن، تب گوگل میت را انتخاب کن و تیک «Share tab audio» را روشن بگذار.', 'Start again, choose the Google Meet tab and keep “Share tab audio” ticked.') : t('اجازه‌ی میکروفون را در تنظیمات مرورگر برای این سایت روشن کن، یا در استودیو با ضبط‌کننده‌ی گوشی ضبط کن.', 'Allow the microphone for this site in your browser settings, or record in the Studio with your phone’s recorder.')}<div style="height:10px"></div><button class="btn sm" data-go="studio">${t('رفتن به استودیو', 'Open Studio')}</button></div>` : ''}
+  <div class="panel hideF" style="margin-top:14px"><div class="eye">Quick start</div>
+  <p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('۱. «شروع با میکروفون» را بزن و بخوان؛ طیف‌نگار و نت همان لحظه رسم می‌شوند. ۲. برای تحلیل کامل «ضبط برای تحلیل» را بزن. ۳. برای دید بزرگ‌تر «تمام‌صفحه» را بزن یا گوشی را افقی بگیر.', '1. Tap “Start with microphone” and sing; the spectrogram and note are drawn as you sing. 2. Tap “Record for analysis” for the full analysis. 3. Tap “Full screen” or turn the phone sideways for a bigger view.')}</p></div>`;
 };
 R.studio = () => {
   TT.textContent = t('استودیوی ضبط', 'Recording studio');
   return `${S.busy ? `<div class="busy">${svg('spark', 22)}<div style="flex:1"><div style="font-size:14px">${t('در حال تحلیل', 'Analysing')} · ${esc(S.busy.name)}</div><div class="pb"><i style="width:${(S.busy.p * 100).toFixed(0)}%"></i></div></div></div>` : ''}
   ${S.msg ? `<div class="fallback" style="border-color:var(--pink);margin:0 0 12px">${esc(S.msg)}</div>` : ''}
-  <section class="rec"><label class="recbtn" for="cap" role="button" aria-label="${t('ضبط تازه', 'New recording')}">${svg('mic', 46)}</label>
+  ${!LICS.ok ? `<div class="fallback" style="margin:0 0 12px">${t('اشتراک فعال نیست؛ ضبط‌های قبلی را می‌توانی گوش بدهی و دانلود کنی.', 'No active subscription; you can still download your previous takes.')} <button class="btn sm" data-go="lock">${t('اشتراک', 'Subscribe')}</button></div>` : ''}
+  <section class="rec" ${LICS.ok ? '' : 'hidden'}><label class="recbtn" for="cap" role="button" aria-label="${t('ضبط تازه', 'New recording')}">${svg('mic', 46)}</label>
   <b>${t('ضبط تازه', 'New recording')}</b><small>${t('ضبط‌کننده‌ی گوشی باز می‌شود؛ بعد از ضبط، فایل خودکار تحلیل می‌شود. برای جیتر و شیمر یک واکه‌ی کشیده‌ی ۳ ثانیه‌ای بخوان.', 'Your phone’s recorder opens; the file is analysed when you finish. For jitter and shimmer, sing a steady vowel for 3 seconds.')}</small>
   <input type="file" id="cap" accept="audio/*" capture hidden><input type="file" id="pick" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" hidden>
   <div class="row" style="width:100%;margin-top:16px"><label class="btn ghost sm" for="pick" role="button">${svg('file', 18)}${t('انتخاب فایل', 'Choose file')}</label><button class="btn ghost sm" data-a="demo">${svg('spark', 18)}${t('نمونه‌های نمایشی', 'Demo takes')}</button></div></section>
@@ -667,10 +800,11 @@ function takeRow(r) {
   const when = d.toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString(L === 'fa' ? 'fa-IR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
   if (S.renaming === r.id) return `<div class="take"><div class="mid"><div class="ren"><input id="renin" value="${esc(r.name)}" maxlength="40" aria-label="${t('نام ضبط', 'Take name')}"><button class="btn sm" data-a="rensave" data-id="${r.id}">${t('ذخیره', 'Save')}</button></div></div></div>`;
   if (S.confirmDel === r.id) return `<div class="take" style="border-color:var(--pink)"><div class="mid"><b>${t('حذف شود؟', 'Delete this take?')} ${esc(r.name)}</b></div><button class="btn sm ghost" data-a="delno">${t('نه', 'No')}</button><button class="btn sm pink" data-a="delyes" data-id="${r.id}">${t('حذف', 'Delete')}</button></div>`;
-  return `<div class="take"><button class="ic" data-open="${r.id}" aria-label="${t('تحلیل', 'Analyse')}">${svg('wave', 24)}</button>
+  return `<div class="take ${r.ref ? 'isref' : ''}"><button class="ic" data-open="${r.id}" aria-label="${t('تحلیل', 'Analyse')}">${svg('wave', 24)}</button>
   <button class="mid" data-open="${r.id}" style="text-align:start"><b>${esc(r.name)}</b><span class="meta">${when} · <span class="mono">${r.dur.toFixed(1)} s</span></span>
   <span class="chips"><span class="chip">${D.note(s.f0med).name}</span><span class="chip">CPP ${fx(s.cpp)}</span>${Number.isFinite(s.jitter) ? `<span class="chip p">Jit ${fx(s.jitter, 2)}%</span>` : ''}</span></button>
-  <button class="iconbtn" data-a="ren" data-id="${r.id}" aria-label="${t('تغییر نام', 'Rename')}">${svg('edit')}</button><button class="iconbtn" data-a="del" data-id="${r.id}" aria-label="${t('حذف', 'Delete')}">${svg('del')}</button></div>`;
+  <span class="tk-act"><button class="iconbtn ${r.ref ? 'star' : ''}" data-a="refx" data-id="${r.id}" aria-label="${t('مرجع', 'Reference')}">${svg('star')}</button><button class="iconbtn" data-a="dl" data-id="${r.id}" aria-label="${t('دانلود', 'Download')}">${svg('dl')}</button>
+  <button class="iconbtn" data-a="ren" data-id="${r.id}" aria-label="${t('تغییر نام', 'Rename')}">${svg('edit')}</button><button class="iconbtn" data-a="del" data-id="${r.id}" aria-label="${t('حذف', 'Delete')}">${svg('del')}</button></span></div>`;
 }
 const selTake = (id, v) => `<select class="sel" data-sel="${v}" aria-label="${t('انتخاب ضبط', 'Choose take')}">${S.takes.map(r => `<option value="${r.id}" ${r.id === id ? 'selected' : ''}>${esc(r.name)} · ${r.dur.toFixed(1)}s</option>`).join('')}</select>`;
 const METRICS = [
@@ -693,13 +827,15 @@ R.analysis = () => {
   const r = S.takes.find(x => x.id === S.cur), s = r.stats, o = cache.get(r.id);
   const on = s.onset;
   return `${selTake(S.cur, 'cur')}
-  <div class="figbar"><h3>${t('طیف‌نگار', 'Spectrogram')}</h3><div class="seg"><button class="${S.fmax === 5000 ? 'on' : ''}" data-fmax="5000">5k</button><button class="${S.fmax === 8000 ? 'on' : ''}" data-fmax="8000">8k</button><button class="${S.showF0 ? 'on' : ''}" data-a="f0t">F0</button></div></div>
+  <div class="figbar"><h3>${t('طیف‌نگار', 'Spectrogram')}</h3><div class="seg"><button class="${S.fmax === 5000 ? 'on' : ''}" data-fmax="5000">5k</button><button class="${S.fmax === 8000 ? 'on' : ''}" data-fmax="8000">8k</button><button class="${S.showF0 ? 'on' : ''}" data-a="f0t">F0</button><button class="${S.fmt ? 'on' : ''}" data-a="fmtt">F1-3</button></div></div>
+  <div class="fig wavef" style="direction:ltr"><canvas id="wavecv"></canvas></div>
   <div class="fig spec" style="direction:ltr"><canvas id="specbg"></canvas><canvas id="specov"></canvas></div>
   <div class="player"><button class="play" id="playbtn" data-a="play" aria-label="${t('پخش', 'Play')}">${svg('play')}</button><div class="cur" id="curinfo"></div></div>
+  <div class="marks" id="marks"></div>
   ${o ? '' : `<p class="note-sample">${t('در حال آماده‌سازی…', 'Preparing…')}</p>`}
-  <div class="figbar"><h3>${t('منحنی زیر و بمی', 'Pitch curve')}</h3><span class="eye">semitones</span></div>
+  <div class="figbar"><h3>${t('زیر و بمی و بلندی', 'Pitch and level')}</h3><div class="seg"><button class="${S.showLvl ? 'on' : ''}" data-a="lvlt">dB</button></div></div>
   <div class="fig pitch" style="direction:ltr"><canvas id="pitchcv"></canvas></div>
-  <div class="figbar"><h3>${t('طیف در نقطه‌ی انتخابی', 'Spectrum at cursor')}</h3><span class="eye">harmonics · formants</span></div>
+  <div class="figbar"><h3>${t('طیف در نقطه‌ی انتخابی', 'Spectrum at cursor')}</h3><div class="seg"><button class="${S.peak ? 'on' : ''}" data-a="peakt">PEAK</button></div></div>
   <div class="fig slice" style="direction:ltr"><canvas id="slicecv"></canvas></div>
   <div class="figbar"><h3>${t('شاخص‌ها', 'Measures')}</h3><button class="btn sm ghost" data-a="copy">${svg('copy', 16)}${t('کپی گزارش', 'Copy report')}</button></div>
   <div class="cards">${METRICS.map(m => metricCard(m, s)).join('')}
@@ -724,6 +860,9 @@ R.compare = () => {
   const rows = [[t('زیر و بمی میانه', 'Median pitch'), a.f0med, b.f0med, 'Hz', 1], [t('گستره', 'Range'), 12 * Math.log2(a.f0hi / a.f0lo), 12 * Math.log2(b.f0hi / b.f0lo), 'st', 1], ['CPP', a.cpp, b.cpp, 'dB', 1], ['HNR', a.hnr, b.hnr, 'dB', 1], [t('جیتر', 'Jitter'), a.jitter, b.jitter, '%', 2], [t('شیمر', 'Shimmer'), a.shimmer, b.shimmer, '%', 2], [t('درخشش', 'Ring'), a.ring, b.ring, 'dB', 1], ['F1', a.F1, b.F1, 'Hz', 0], ['F2', a.F2, b.F2, 'Hz', 0], [t('بلندی', 'Level'), a.dbMean, b.dbMean, 'dBFS', 0]];
   return `<div class="ab"><div><label><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue)"></i> A</label>${selTake(S.A, 'A')}</div><div><label><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pink)"></i> B</label>${selTake(S.B, 'B')}</div></div>
   <div class="row"><button class="btn sm" data-a="playA">${svg('play', 16)} A</button><button class="btn sm pink" data-a="playB">${svg('play', 16)} B</button></div>
+  <div class="figbar"><h3>${t('طیف‌نگار A و B', 'Spectrograms A and B')}</h3><span class="eye">upper · lower</span></div>
+  <div class="fig cmpspec" style="direction:ltr"><canvas id="cmpSA"></canvas><span class="tagab a">A</span></div>
+  <div class="fig cmpspec" style="direction:ltr;margin-top:6px"><canvas id="cmpSB"></canvas><span class="tagab b">B</span></div>
   <div class="figbar"><h3>${t('منحنی زیر و بمی، روی هم', 'Pitch curves, overlaid')}</h3></div>
   <div class="fig small" style="direction:ltr"><canvas id="cmpP"></canvas></div>
   <div class="figbar"><h3>${t('طیف میانگین (LTAS)', 'Long-term spectrum (LTAS)')}</h3></div>
@@ -748,14 +887,31 @@ R.more = () => {
     [4, 'استودیوی ضبط', 'Voice Recording Studio', 'studio', 1], [5, 'تحلیل صوتی', 'Acoustic Voice Analysis', 'analysis', 1], [6, 'زیر و بمی و طیف‌نگار', 'Pitch and Spectrogram Analysis', 'analysis', 1],
     [7, 'تمرین‌های صدا', 'Vocal Exercises', 'vox', 2], [8, 'پیگیری پیشرفت', 'Personal Progress Tracking', 'progress', 1], [9, 'کتابخانه‌ی آموزشی', 'Educational Library', '', 0], [10, 'استودیوی مقایسه', 'Audio Comparison Studio', 'compare', 1]];
   return `<div class="mods">${M.map(([n, fa, en, go, st]) => `<${go && go !== 'vox' ? `button data-go="${go}"` : go === 'vox' ? 'a href="https://claude.ai/artifact/LHpcRS5RQDdSNNpbL6gy3u" target="_blank" rel="noopener"' : 'div'} class="mod" style="text-decoration:none;color:inherit"><span class="n">${n}</span><span><b>${t(fa, en)}</b><span class="s">${t(en, fa)}</span></span><span class="st ${st === 1 ? 'live' : 'next'}">${st === 1 ? t('فعال', 'Live') : st === 2 ? t('نمونه: وکس یوگا', 'Preview: Vox Yoga') : t('مرحله‌ی بعد', 'Next phase')}</span></${go && go !== 'vox' ? 'button' : go === 'vox' ? 'a' : 'div'}>`).join('')}</div>
-  <div style="height:14px"></div><button class="btn wide ghost" data-go="about">${t('درباره‌ی FVT', 'About FVT')}</button>`;
+  <div style="height:14px"></div><button class="btn wide pink" data-go="exam">${svg('exam', 18)}${t('آزمون عملی FVT', 'FVT practical exam')}</button><div style="height:10px"></div><button class="btn wide ghost" data-go="settings">${t('تنظیمات', 'Settings')}</button><div style="height:10px"></div><button class="btn wide ghost" data-go="about">${t('درباره‌ی FVT', 'About FVT')}</button>`;
+};
+R.settings = () => {
+  TT.textContent = t('تنظیمات', 'Settings');
+  const opt = (k, v, l) => `<button class="${SET[k] === v ? 'on' : ''}" data-set="${k}" data-v="${v}">${l}</button>`;
+  const sw = (k, st) => `<button class="pal ${SET.pal === k ? 'on' : ''}" data-set="pal" data-v="${k}" aria-label="${k}" style="background:linear-gradient(90deg,${st})"></button>`;
+  return `<div class="panel"><div class="figbar" style="margin-top:0"><h3>${t('رنگ طیف‌نگار', 'Spectrogram colours')}</h3></div>
+  <div class="pals">${sw('fvt', '#05050A,#0E2050,#4FB8F5,#FF3DAA,#fff')}${sw('gray', '#040406,#3C3E46,#BEC0C8,#fff')}${sw('heat', '#040206,#5A0A1E,#E64614,#FFC828,#ffffe6')}</div>
+  <p class="note-sample">FVT · ${t('خاکستری کلاسیک', 'Classic gray')} · ${t('حرارتی', 'Heat')}</p></div>
+  <div class="panel"><div class="figbar" style="margin-top:0"><h3>${t('محدوده‌ی صدا در منحنی زیر و بمی', 'Voice range for the pitch curve')}</h3></div>
+  <div class="seg wide">${opt('range', 'auto', t('خودکار', 'Auto'))}${opt('range', 'male', t('آقا C2–C5', 'Male C2–C5'))}${opt('range', 'female', t('خانم A2–C6', 'Female A2–C6'))}</div></div>
+  <div class="panel"><div class="figbar" style="margin-top:0"><h3>${t('حداکثر زمان ضبط زنده', 'Maximum live recording time')}</h3></div>
+  <div class="seg wide">${[30, 60, 120, 300].map(v => opt('recMax', v, v < 60 ? v + 's' : v / 60 + 'm')).join('')}</div>
+  <p class="note-sample">${t('ضبط زنده بعد از این زمان خودکار متوقف و تحلیل می‌شود.', 'Live recording stops and is analysed automatically after this time.')}</p></div>
+  <div class="panel"><div class="figbar" style="margin-top:0"><h3>${t('علامت‌های فرکانس', 'Frequency marks')}</h3></div>
+  <div class="marks">${SET.marks.length ? SET.marks.map(m => `<button class="chip-btn" data-mark="${m}">${m} Hz ×</button>`).join('') : `<span class="hint">${t('در تحلیل روی طیف‌نگار بزن و «+ علامت» را انتخاب کن. علامت‌ها در طیف‌نگار زنده هم دیده می‌شوند.', 'In Analysis, tap the spectrogram and choose “+ Mark”. Marks also show on the live spectrogram.')}</span>`}</div>
+  <div class="marks" style="margin-top:8px">${[[2800, t('حلقه‌ی خواننده ~۲٫۸k', 'Singer’s ring ~2.8k')], [3000, '3k'], [1000, '1k']].filter(([v]) => !SET.marks.includes(v)).map(([v, l]) => `<button class="chip-btn add" data-a="markpre" data-v="${v}">+ ${l}</button>`).join('')}</div></div>`;
 };
 R.about = () => {
   TT.textContent = t('درباره', 'About');
   return `<section class="about"><div class="mark" style="direction:ltr">FVT</div><div class="cr">FVT – FULL VOCAL TECHNIQUE</div><div class="by">Created by Ali Fazl Alipour</div>
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">Voice Lab · v0.1 · @full_vocal_technique</p></section>`;
+  ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">Voice Lab · v1.2 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -763,24 +919,45 @@ function drawAnalysis() {
   const o = cache.get(S.cur); if (!o) return;
   const bg = $('#specbg'), ov = $('#specov'), pc = $('#pitchcv'), sc = $('#slicecv');
   if (bg) fit(bg, () => { const g = bg.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(specBitmap(S.cur, o.res, S.fmax), 0, 0, bg.width, bg.height); const dpr = bg.width / bg.clientWidth; [1000, 2000, 3000, 4000, 6000, 8000].filter(f => f < S.fmax).forEach(f => { const y = bg.height - f / S.fmax * bg.height; g.fillStyle = '#ffffff22'; g.fillRect(0, y, bg.width, 1); txt(g, f / 1000 + 'k', 4 * dpr, y - 3 * dpr, '#9AA6BF', 10 * dpr); }); });
-  if (ov) { fit(ov, drawOverlay); const pick = e => { const r = ov.getBoundingClientRect(); S.cursor = clamp((e.clientX - r.left) / r.width, 0, 1) * o.res.dur; if (S.playing) play(S.cur, S.cursor); drawOverlay(); updCur(true); }; ov.addEventListener('pointerdown', e => { pick(e); ov.setPointerCapture(e.pointerId); ov.onpointermove = pick; }); ov.addEventListener('pointerup', () => ov.onpointermove = null); }
+  const wv = $('#wavecv'); if (wv) fit(wv, drawWave);
+  if (ov) { fit(ov, drawOverlay); const pick = e => { const r = ov.getBoundingClientRect(); S.cursor = clamp((e.clientX - r.left) / r.width, 0, 1) * o.res.dur; S.py = clamp(1 - (e.clientY - r.top) / r.height, 0, 1) * S.fmax; if (S.playing) play(S.cur, S.cursor); drawOverlay(); updCur(true); }; ov.addEventListener('pointerdown', e => { pick(e); ov.setPointerCapture(e.pointerId); ov.onpointermove = pick; }); ov.addEventListener('pointerup', () => ov.onpointermove = null); }
   if (pc) fit(pc, drawPitch);
   if (sc) fit(sc, drawSlice);
-  updCur(true);
+  updCur(true); drawMarkChips();
+}
+function drawWave() {
+  const cv = $('#wavecv'), o = cache.get(S.cur); if (!cv || !o) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, x = o.res.x16, dpr = W / cv.clientWidth;
+  if (!o.res._wave || o.res._wave.length !== W * 2) { const w = new Float32Array(W * 2), per = x.length / W; let m = 1e-6; for (let c = 0; c < W; c++) { let lo = 0, hi = 0; for (let i = Math.floor(c * per); i < Math.floor((c + 1) * per); i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; } w[c * 2] = lo; w[c * 2 + 1] = hi; m = Math.max(m, -lo, hi); } for (let i = 0; i < w.length; i++) w[i] /= m; o.res._wave = w; }
+  const w = o.res._wave; g.clearRect(0, 0, W, H); g.fillStyle = '#4FB8F5';
+  for (let c = 0; c < W; c++) { const y0 = H / 2 - w[c * 2 + 1] * H * 0.46, y1 = H / 2 - w[c * 2] * H * 0.46; g.fillRect(c, y0, 1, Math.max(dpr, y1 - y0)); }
+  const cx = S.cursor / o.res.dur * W; g.fillStyle = '#FF3DAA'; g.fillRect(cx - dpr, 0, 2 * dpr, H);
+}
+function drawMarkChips() {
+  const el = $('#marks'); if (!el) return;
+  el.innerHTML = `${S.py != null ? `<button class="chip-btn add" data-a="markadd">+ ${t('علامت روی', 'Mark at')} ${Math.round(S.py)} Hz</button>` : `<span class="hint">${t('روی طیف‌نگار بزن تا فرکانس و بلندی آن نقطه را ببینی.', 'Tap the spectrogram to read frequency and level at that point.')}</span>`}${SET.marks.map(m => `<button class="chip-btn" data-mark="${m}">${m} Hz ×</button>`).join('')}`;
 }
 function drawOverlay() {
   const ov = $('#specov'), o = cache.get(S.cur); if (!ov || !o) return; const g = ov.getContext('2d'), W = ov.width, H = ov.height, dpr = W / ov.clientWidth, res = o.res;
   g.clearRect(0, 0, W, H);
   if (S.showF0) { g.strokeStyle = '#FFFFFF'; g.lineWidth = 2 * dpr; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * dpr; g.beginPath(); let pen = false;
     for (let i = 0; i < res.frames; i++) { const f = res.f0[i], x = i / res.frames * W; if (!f || f > S.fmax) { pen = false; continue; } const y = H - f / S.fmax * H; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
+  if (S.fmt) { const tr = fmtTrack(res), cols = ['#FF3DAA', '#FFB45A', '#B98CFF']; tr.forEach((fs, j) => { if (!fs) return; const x = j * 4 / res.frames * W; fs.forEach((f, k) => { if (f < S.fmax) { g.fillStyle = cols[k]; g.fillRect(x - 1.5 * dpr, H - f / S.fmax * H - 1.5 * dpr, 3 * dpr, 3 * dpr); } }); }); }
+  drawMarksH(g, W, H, S.fmax, dpr);
   const x = S.cursor / res.dur * W; g.fillStyle = '#FF3DAA'; g.shadowColor = '#FF3DAA'; g.shadowBlur = 10 * dpr; g.fillRect(x - dpr, 0, 2 * dpr, H); g.shadowBlur = 0;
-  txt(g, 'TAP TO MOVE CURSOR', W - 6 * dpr, H - 6 * dpr, '#9AA6BF88', 9 * dpr, 'right');
+  if (S.py != null) { const y = H - S.py / S.fmax * H; g.strokeStyle = '#FFFFFFcc'; g.lineWidth = dpr; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2 * dpr; g.strokeRect(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
+    const fr = clamp(Math.round(S.cursor * D.SR / D.HOP), 0, res.frames - 1), db = binDb(res.spec[fr * res.bins + clamp(Math.round(S.py / (D.SR / 512)), 0, res.bins - 1)]), lab = Math.round(S.py) + ' Hz · ' + db.toFixed(0) + ' dB';
+    const lx = x > W * 0.6 ? x - 12 * dpr : x + 12 * dpr, al = x > W * 0.6 ? 'right' : 'left'; g.font = `500 ${11 * dpr}px Mono, monospace`; const tw = g.measureText(lab).width; g.fillStyle = '#05050Acc'; g.fillRect(al === 'right' ? lx - tw - 6 * dpr : lx - 4 * dpr, y - 26 * dpr, tw + 10 * dpr, 17 * dpr); txt(g, lab, lx, y - 13 * dpr, '#FFFFFF', 11 * dpr, al); }
+  else txt(g, 'TAP TO MEASURE', W - 6 * dpr, H - 6 * dpr, '#9AA6BF88', 9 * dpr, 'right');
   const pc = $('#pitchcv'); if (pc && pc._x != null) drawPitch();
+  const wv = $('#wavecv'); if (wv) drawWave();
 }
 function drawPitch() {
   const pc = $('#pitchcv'), o = cache.get(S.cur); if (!pc || !o) return; const g = pc.getContext('2d'), W = pc.width, H = pc.height, dpr = W / pc.clientWidth, res = o.res, s = o.res.stats;
   g.clearRect(0, 0, W, H); pc._x = 1;
-  const lo = Math.floor(69 + 12 * Math.log2((s.f0lo || 110) / 440)) - 3, hi = Math.ceil(69 + 12 * Math.log2((s.f0hi || 440) / 440)) + 3, Y = m => H - (m - lo) / (hi - lo) * H;
+  let lo = Math.floor(69 + 12 * Math.log2((s.f0lo || 110) / 440)) - 3, hi = Math.ceil(69 + 12 * Math.log2((s.f0hi || 440) / 440)) + 3;
+  if (SET.range === 'male') { lo = 36; hi = 72; } else if (SET.range === 'female') { lo = 45; hi = 84; }
+  const Y = m => H - (m - lo) / (hi - lo) * H;
+  if (S.showLvl) { g.strokeStyle = '#FF3DAA99'; g.lineWidth = 1.5 * dpr; g.beginPath(); let pn = false; for (let i = 0; i < res.frames; i += 2) { const x = i / res.frames * W, y = H - clamp((res.db[i] + 60) / 60, 0, 1) * H; pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; } g.stroke(); [0, -20, -40].forEach(v => txt(g, v + ' dB', W - 4 * dpr, H - (v + 60) / 60 * H + (v === 0 ? 12 : -3) * dpr, '#FF3DAA99', 9 * dpr, 'right')); }
   for (let m = lo; m <= hi; m++) { g.fillStyle = m % 12 === 0 ? '#2A3550' : '#121827'; g.fillRect(0, Y(m), W, 1); if (m % 12 === 0 || (hi - lo < 18 && [2, 4, 5, 7, 9, 11].includes(m % 12))) txt(g, D.note(440 * Math.pow(2, (m - 69) / 12)).name, 4 * dpr, Y(m) - 3 * dpr, m % 12 ? '#4A5570' : '#8A93A6', 10 * dpr); }
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 2.5 * dpr; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * dpr; g.beginPath(); let pen = false;
   for (let i = 0; i < res.frames; i++) { const f = res.f0[i], x = i / res.frames * W; if (!f) { pen = false; continue; } const y = Y(69 + 12 * Math.log2(f / 440)); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; }
@@ -794,15 +971,20 @@ function drawSlice() {
   if (f0) for (let h = f0; h < fm; h += f0) { const x = h / fm * W; g.fillStyle = '#D4AF5A55'; g.fillRect(x, H - 14 * dpr, 1.5 * dpr, 8 * dpr); }
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 1.8 * dpr; g.beginPath(); for (let k = 0; k < nb; k++) { const x = k / nb * W, y = Y(sl.db[k]); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
   g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = '#4FB8F514'; g.fill();
+  if (S.peak) { const pk = peakOf(res); g.strokeStyle = '#D4AF5A'; g.lineWidth = 1.3 * dpr; g.beginPath(); for (let k = 0; k < nb; k++) { const x = k / nb * W, y = Y(pk[k]); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  SET.marks.filter(m => m < fm).forEach(m => { const x = m / fm * W; g.fillStyle = '#D4AF5A'; g.fillRect(x - dpr / 2, 0, dpr, H); });
+  if (S.py != null && S.py < fm) { const x = S.py / fm * W; g.fillStyle = '#FFFFFF99'; g.fillRect(x - dpr / 2, 0, dpr, H); }
   if (f0) sl.formants.forEach((f, i) => { const x = f / fm * W; g.fillStyle = '#FF3DAA'; g.fillRect(x - dpr, 0, 2 * dpr, H - 16 * dpr); txt(g, 'F' + (i + 1) + ' ' + Math.round(f), x + 4 * dpr, 14 * dpr + i * 13 * dpr, '#FF3DAA', 10 * dpr); });
 }
 function updCur(slice) {
   const el = $('#curinfo'), o = cache.get(S.cur); if (!el || !o) return; const fr = clamp(Math.round(S.cursor * D.SR / D.HOP), 0, o.res.frames - 1), f = o.res.f0[fr];
-  el.innerHTML = `<b>${S.cursor.toFixed(2)} s</b> / ${o.res.dur.toFixed(2)} s · ${f ? `<b>${f.toFixed(1)} Hz</b> ${D.note(f).name} ${D.note(f).cents >= 0 ? '+' : ''}${D.note(f).cents}¢` : '—'}`;
+  let ptr = ''; if (S.py != null) { const db = binDb(o.res.spec[fr * o.res.bins + clamp(Math.round(S.py / (D.SR / 512)), 0, o.res.bins - 1)]); ptr = `<br><span style="color:#fff">◎ ${Math.round(S.py)} Hz</span> · ${db.toFixed(0)} dB · L ${o.res.db[fr].toFixed(0)} dBFS`; }
+  el.innerHTML = `<b>${S.cursor.toFixed(2)} s</b> / ${o.res.dur.toFixed(2)} s · ${f ? `<b>${f.toFixed(1)} Hz</b> ${D.note(f).name} ${D.note(f).cents >= 0 ? '+' : ''}${D.note(f).cents}¢` : '—'}${ptr}`; drawMarkChips();
   if (slice) { drawSlice(); drawPitch(); }
 }
 function drawCompare() {
   const a = S.takes.find(x => x.id === S.A), b = S.takes.find(x => x.id === S.B), P = $('#cmpP'), Sp = $('#cmpS'); if (!a || !b) return;
+  [['#cmpSA', a.id], ['#cmpSB', b.id]].forEach(([sel, id]) => { const cv = $(sel); if (!cv) return; const draw = () => { const o = cache.get(id); const g = cv.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, cv.width, cv.height); if (!o) return; const dur = Math.max(a.dur, b.dur), w = o.res.dur / dur * cv.width; g.drawImage(specBitmap(id, o.res, 5000), 0, 0, w, cv.height); const dpr = cv.width / cv.clientWidth; drawMarksH(g, cv.width, cv.height, 5000, dpr); [1000, 2000, 3000, 4000].forEach(f => txt(g, f / 1000 + 'k', 4 * dpr, cv.height - f / 5000 * cv.height - 3 * dpr, '#9AA6BF', 9 * dpr)); }; fit(cv, draw); if (!cache.has(id)) ensure(id).then(draw); });
   if (P) fit(P, () => { const g = P.getContext('2d'), W = P.width, H = P.height, dpr = W / P.clientWidth; g.clearRect(0, 0, W, H);
     const st = r => { const i = r.f0.findIndex(v => v > 0); return i < 0 ? 0 : i; }, all = a.f0.concat(b.f0).filter(v => v > 0).map(v => 69 + 12 * Math.log2(v / 440));
     if (!all.length) return; const lo = Math.floor(Math.min(...all)) - 2, hi = Math.ceil(Math.max(...all)) + 2, len = Math.max(a.f0.length - st(a), b.f0.length - st(b));
@@ -826,18 +1008,244 @@ function drawTrends() {
   }));
 }
 
+
+/* ---------- live ring (2–4 kHz vs <1 kHz) ---------- */
+function liveRing() {
+  const lv = S.live; if (!lv) return; const fd = lv.fd, binHz = ac().sampleRate / 4096; let lo = 0, hi = 0;
+  for (let k = 1; k < fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
+  lv.ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
+}
+
+/* ---------- stage 3: targets ---------- */
+const TGT = {
+  none: { fa: 'بدون هدف', en: 'No target' },
+  note: { fa: 'نت', en: 'Note', mod: 'FVT. THYROID', thr: 25, step: 5, min: 5, max: 50, unit: '¢', fa_i: 'روی نت هدف بمان؛ داخل ±آستانه سبز می‌شود.', en_i: 'Stay on the target note; green inside ± threshold.' },
+  onset: { fa: 'شروع صدا', en: 'Onset', mod: 'FVT. ZERO POINT', fa_i: 'هر بار یک «آ» کوتاه شروع کن؛ نوع شروع تشخیص داده و با هدف مقایسه می‌شود.', en_i: 'Start a short “ah” each time; the onset type is detected and checked against the target.' },
+  clarity: { fa: 'وضوح', en: 'Clarity', mod: 'FVT. SECOND GATE', thr: 85, step: 5, min: 50, max: 98, unit: '%', fa_i: 'صدای شفاف و بدون خش؛ بالای آستانه سبز می‌شود.', en_i: 'A clear voice with no rasp; green above the threshold.' },
+  ring: { fa: 'درخشش', en: 'Ring', mod: 'FVT. HOURGLASS', thr: -18, step: 2, min: -40, max: 0, unit: 'dB', fa_i: 'انرژی ۲ تا ۴ کیلوهرتز نسبت به زیر ۱ کیلوهرتز؛ توئنگ آن را بالا می‌برد.', en_i: 'Energy at 2–4 kHz relative to below 1 kHz; twang raises it.' },
+  steady: { fa: 'پایداری', en: 'Steadiness', mod: 'FVT. BREATH', thr: 1.5, step: 0.5, min: 0.5, max: 6, unit: 'dB', fa_i: 'بلندی را در ۱٫۵ ثانیه‌ی اخیر ثابت نگه دار؛ نوسان کمتر از آستانه سبز می‌شود.', en_i: 'Keep the level steady over the last 1.5 s; green when the swing is below the threshold.' }
+};
+const TG = { kind: 'none', thr: {}, note: 57, onsetGoal: 'smooth', inT: 0, tot: 0, attempts: [] };
+try { Object.assign(TG, JSON.parse(localStorage.getItem('fvt-tg') || '{}'), { inT: 0, tot: 0, attempts: [] }); } catch (e) {}
+const saveTG = () => { try { localStorage.setItem('fvt-tg', JSON.stringify({ kind: TG.kind, thr: TG.thr, note: TG.note, onsetGoal: TG.onsetGoal })); } catch (e) {} };
+const thrOf = k => TG.thr[k] ?? TGT[k].thr;
+const ONSET_FA = { aspirate: ['هوادار', 'Aspirate'], smooth: ['نرم', 'Smooth'], glottal: ['گلوتال', 'Glottal'] };
+function targetPanel() {
+  const k = TG.kind, d = TGT[k];
+  const chips = Object.keys(TGT).map(x => `<button class="${k === x ? 'on' : ''}" data-tg="${x}">${t(TGT[x].fa, TGT[x].en)}</button>`).join('');
+  let body = '';
+  if (k === 'note') body = `<div class="tgrow"><button class="tgb" data-a="tnote" data-v="-1">−</button><span class="tgv mono" id="tgnote">${D.note(440 * Math.pow(2, (TG.note - 69) / 12)).name}</span><button class="tgb" data-a="tnote" data-v="1">+</button><button class="btn sm ghost" data-a="tnotecur">${t('نت فعلی', 'Use current')}</button></div>`;
+  if (k === 'onset') body = `<div class="seg wide">${['smooth', 'aspirate', 'glottal'].map(x => `<button class="${TG.onsetGoal === x ? 'on' : ''}" data-og="${x}">${t(ONSET_FA[x][0], ONSET_FA[x][1])}</button>`).join('')}</div><div class="atts" id="tgatts"></div>`;
+  if (d.thr != null) body += `<div class="tgrow"><span class="hint">${t('آستانه', 'Threshold')}</span><button class="tgb" data-a="tthr" data-v="-1">−</button><span class="tgv mono" id="tgthr">${k === 'note' ? '±' : k === 'steady' ? '≤' : '≥'}${thrOf(k)}${d.unit}</span><button class="tgb" data-a="tthr" data-v="1">+</button></div>`;
+  return `<div class="tgp" dir="${L === 'fa' ? 'rtl' : 'ltr'}"><div class="lbar" style="margin-top:0"><span class="eye">${svg('target', 14)} Target${d.mod ? ' · ' + d.mod : ''}</span></div>
+  <div class="seg chips2">${chips}</div>
+  ${k !== 'none' ? `<div class="tgmeter"><div class="tgbig mono" id="tgval">–</div><div class="tgbar"><i id="tgfill"></i></div><div class="hint" id="tgstat">${t(d.fa_i, d.en_i)}</div></div>${body}` : ''}</div>`;
+}
+function targetTick(r) {
+  const lv = S.live, k = TG.kind, sec = document.querySelector('.live'); if (!lv) return;
+  let val = null, ok = false, fill = 0, label = '–';
+  if (k === 'note' && r.f0) { const m = 69 + 12 * Math.log2(r.f0 / 440), c = (m - TG.note) * 100; val = c; ok = Math.abs(c) <= thrOf('note'); fill = 1 - Math.min(1, Math.abs(c) / 100); label = (c >= 0 ? '+' : '') + Math.round(c) + '¢'; }
+  if (k === 'clarity' && r.f0) { lv.cl = (lv.cl ?? r.clarity) * 0.8 + r.clarity * 0.2; val = lv.cl * 100; ok = val >= thrOf('clarity'); fill = val / 100; label = Math.round(val) + '%'; }
+  if (k === 'ring' && r.f0) { lv.rs = (lv.rs ?? lv.ring) * 0.85 + lv.ring * 0.15; val = lv.rs; ok = val >= thrOf('ring'); fill = clamp((val + 40) / 40, 0, 1); label = val.toFixed(1) + ' dB'; }
+  if (k === 'steady') { lv.sh = lv.sh || []; if (r.f0) lv.sh.push(r.db); else lv.sh = []; if (lv.sh.length > 90) lv.sh.shift(); if (lv.sh.length >= 45) { const m = lv.sh.reduce((a, b) => a + b, 0) / lv.sh.length, sd = Math.sqrt(lv.sh.reduce((a, b) => a + (b - m) * (b - m), 0) / lv.sh.length); val = sd; ok = sd <= thrOf('steady'); fill = clamp(1 - sd / 6, 0, 1); label = '±' + sd.toFixed(1) + ' dB'; } }
+  if (k === 'onset') onsetTick(r);
+  if (k !== 'none' && k !== 'onset') { if (r.f0 || k === 'steady') { TG.tot++; if (ok) TG.inT++; } const v = $('#tgval'), f = $('#tgfill'), st = $('#tgstat');
+    if (v) { v.textContent = label; v.style.color = val == null ? 'var(--mute)' : ok ? 'var(--ok)' : 'var(--ink)'; f.style.width = (fill * 100).toFixed(0) + '%'; f.style.background = ok ? 'var(--ok)' : 'var(--blue)'; if (TG.tot > 30) st.textContent = t('زمان در هدف: ', 'Time on target: ') + Math.round(TG.inT / TG.tot * 100) + '%'; }
+  }
+  if (sec && k !== 'onset') sec.classList.toggle('ontarget', k !== 'none' && ok);
+}
+function onsetTick(r) {
+  const lv = S.live, now = performance.now(), o = lv.on || (lv.on = { ph: 'idle', floor: -70 });
+  o.floor = Math.min(o.floor + 0.03, r.db); const g1 = o.floor + 15, g0 = o.floor + 8;
+  if (o.ph === 'idle') { if (r.db > g1) { o.ph = 'sound'; o.sAt = now; o.low = 0; } }
+  else if (o.ph === 'sound') { if (r.f0) { o.ph = 'rise'; o.vAt = now; o.vDb = r.db; o.max = r.db; o.maxAt = now; } else if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 150) o.ph = 'idle'; } else o.low = 0; }
+  else if (o.ph === 'rise') { if (r.db > o.max + 0.5) { o.max = r.db; o.maxAt = now; } if (now - o.vAt > 320) { const breath = o.vAt - o.sAt, rise = o.maxAt - o.vAt, type = breath > 70 ? 'aspirate' : rise <= 35 ? 'glottal' : 'smooth'; TG.attempts.push({ type, ok: type === TG.onsetGoal }); if (TG.attempts.length > 12) TG.attempts.shift(); o.ph = 'hold'; o.low = 0; showAttempts(); } }
+  else if (o.ph === 'hold') { if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 220) o.ph = 'idle'; } else o.low = 0; }
+}
+function showAttempts() {
+  const el = $('#tgatts'), v = $('#tgval'), st = $('#tgstat'); if (!el) return; const a = TG.attempts, n = a.filter(x => x.ok).length;
+  el.innerHTML = a.map(x => `<span class="att ${x.ok ? 'ok' : ''}">${t(ONSET_FA[x.type][0], ONSET_FA[x.type][1])}</span>`).join('');
+  if (v && a.length) { const last = a[a.length - 1]; v.textContent = t(ONSET_FA[last.type][0], ONSET_FA[last.type][1]); v.style.color = last.ok ? 'var(--ok)' : 'var(--pink)'; $('#tgfill').style.width = (n / a.length * 100) + '%'; $('#tgfill').style.background = 'var(--ok)'; st.textContent = t('موفق: ', 'Hits: ') + faN(n) + ' / ' + faN(a.length); const sec = document.querySelector('.live'); if (sec && last.ok) { sec.classList.add('ontarget'); setTimeout(() => sec.classList.remove('ontarget'), 600); } }
+}
+
+/* ---------- stage 2: sing-along with a reference ---------- */
+function singPanel() {
+  const refs = S.takes.filter(x => x.ref), list = refs.length ? refs : S.takes;
+  if (!S.takes.length) return '';
+  const sg = S.sing || {};
+  if (sg.on) return `<div class="panel singp"><div class="eye">Sing-along</div><div class="singst mono" id="singst">${sg.count > 0 ? sg.count : '●'}</div><button class="btn wide ghost sm" data-a="singstop">${t('توقف هم‌خوانی', 'Stop sing-along')}</button></div>`;
+  return `<div class="panel singp"><div class="eye">${svg('star', 12)} Sing-along · ${t('هم‌خوانی با مرجع', 'sing with a reference')}</div>
+  <select class="sel" data-sel="sing" style="margin-top:8px" aria-label="${t('ضبط مرجع', 'Reference take')}">${list.map(r => `<option value="${r.id}" ${sg.ref === r.id ? 'selected' : ''}>${r.ref ? '★ ' : ''}${esc(r.name)} · ${r.dur.toFixed(1)}s</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="singplay" ${sg.play ? 'checked' : ''}> ${t('صدای مرجع هم پخش شود (با هدفون)', 'Play the reference too (use headphones)')}</label>
+  ${sg.score ? `<div class="score"><b class="mono">${sg.score.match}%</b><span>${t('تطابق زیر و بمی با مرجع', 'pitch match with the reference')} · ${t('میانگین انحراف', 'mean offset')} <span class="mono">${sg.score.dev}¢</span></span></div>` : ''}
+  <button class="btn wide" data-a="singgo">${t('شروع هم‌خوانی', 'Start sing-along')}</button>
+  <p class="note-sample">${t('منحنی مرجع به شکل سایه‌ی طلایی می‌آید؛ همراهش بخوان. با ★ در استودیو، ضبط‌های مرجع را علامت بزن.', 'The reference curve appears as a gold shadow; sing along with it. Star takes in the Studio to mark references.')}</p></div>`;
+}
+async function singStart() {
+  const sel = document.querySelector('[data-sel=sing]'), id = sel ? sel.value : null; if (!id || !S.live) return;
+  const play = !!($('#singplay') && $('#singplay').checked);
+  S.sing = { ref: id, play, on: true, count: 3, data: [] }; await ensure(id); render();
+  const step = () => { if (!S.sing || !S.sing.on) return; const el = $('#singst'); if (S.sing.count > 0) { if (el) el.textContent = faN(S.sing.count); S.sing.count--; setTimeout(step, 700); } else { if (el) el.textContent = '●'; S.sing.t0 = performance.now(); if (S.sing.play) { const o = cache.get(id), c = ac(); S.sing.src = c.createBufferSource(); S.sing.src.buffer = o.buf; S.sing.src.connect(c.destination); S.sing.src.start(); } } };
+  step();
+}
+function singStop(finished) {
+  const sg = S.sing; if (!sg) return; try { sg.src && sg.src.stop(); } catch (e) {} sg.on = false;
+  if (finished) { const o = cache.get(sg.ref), res = o.res; let n = 0, hit = 0, dev = 0; sg.data.forEach(([tt, f]) => { const fr = Math.round(tt * D.SR / D.HOP), rf = res.f0[fr]; if (f && rf) { const c = 1200 * Math.log2(f / rf); n++; dev += c; if (Math.abs(c) <= 50) hit++; } }); sg.score = n ? { match: Math.round(hit / n * 100), dev: Math.round(dev / n) } : { match: 0, dev: 0 }; }
+  render();
+}
+function singTick(r) { const sg = S.sing; if (!sg || !sg.on || !sg.t0) return; const tt = (performance.now() - sg.t0) / 1000, o = cache.get(sg.ref); sg.data.push([tt, r.f0]); if (o && tt >= o.res.dur) singStop(true); }
+function drawSingTrace() {
+  const cv = $('#livecv'), sg = S.sing, o = sg && cache.get(sg.ref); if (!cv || !o) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = W / cv.clientWidth, res = o.res, st = res.stats;
+  g.clearRect(0, 0, W, H); const lo = Math.floor(69 + 12 * Math.log2((st.f0lo || 110) / 440)) - 4, hi = Math.ceil(69 + 12 * Math.log2((st.f0hi || 440) / 440)) + 4, Y = f => H - (69 + 12 * Math.log2(f / 440) - lo) / (hi - lo) * H, X = tt => tt / res.dur * W;
+  for (let m = lo; m <= hi; m++) if (m % 12 === 0 || m % 12 === 7) { const y = H - (m - lo) / (hi - lo) * H; g.fillStyle = '#1A2234'; g.fillRect(0, y, W, 1); txt(g, D.note(440 * Math.pow(2, (m - 69) / 12)).name, 4 * dpr, y - 3 * dpr, '#5B6680', 10 * dpr); }
+  g.strokeStyle = '#D4AF5A66'; g.lineWidth = 9 * dpr; g.lineCap = 'round'; g.beginPath(); let pen = false; for (let i = 0; i < res.frames; i++) { const f = res.f0[i]; if (!f) { pen = false; continue; } const x = X(i * D.HOP / D.SR), y = Y(f); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.lineCap = 'butt';
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 2.5 * dpr; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * dpr; g.beginPath(); pen = false; sg.data.forEach(([tt, f]) => { if (!f) { pen = false; return; } const x = X(tt), y = Y(f); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; }); g.stroke(); g.shadowBlur = 0;
+  if (sg.t0) { const x = X((performance.now() - sg.t0) / 1000); g.fillStyle = '#FF3DAA'; g.fillRect(x - dpr, 0, 2 * dpr, H); }
+  const rov = $('#refspecov'); if (rov && sg.t0) { const og = rov.getContext('2d'); og.clearRect(0, 0, rov.width, rov.height); const x = (performance.now() - sg.t0) / 1000 / res.dur * rov.width; og.fillStyle = '#FF3DAA'; og.fillRect(x - 1, 0, 2, rov.height); }
+}
+function drawRefSpec() { const cv = $('#refspec'), sg = S.sing, o = sg && cache.get(sg.ref); if (!cv || !o) return; const g = cv.getContext('2d'); g.drawImage(specBitmap(sg.ref, o.res, S.lfmax), 0, 0, cv.width, cv.height); }
+
+/* ---------- stage 4: practical exam ---------- */
+const st2 = s => 12 * Math.log2(s.f0hi / s.f0lo);
+// criteria: key -> [default, unit, fa label, en label, 'min'|'max', step]
+const EXAM = {
+  1: { fa: 'لول یکم · پایه', en: 'Level One · Foundation', tasks: [
+    { id: 'sus', fa: 'واکه‌ی کشیده', en: 'Sustained vowel', mod: 'FVT. BREATH', h: ['یک «آ» راحت و صاف، بدون ویبراتو، روی یک نت؛ حدود ۴ ثانیه.', 'A comfortable, straight “ah” with no vibrato on one note, about 4 seconds.'], cr: { jit: [1, '%', 'جیتر', 'Jitter', 'max', 0.1], hnr: [15, 'dB', 'HNR', 'HNR', 'min', 1] }, val: s => `Jitter ${fx(s.jitter, 2)}% · HNR ${fx(s.hnr)} dB`, pass: (s, E, c) => s.jitter <= c.jit && s.hnr >= c.hnr },
+    { id: 'smooth', fa: 'شروع نرم', en: 'Smooth onset', mod: 'FVT. ZERO POINT', h: ['یک «آ» کوتاه؛ هوا و تارها هم‌زمان برسند.', 'A short “ah”; air and folds arrive together.'], cr: {}, fixed: ['نوع شروع: نرم', 'Onset type: smooth'], val: s => s.onset ? t(ONSET_FA[s.onset.type][0], ONSET_FA[s.onset.type][1]) : '–', pass: s => s.onset && s.onset.type === 'smooth' },
+    { id: 'asp', fa: 'شروع هوادار', en: 'Aspirate onset', mod: 'FVT. ZERO POINT', h: ['یک «هآ» کوتاه؛ اول هوا، بعد صدا.', 'A short “hah”; air first, then voice.'], cr: {}, fixed: ['نوع شروع: هوادار', 'Onset type: aspirate'], val: s => s.onset ? t(ONSET_FA[s.onset.type][0], ONSET_FA[s.onset.type][1]) : '–', pass: s => s.onset && s.onset.type === 'aspirate' },
+    { id: 'glot', fa: 'شروع گلوتال', en: 'Glottal onset', mod: 'FVT. ZERO POINT', h: ['یک «اَ» کوتاه با شروع ناگهانی و تمیز.', 'A short “ah” with a sudden, clean start.'], cr: {}, fixed: ['نوع شروع: گلوتال', 'Onset type: glottal'], val: s => s.onset ? t(ONSET_FA[s.onset.type][0], ONSET_FA[s.onset.type][1]) : '–', pass: s => s.onset && s.onset.type === 'glottal' },
+    { id: 'open', fa: 'گلوی باز', en: 'Open throat', mod: 'FVT. SECOND GATE', h: ['بعد از خنده‌ی بی‌صدا، یک «آ» نرم در محدوده‌ی گفتار؛ بدون خش.', 'After a silent laugh, a soft “ah” in speaking range, with no rasp.'], cr: { hnr: [18, 'dB', 'HNR', 'HNR', 'min', 1] }, val: s => `HNR ${fx(s.hnr)} dB · CPP ${fx(s.cpp)}`, pass: (s, E, c) => s.hnr >= c.hnr },
+    { id: 'glide', fa: 'سُرخوردن', en: 'Glide', mod: 'FVT. VOX YOGA', h: ['از پایین‌ترین نت راحت تا بالاترین نت راحت آرام سُر بخور.', 'Glide slowly from your lowest comfortable note to your highest.'], cr: { st: [12, 'st', 'گستره', 'Range', 'min', 1] }, val: s => `${fx(st2(s))} st · ${D.note(s.f0lo).name}–${D.note(s.f0hi).name}`, pass: (s, E, c) => st2(s) >= c.st } ] },
+  2: { fa: 'لول دوم · حنجره', en: 'Level Two · Larynx', tasks: [
+    { id: 'twang', fa: 'توئنگ', en: 'Twang', mod: 'FVT. HOURGLASS', h: ['یک «اِ» براق با توئنگ (نه تودماغی)، ۳ ثانیه.', 'A bright “eh” with twang (not nasal), 3 seconds.'], cr: { gain: [6, 'dB', 'درخشش بیشتر از واکه‌ی کشیده‌ی لول ۱', 'Ring above the Level 1 sustained vowel', 'min', 1], abs: [-20, 'dB', 'درخشش (اگر واکه‌ی کشیده ضبط نشده)', 'Ring (if no sustained vowel yet)', 'min', 1] }, val: s => `Ring ${fx(s.ring)} dB`, pass: (s, E, c) => { const b = E[1] && E[1].sus; return b ? s.ring - b.ring >= c.gain : s.ring >= c.abs; } },
+    { id: 'siren', fa: 'سایرن', en: 'Siren', mod: 'FVT. THYROID', h: ['روی «نگ» از پایین تا بالا و برگشت سایرن بزن.', 'Siren on “ng” from low to high and back.'], cr: { st: [19, 'st', 'گستره', 'Range', 'min', 1] }, val: s => `${fx(st2(s))} st`, pass: (s, E, c) => st2(s) >= c.st },
+    { id: 'steady', fa: 'نت پایدار', en: 'Steady note', mod: 'FVT. BREATH', h: ['یک نت را ۶ ثانیه با بلندی ثابت نگه دار.', 'Hold one note for 6 seconds at an even level.'], cr: { db: [6, 'dB', 'نوسان بلندی', 'Level swing', 'max', 0.5], dur: [5, 's', 'مدت', 'Duration', 'min', 0.5] }, val: s => `±${fx(s.dbRange / 2)} dB`, pass: (s, E, c, r) => s.dbRange <= c.db && (!r || r.dur >= c.dur) },
+    { id: 'vib', fa: 'ویبراتو', en: 'Vibrato', mod: 'FVT. LARYNX HEIGHT', h: ['یک نت بلند با ویبراتوی آزاد.', 'A long note with free vibrato.'], cr: { lo: [4.5, 'Hz', 'سرعت حداقل', 'Rate at least', 'min', 0.1], hi: [7.5, 'Hz', 'سرعت حداکثر', 'Rate at most', 'max', 0.1], ext: [40, '¢', 'پهنای کل حداقل', 'Width at least', 'min', 5] }, val: s => s.vib ? `${fx(s.vib.rate)} Hz · ±${Math.round(s.vib.extent / 2)}¢` : '–', pass: (s, E, c) => s.vib && s.vib.rate >= c.lo && s.vib.rate <= c.hi && s.vib.extent >= c.ext } ] },
+  3: { fa: 'لول سوم · مسیر صدا', en: 'Level Three · Vocal tract', tasks: [
+    { id: 'ee', fa: '«ای» کشیده', en: 'Sustained “ee”', mod: 'FVT. TONGUE', h: ['یک «ای» صاف، ۳ ثانیه.', 'A straight “ee”, 3 seconds.'], cr: { f2: [1700, 'Hz', 'F2', 'F2', 'min', 50] }, val: s => `F1 ${fx(s.F1, 0)} · F2 ${fx(s.F2, 0)} Hz`, pass: (s, E, c) => s.F2 >= c.f2 },
+    { id: 'oo', fa: '«او» کشیده', en: 'Sustained “oo”', mod: 'FVT. LIPS', h: ['یک «او» صاف با لب‌های گرد، ۳ ثانیه.', 'A straight “oo” with rounded lips, 3 seconds.'], cr: { diff: [700, 'Hz', 'F2 پایین‌تر از «ای»', 'F2 below the “ee”', 'min', 50], abs: [1100, 'Hz', 'F2 (اگر «ای» ضبط نشده)', 'F2 (if no “ee” yet)', 'max', 50] }, val: s => `F1 ${fx(s.F1, 0)} · F2 ${fx(s.F2, 0)} Hz`, pass: (s, E, c) => { const e = E[3] && E[3].ee; return e ? e.F2 - s.F2 >= c.diff : s.F2 <= c.abs; } },
+    { id: 'jaw', fa: '«آ» با فک آزاد', en: '“Ah” with a free jaw', mod: 'FVT. JAW', h: ['یک «آ» باز با فک آویزان، ۳ ثانیه.', 'An open “ah” with a hanging jaw, 3 seconds.'], cr: { f1: [600, 'Hz', 'F1', 'F1', 'min', 25] }, val: s => `F1 ${fx(s.F1, 0)} Hz`, pass: (s, E, c) => s.F1 >= c.f1 } ] }
+};
+// coach criteria overrides
+let CR = {}; try { CR = JSON.parse(localStorage.getItem('fvt-cr') || '{}'); } catch (e) {}
+const saveCR = () => { try { localStorage.setItem('fvt-cr', JSON.stringify(CR)); } catch (e) {} };
+const crOf = (lv, task) => { const o = {}; Object.keys(task.cr).forEach(k => { const v = CR[lv] && CR[lv][task.id] && CR[lv][task.id][k]; o[k] = v != null ? v : task.cr[k][0]; }); return o; };
+const passOf = (lv, task, s, E) => { const r = examTake(lv, task.id); return !!task.pass(s, E, crOf(lv, task), r); };
+const examTake = (lv, id) => EX[lv] && EX[lv][id] ? S.takes.find(x => x.id === EX[lv][id].take) : null;
+const crText = (lv, task) => { if (task.fixed) return t(task.fixed[0], task.fixed[1]); const c = crOf(lv, task); return Object.keys(task.cr).map(k => { const d = task.cr[k]; return `${t(d[2], d[3])} <span class="mono">${d[4] === 'min' ? '≥' : '≤'} ${c[k]}${d[1]}</span>`; }).join(' · '); };
+const crEditor = (lv, task) => Object.keys(task.cr).map(k => { const d = task.cr[k], c = crOf(lv, task); return `<div class="crrow"><span>${t(d[2], d[3])}</span><button class="tgb" data-cr="${lv}:${task.id}:${k}" data-v="-1">−</button><span class="tgv mono">${d[4] === 'min' ? '≥' : '≤'} ${c[k]}${d[1]}</span><button class="tgb" data-cr="${lv}:${task.id}:${k}" data-v="1">+</button></div>`; }).join('') || `<div class="hint">${t('این تمرین معیار عددی ندارد.', 'This task has no numeric criterion.')}</div>`;
+let EX = {}; try { EX = JSON.parse(localStorage.getItem('fvt-exam') || '{}'); } catch (e) {}
+const saveEX = () => { try { localStorage.setItem('fvt-exam', JSON.stringify(EX)); } catch (e) {} };
+function examStats() { const E = {}; Object.keys(EX).forEach(lv => { E[lv] = {}; Object.keys(EX[lv]).forEach(id => { const r = S.takes.find(x => x.id === EX[lv][id].take); if (r) E[lv][id] = r.stats; }); }); return E; }
+async function examImport(bytes, mime, lv, id) {
+  const task = EXAM[lv].tasks.find(x => x.id === id); S.examBusy = lv + ':' + id; S.examMsg = null; render();
+  const rec = await importBytes(bytes, `${t('آزمون', 'Exam')} ${faN(lv)} · ${t(task.fa, task.en)}`, { stay: true, mime });
+  S.examBusy = null; if (!rec) return;
+  EX[lv] = EX[lv] || {}; EX[lv][id] = { take: rec.id, at: Date.now() }; saveEX(); render();
+}
+async function examRec(lv, id) {
+  if (S.examRec) { S.examRec.rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const rec = new MediaRecorder(stream), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = async () => { stream.getTracks().forEach(x => x.stop()); clearInterval(S.examRec.iv); S.examRec = null; const b = new Blob(chunks, { type: rec.mimeType }); examImport(await b.arrayBuffer(), rec.mimeType, lv, id); };
+    S.examRec = { rec, key: lv + ':' + id, t0: Date.now() }; rec.start(); render();
+    S.examRec.iv = setInterval(() => { const el = $('#examtimer'); if (el) el.textContent = ((Date.now() - S.examRec.t0) / 1000).toFixed(1) + ' s'; if (Date.now() - S.examRec.t0 > SET.recMax * 1000) rec.stop(); }, 100);
+  } catch (e) { S.examMsg = t('میکروفون در دسترس نیست؛ از «فایل» استفاده کن.', 'Microphone unavailable; use “File”.'); render(); }
+}
+R.exam = () => {
+  TT.textContent = t('آزمون عملی FVT', 'FVT practical exam');
+  const lv = S.examLv || 1, E = examStats(), X = EXAM[lv];
+  const pass = X.tasks.filter(k => E[lv] && E[lv][k.id] && passOf(lv, k, E[lv][k.id], E)).length;
+  return `<div class="seg wide" style="margin-bottom:12px">${[1, 2, 3].map(n => `<button class="${lv === n ? 'on' : ''}" data-exlv="${n}">${t('لول ', 'Level ')}${faN(n)}</button>`).join('')}</div>
+  <h2 class="h-title" style="font-size:24px">${t(X.fa, X.en)}</h2>
+  <p class="lead">${t('هر تمرین را ضبط کن؛ اپ خودکار می‌سنجد. نتیجه را مربی بررسی و تأیید می‌کند.', 'Record each task; the app measures it. Your coach reviews and confirms the result.')} <span class="mono" style="color:var(--ink)">${faN(pass)}/${faN(X.tasks.length)} ✓</span></p>
+  ${S.examMsg ? `<div class="fallback" style="border-color:var(--pink);margin:0 0 12px">${esc(S.examMsg)}</div>` : ''}
+  <div class="coachbar"><button class="btn sm ${S.coach ? 'solid' : 'ghost'}" data-a="coach">${S.coach ? t('پایان ویرایش معیارها', 'Done editing criteria') : t('حالت مربی: ویرایش معیارها', 'Coach mode: edit criteria')}</button>${S.coach ? `<button class="btn sm ghost" data-a="crreset">${t('پیش‌فرض', 'Defaults')}</button><button class="btn sm ghost" data-a="crcopy">${svg('copy', 14)}${t('کپی معیارها', 'Copy criteria')}</button>` : ''}</div>
+  ${X.tasks.map(k => { const s = E[lv] && E[lv][k.id], ok = s && passOf(lv, k, s, E), key = lv + ':' + k.id, busy = S.examBusy === key, recing = S.examRec && S.examRec.key === key;
+    return `<div class="task ${s ? (ok ? 'pass' : 'fail') : ''}"><div class="th"><b>${t(k.fa, k.en)}</b><span class="eye">${k.mod}</span></div>
+    <p>${t(k.h[0], k.h[1])}</p>
+    <div class="crit"><span>${t('معیار قبولی', 'Pass criterion')}:</span> ${crText(lv, k)}</div>
+    ${S.coach ? `<div class="credit">${crEditor(lv, k)}</div>` : ''}
+    ${s ? `<div class="tres"><span class="tv" dir="auto">${esc(k.val(s))}</span><span class="badge">${ok ? '✓ ' + t('قبول', 'Pass') : '✗ ' + t('دوباره', 'Retry')}</span></div>` : ''}
+    ${busy ? `<div class="hint">${t('در حال تحلیل…', 'Analysing…')}</div>` : `<div class="row" style="margin-top:8px"><button class="btn sm ${recing ? 'solid' : 'pink'}" data-a="exrec" data-k="${key}">${svg(recing ? 'stop' : 'mic', 16)}${recing ? `<span id="examtimer" class="mono">0.0 s</span>` : t('ضبط', 'Record')}</button><label class="btn sm ghost" role="button">${svg('file', 16)}${t('فایل', 'File')}<input type="file" accept="audio/*" data-task="${key}" hidden></label>${s ? `<button class="btn sm ghost" data-open="${EX[lv][k.id].take}">${svg('wave', 16)}</button>` : ''}</div>`}</div>`; }).join('')}
+  <button class="btn wide" data-go="report" style="margin-top:6px">${svg('exam', 18)}${t('گزارش آزمون برای مربی', 'Exam report for the coach')}</button>
+  <p class="disc">${t('معیارهای قبولی پیشنهادی‌اند و مربی آن‌ها را نهایی می‌کند. این آزمون ابزار آموزشی است، نه گواهی رسمی، تا وقتی مربی تأیید کند.', 'Pass criteria are proposals and are finalised by the coach. This exam is a training tool, not an official certificate, until the coach confirms it.')}</p>`;
+};
+R.report = () => {
+  TT.textContent = t('گزارش آزمون', 'Exam report');
+  const E = examStats(); let name = ''; try { name = localStorage.getItem('fvt-student') || ''; } catch (e) {} if (!name && LICS.name) name = LICS.name;
+  return `<div class="report"><div class="rp-head" dir="ltr"><div class="mark" style="font-size:40px">FVT</div><div class="rp-cr"><div style="font:900 10px Unb;letter-spacing:.04em">FVT – FULL VOCAL TECHNIQUE</div><div style="font:400 11px Int;color:var(--mute)">Created by Ali Fazl Alipour</div></div></div>
+  <h2 class="h-title" style="font-size:22px">${t('گزارش آزمون عملی', 'Practical exam report')}</h2>
+  <label class="hint">${t('نام هنرجو', 'Student name')}</label><input class="sel" id="stname" value="${esc(name)}" maxlength="60" style="margin-top:4px">
+  <p class="hint">${new Date().toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+  ${[1, 2, 3].map(lv => `<h3 class="rp-lv">${t(EXAM[lv].fa, EXAM[lv].en)}</h3><table class="cmp rp"><tbody>${EXAM[lv].tasks.map(k => { const s = E[lv] && E[lv][k.id], ok = s && passOf(lv, k, s, E); return `<tr><td>${t(k.fa, k.en)}<br><span class="hint">${k.mod}</span><br><span class="hint">${crText(lv, k)}</span></td><td class="n">${s ? esc(k.val(s)) : '—'}</td><td class="n" style="color:${s ? (ok ? 'var(--ok)' : 'var(--pink)') : 'var(--mute)'}">${s ? (ok ? '✓' : '✗') : '–'}</td></tr>`; }).join('')}</tbody></table>`).join('')}
+  <div class="sign"><span>${t('تأیید مربی', 'Coach approval')}</span><span>Ali Fazl Alipour · FVT</span></div>
+  <p class="disc">${t('شاخص‌ها آموزشی‌اند و جای ارزیابی پزشکی را نمی‌گیرند.', 'Measures are for training and do not replace medical assessment.')}</p></div>
+  <div class="row noprint" style="margin-top:12px"><button class="btn" data-a="print">${t('چاپ یا ذخیره PDF', 'Print or save PDF')}</button><button class="btn ghost" data-a="exclear">${t('پاک کردن نتایج', 'Clear results')}</button></div>`;
+};
+
+
+/* ---------- subscription licence (signed codes) ---------- */
+const LIC_PUB = {"kty":"EC","crv":"P-256","x":"aoIsQ3-3mvFq31uqICO7rteOQHNebqpmG4xNfKyKK7g","y":"VSguKj71KaLPj6u_3AUTANgT1gN2UTVjrwfTi8jGOPg"};
+const LIC_EPOCH = Date.UTC(2026, 0, 1), dayNow = () => Math.floor((Date.now() - LIC_EPOCH) / 864e5), dayDate = d => new Date(LIC_EPOCH + d * 864e5);
+const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+let LICS = { ok: false, why: 'none' };
+let CONFIG = { prices: { 1: 1400000, 3: 2400000, 6: 4200000 }, currency: 'تومان', instagram: 'full_vocal_technique', telegram: '', phone: '', note: '' };
+try { Object.assign(CONFIG, JSON.parse(localStorage.getItem('fvt-config') || '{}')); } catch (e) {}
+async function loadConfig() { try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); Object.assign(CONFIG, j); try { localStorage.setItem('fvt-config', JSON.stringify(CONFIG)); } catch (e) {} } } catch (e) {} }
+async function verifyCode(code) {
+  try {
+    const [p, sg] = String(code).trim().split('.'); const pl = b64d(p), sig = b64d(sg);
+    const key = await crypto.subtle.importKey('jwk', LIC_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, pl); if (!ok || pl[0] !== 1) return null;
+    const months = pl[1], iss = (pl[2] << 8) | pl[3], exp = (pl[4] << 8) | pl[5], name = new TextDecoder().decode(pl.slice(7, 7 + pl[6]));
+    return { months, iss, exp, name, code };
+  } catch (e) { return null; }
+}
+async function checkLicence() {
+  let code = null; try { const u = new URL(location.href); code = u.searchParams.get('code'); if (code) { u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.hash); } } catch (e) {}
+  if (code) { const v = await verifyCode(code); if (v) { try { localStorage.setItem('fvt-lic', code); } catch (e) {} } else LICS.bad = true; }
+  let stored = null; try { stored = localStorage.getItem('fvt-lic'); } catch (e) {}
+  if (!stored) { LICS = { ok: false, why: LICS.bad ? 'bad' : 'none' }; return; }
+  const v = await verifyCode(stored); if (!v) { LICS = { ok: false, why: 'bad' }; return; }
+  const today = dayNow(); let seen = 0; try { seen = +localStorage.getItem('fvt-seen') || 0; } catch (e) {}
+  if (today + 1 < seen) { LICS = Object.assign(v, { ok: false, why: 'clock' }); return; }
+  try { localStorage.setItem('fvt-seen', String(Math.max(seen, today))); } catch (e) {}
+  LICS = Object.assign(v, { ok: today <= v.exp, why: today <= v.exp ? '' : 'expired', left: v.exp - today });
+}
+const fmtDate = d => dayDate(d).toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+const money = v => (L === 'fa' ? Number(v).toLocaleString('fa-IR') : Number(v).toLocaleString('en-US')) + ' ' + (L === 'fa' ? CONFIG.currency : 'Toman');
+const LOCK_FREE = ['lock', 'studio', 'about'];
+R.lock = () => {
+  TT.textContent = t('اشتراک', 'Subscription');
+  const why = { none: t('این نسخه هنوز فعال نشده است.', 'This copy is not activated yet.'), bad: t('کد واردشده معتبر نیست.', 'The code is not valid.'), expired: t('اشتراک شما به پایان رسیده است. ضبط‌هایتان محفوظ است.', 'Your subscription has ended. Your takes are kept.'), clock: t('تاریخ دستگاه درست نیست؛ تاریخ و ساعت گوشی را درست کن.', 'The device date looks wrong; correct the phone date and time.') }[LICS.why] || '';
+  const plans = [[1, t('یک ماهه', '1 month')], [3, t('سه ماهه', '3 months')], [6, t('شش ماهه', '6 months')]];
+  return `<section class="about"><div class="mark" style="direction:ltr">FVT</div><div class="cr">FVT VOICE LAB</div><div class="by">Created by Ali Fazl Alipour</div>
+  <p style="text-align:center;color:var(--ink)">${why}${LICS.name ? `<br><span class="hint">${esc(LICS.name)} · ${t('پایان', 'ended')} ${fmtDate(LICS.exp)}</span>` : ''}</p></section>
+  <div class="figbar"><h3>${t('پلن‌های اشتراک', 'Plans')}</h3></div>
+  <div class="plans">${plans.map(([m, l]) => CONFIG.prices[m] ? `<div class="plan"><b>${l}</b><span class="pr">${money(CONFIG.prices[m])}</span>${m > 1 ? `<small>${t('ماهی ', 'per month ')}${money(Math.round(CONFIG.prices[m] / m))}</small>` : ''}</div>` : '').join('')}</div>
+  <div class="panel" style="margin-top:12px"><div class="eye">How to subscribe</div><p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('برای خرید یا تمدید به مربی پیام بده. بعد از پرداخت، لینک فعال‌سازی برایت فرستاده می‌شود؛ فقط آن را باز کن.', 'Message the coach to buy or renew. After payment you receive an activation link; just open it.')}</p>
+  <p class="mono" style="margin:8px 0 0;font-size:14px">${CONFIG.instagram ? `Instagram @${esc(CONFIG.instagram)}<br>` : ''}${CONFIG.telegram ? `Telegram @${esc(CONFIG.telegram)}<br>` : ''}${CONFIG.phone ? esc(CONFIG.phone) : ''}</p>${CONFIG.note ? `<p class="hint">${esc(CONFIG.note)}</p>` : ''}</div>
+  <div class="panel"><div class="eye">Activation code</div><textarea id="liccode" class="sel" style="height:84px;padding:10px;font:500 12px Mono;direction:ltr;margin-top:8px" placeholder="FVT code"></textarea>
+  <button class="btn wide" data-a="licgo">${t('فعال‌سازی', 'Activate')}</button><div id="licmsg" class="hint" style="margin-top:8px"></div></div>
+  <button class="btn wide ghost" data-go="studio">${t('ضبط‌های من (دانلود)', 'My takes (download)')}</button>`;
+};
+
 /* ---------- render & routing ---------- */
 function tabs() {
   const it = [['lab', t('آزمایشگاه', 'Lab'), 'lab'], ['studio', t('استودیو', 'Studio'), 'mic'], ['analysis', t('تحلیل', 'Analysis'), 'wave'], ['compare', t('مقایسه', 'Compare'), 'cmp'], ['more', t('بیشتر', 'More'), 'more']];
-  const map = { progress: 'more', about: 'more' };
+  const map = { progress: 'more', about: 'more', settings: 'more', exam: 'more', report: 'more' };
   TB.innerHTML = it.map(([v, l, i]) => `<button class="${(map[S.view] || S.view) === v ? 'on' : ''}" data-go="${v}">${svg(i)}${l}</button>`).join('');
 }
 function render() {
   ros.splice(0).forEach(r => r.disconnect());
   document.documentElement.lang = L; document.documentElement.dir = L === 'fa' ? 'rtl' : 'ltr'; $('#lang').textContent = L === 'fa' ? 'EN' : 'فا';
   if (!R[S.view]) S.view = 'lab';
-  V.innerHTML = R[S.view](); tabs();
-  if (S.view === 'lab' && S.live) { const c = $('#livecv'); fit(c, drawLiveTrace); }
+  if (!LICS.ok && !LOCK_FREE.includes(S.view)) S.view = 'lock';
+  V.innerHTML = (LICS.ok && LICS.left <= 5 && S.view !== 'lock' ? `<div class="warnbar">${t('اشتراک تا ', 'Subscription ends in ')}${faN(LICS.left)}${t(' روز دیگر تمام می‌شود.', ' days.')}</div>` : '') + R[S.view](); tabs();
+  if (S.view === 'lab' && S.live) { if ($('#refspec')) { fit($('#refspec'), drawRefSpec); fit($('#refspecov'), () => {}); } fit($('#lwave'), drawLiveWave); fit($('#lpsd'), drawLivePSD); fit($('#livecv'), drawLiveTrace); fit($('#lspec'), () => { const g = $('#lspec').getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, 9999, 9999); }); fit($('#lspecov'), () => {}); }
   if (S.view === 'analysis' && S.cur) { if (cache.has(S.cur)) drawAnalysis(); else ensure(S.cur).then(() => { if (S.view === 'analysis') render(); }); }
   if (S.view === 'compare' && S.takes.length >= 2) drawCompare();
   if (S.view === 'progress') drawTrends();
@@ -845,19 +1253,49 @@ function render() {
 function go(v) { if (v !== 'lab') stopLive(); stopPlay(); S.msg = v === 'studio' ? S.msg : null; S.view = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-go],[data-a],[data-open],[data-fmax],[data-mc]'); if (!el) return; const d = el.dataset;
+  const el = e.target.closest('[data-go],[data-a],[data-open],[data-fmax],[data-lf],[data-mc],[data-set],[data-mark],[data-tg],[data-og],[data-exlv],[data-cr],[data-src]'); if (!el) return; const d = el.dataset;
   if (d.go) { e.preventDefault(); go(d.go); return; }
   if (d.open) { S.cur = d.open; S.cursor = 0; go('analysis'); return; }
   if (d.fmax) { S.fmax = +d.fmax; render(); return; }
+  if (d.lf) { S.lfmax = +d.lf; document.querySelectorAll('[data-lf]').forEach(b => b.classList.toggle('on', b === el)); const c = $('#lspec'); if (c) { const g = c.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, c.width, c.height); } return; }
+  if (d.tg) { TG.kind = d.tg; TG.inT = 0; TG.tot = 0; TG.attempts = []; if (S.live) S.live.on = null; saveTG(); render(); return; }
+  if (d.og) { TG.onsetGoal = d.og; TG.attempts = []; saveTG(); render(); return; }
+  if (d.exlv) { S.examLv = +d.exlv; render(); return; }
+  if (d.src) { S.srcMode = d.src; S.liveErr = null; render(); return; }
+  if (d.cr) { const [lv, id, k] = d.cr.split(':'), task = EXAM[lv].tasks.find(x => x.id === id), def = task.cr[k], cur = crOf(lv, task)[k]; CR[lv] = CR[lv] || {}; CR[lv][id] = CR[lv][id] || {}; CR[lv][id][k] = Math.round((cur + +d.v * def[5]) * 100) / 100; saveCR(); render(); return; }
+  if (d.set) { const v = d.set === 'recMax' ? +d.v : d.v; SET[d.set] = v; saveSet(); if (d.set === 'pal') { LUT = PALS[v] || PALS.fvt; specImg.clear(); } render(); return; }
+  if (d.mark) { SET.marks = SET.marks.filter(m => m !== +d.mark); saveSet(); if (S.view === 'analysis') { drawOverlay(); drawSlice(); drawMarkChips(); } else render(); return; }
   if (d.mc) { S.open[d.mc] = !S.open[d.mc]; el.classList.toggle('open'); return; }
   const a = d.a;
   if (a === 'live') startLive();
   else if (a === 'livestop') { stopLive(); render(); }
   else if (a === 'liverec') liveRecord();
+  else if (a === 'tnote') { TG.note = clamp(TG.note + +d.v, 24, 96); saveTG(); const n = $('#tgnote'); if (n) n.textContent = D.note(440 * Math.pow(2, (TG.note - 69) / 12)).name; }
+  else if (a === 'tnotecur') { const f = S.live && S.live.last.f0; if (f) { TG.note = Math.round(69 + 12 * Math.log2(f / 440)); saveTG(); const n = $('#tgnote'); if (n) n.textContent = D.note(f).name; } }
+  else if (a === 'tthr') { const k = TG.kind, dd = TGT[k]; TG.thr[k] = Math.round(clamp(thrOf(k) + +d.v * dd.step, dd.min, dd.max) * 10) / 10; TG.inT = 0; TG.tot = 0; saveTG(); const el2 = $('#tgthr'); if (el2) el2.textContent = (k === 'note' ? '±' : k === 'steady' ? '≤' : '≥') + thrOf(k) + dd.unit; }
+  else if (a === 'singgo') singStart();
+  else if (a === 'singstop') singStop(false);
+  else if (a === 'refx') { const r = S.takes.find(x => x.id === d.id); if (r) { r.ref = !r.ref; await dbPut(r); render(); } }
+  else if (a === 'dl') { const r = S.takes.find(x => x.id === d.id); if (r) { const mime = r.mime || 'audio/wav', ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'wav'; const u = URL.createObjectURL(new Blob([r.bytes], { type: mime })), aa = document.createElement('a'); aa.href = u; aa.download = 'FVT_' + r.name.replace(/[^\p{L}\p{N}\u200c _-]/gu, '').trim().replace(/\s+/g, '_') + '.' + ext; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
+  else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('lab'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
+  else if (a === 'coach') { S.coach = !S.coach; render(); }
+  else if (a === 'crreset') { CR = {}; saveCR(); render(); }
+  else if (a === 'crcopy') { const out = {}; Object.keys(EXAM).forEach(lv => EXAM[lv].tasks.forEach(k => { if (Object.keys(k.cr).length) out[lv + '.' + k.id] = crOf(lv, k); })); try { await navigator.clipboard.writeText('FVT criteria ' + JSON.stringify(out)); el.innerHTML = svg('copy', 14) + t('کپی شد', 'Copied'); } catch (er) { el.textContent = t('کپی ممکن نشد', 'Copy failed'); } }
+  else if (a === 'exrec') { const [lv, id] = d.k.split(':'); examRec(+lv, id); }
+  else if (a === 'print') { try { localStorage.setItem('fvt-student', ($('#stname') || {}).value || ''); } catch (er) {} try { window.print(); } catch (er) {} }
+  else if (a === 'exclear') { if (S.exConfirm) { EX = {}; saveEX(); S.exConfirm = false; render(); } else { S.exConfirm = true; el.textContent = t('مطمئنی؟ دوباره بزن', 'Sure? Tap again'); } }
+  else if (a === 'markadd') { if (S.py != null && SET.marks.length < 6) { SET.marks.push(Math.round(S.py)); SET.marks.sort((x, y) => x - y); saveSet(); } drawOverlay(); drawSlice(); drawMarkChips(); }
+  else if (a === 'markpre') { const v = +d.v; if (!SET.marks.includes(v)) { SET.marks.push(v); SET.marks.sort((x, y) => x - y); saveSet(); } render(); }
+  else if (a === 'fmtt') { S.fmt = !S.fmt; el.classList.toggle('on'); drawOverlay(); }
+  else if (a === 'peakt') { S.peak = !S.peak; el.classList.toggle('on'); drawSlice(); }
+  else if (a === 'lvlt') { S.showLvl = !S.showLvl; document.querySelectorAll('[data-a=lvlt]').forEach(b => b.classList.toggle('on', S.showLvl)); drawPitch(); drawLiveTrace(); }
+  else if (a === 'lpeak') { S.lpeak = !S.lpeak; el.classList.toggle('on'); if (S.live) S.live.peak = null; }
+  else if (a === 'lpeakclr') { if (S.live) S.live.peak = null; }
+  else if (a === 'focus') { setFocus(!S.focus); window.scrollTo(0, 0); }
   else if (a === 'demo') {
     const A = D.synth({ f0a: 196, f0b: 262, breath: 0.012, jit: 0.002, vib: 30 }), B = D.synth({ f0a: 196, f0b: 262, breath: 0.07, jit: 0.01, vib: 0, F: [800, 1250, 2900, 3500] });
-    await importBytes(D.wav(B.data, B.sr), t('نمونه‌ی ساختگی B · نفس‌دار', 'Synthetic demo B · breathy'));
-    await importBytes(D.wav(A.data, A.sr), t('نمونه‌ی ساختگی A · شفاف با ویبراتو', 'Synthetic demo A · clear with vibrato'));
+    await importBytes(D.wav(B.data, B.sr), t('نمونه‌ی ساختگی B · نفس‌دار', 'Synthetic demo B · breathy'), { mime: 'audio/wav' });
+    await importBytes(D.wav(A.data, A.sr), t('نمونه‌ی ساختگی A · شفاف با ویبراتو', 'Synthetic demo A · clear with vibrato'), { mime: 'audio/wav', ref: true });
   }
   else if (a === 'ren') { S.renaming = d.id; S.confirmDel = null; render(); const i = $('#renin'); if (i) { i.focus(); i.select(); } }
   else if (a === 'rensave') { const r = S.takes.find(x => x.id === d.id), v = ($('#renin').value || '').trim(); if (r && v) { r.name = v.slice(0, 40); await dbPut(r); } S.renaming = null; render(); }
@@ -875,9 +1313,13 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.type === 'file' && el.files && el.files[0]) { const f = el.files[0]; S.msg = null; f.arrayBuffer().then(b => importBytes(b, (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40) || nextName())); el.value = ''; }
+  if (el.type === 'file' && el.files && el.files[0]) { const f = el.files[0]; S.msg = null; if (el.dataset.task) { const [lv, id] = el.dataset.task.split(':'); f.arrayBuffer().then(b => examImport(b, f.type, +lv, id)); el.value = ''; return; }
+    f.arrayBuffer().then(b => importBytes(b, (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40) || nextName(), { mime: f.type })); el.value = ''; }
   if (el.dataset.sel === 'cur') { stopPlay(); S.cur = el.value; S.cursor = 0; render(); }
   if (el.dataset.sel === 'A' || el.dataset.sel === 'B') { S[el.dataset.sel] = el.value; render(); }
+  if (el.dataset.sel === 'sing') { S.sing = Object.assign(S.sing || {}, { ref: el.value, score: null }); }
+  if (el.id === 'singplay') { S.sing = Object.assign(S.sing || {}, { play: el.checked }); }
+  if (el.id === 'stname') { try { localStorage.setItem('fvt-student', el.value); } catch (er) {} }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'renin') { const b = document.querySelector('[data-a=rensave]'); b && b.click(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mc) { e.preventDefault(); e.target.click(); } });
 $('#lang').addEventListener('click', () => { L = L === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); });
@@ -886,6 +1328,8 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 (async () => {
   const h = location.hash.slice(1); if (R[h]) S.view = h;
   await openDB(); S.takes = (await dbAll()).sort((a, b) => b.at - a.at);
+  await checkLicence(); loadConfig().then(() => { if (S.view === 'lock') render(); });
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); } catch (e) {}
   render();
   const done = () => $('#splash').classList.add('off');
   (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(done, 700));
