@@ -1738,7 +1738,7 @@ function loop(ts) {
     const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
     const M = H.m; M.db = r.db; if (r.f0) { M.cl = M.cl * 0.8 + (r.clarity || 0) * 0.2; M.ring = M.ring * 0.85 + ring * 0.15; M.cents = (midi - Math.round(midi)) * 100; } M.f0 = r.f0; M.midi = midi; M.rawRing = ring; M.rawCl = r.clarity || 0;
-    onsetTick(r);
+    r.hf = ring; onsetTick(r);
     if (H.sess) sessTick(e, r, midi, ring);
     if (H.sing && H.sing.on) singTick(r, midi);
     if (H.range && H.range.on) rangeTick(r, midi);
@@ -1749,12 +1749,20 @@ function loop(ts) {
   if (H.toastT && performance.now() > H.toastT) { H.toastT = 0; const t = $('#h-toast'); if (t) t.style.display = 'none'; }
 }
 function onsetTick(r) {
-  const now = performance.now(), o = H.on || (H.on = { ph: 'idle', floor: -70 });
-  o.floor = Math.min(o.floor + 0.03, r.db); const g1 = o.floor + 15, g0 = o.floor + 8;
-  if (o.ph === 'idle') { if (r.db > g1) { o.ph = 'sound'; o.sAt = now; o.low = 0; } }
-  else if (o.ph === 'sound') { if (r.f0) { o.ph = 'rise'; o.vAt = now; o.max = r.db; o.maxAt = now; } else if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 150) o.ph = 'idle'; } else o.low = 0; }
-  else if (o.ph === 'rise') { if (r.db > o.max + 0.5) { o.max = r.db; o.maxAt = now; } if (now - o.vAt > 320) { const breath = o.vAt - o.sAt, rise = o.maxAt - o.vAt, type = breath > 70 ? 'aspirate' : rise <= 35 ? 'glottal' : 'smooth'; addOnset(type); o.ph = 'hold'; o.low = 0; } }
-  else if (o.ph === 'hold') { if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 220) o.ph = 'idle'; } else o.low = 0; }
+  // robust onset detector: adaptive noise floor (works with noisy phone mics), breath window capped
+  const now = performance.now(), o = H.on || (H.on = { ph: 'idle', floor: null, n: 0 }); const db = Number.isFinite(r.db) ? r.db : -100;
+  if (o.floor == null || o.n < 20) { o.n++; o.floor = o.floor == null ? db : Math.min(o.floor, db); if (o.n < 20) return; }
+  if (!r.f0 && o.ph !== 'sound') o.floor = db < o.floor ? o.floor * 0.7 + db * 0.3 : o.floor + 0.08 * (db - o.floor);
+  const g1 = o.floor + 10, g0 = o.floor + 6;
+  if (o.ph === 'idle') { if (r.f0 && db > g0) { o.ph = 'rise'; o.sAt = now; o.vAt = now; o.max = db; o.maxAt = now; o.br = 0; } else if (db > g1) { o.ph = 'sound'; o.sAt = now; o.low = 0; o.br = 0; o.lt = now; } }
+  else if (o.ph === 'sound') {
+    const dt = now - (o.lt || now); o.lt = now; if ((r.clarity || 0) < 0.5 && db > g1 && r.hf > -6) o.br = (o.br || 0) + dt;
+    if (r.f0) { o.ph = 'rise'; o.vAt = now; o.max = db; o.maxAt = now; }
+    else if (now - o.sAt > 600) { o.floor = Math.max(o.floor, db - 4); o.ph = 'idle'; }
+    else if (db < g0) { if (!o.low) o.low = now; if (now - o.low > 120) o.ph = 'idle'; } else o.low = 0;
+  }
+  else if (o.ph === 'rise') { if (db > o.max + 0.5) { o.max = db; o.maxAt = now; } if (now - o.vAt > 300) { const breath = o.br || 0, rise = o.maxAt - o.vAt, type = breath > 70 ? 'aspirate' : rise <= 35 ? 'glottal' : 'smooth'; addOnset(type); o.ph = 'hold'; o.low = 0; } }
+  else if (o.ph === 'hold') { if (!r.f0 || db < g0) { if (!o.low) o.low = now; if (now - o.low > 140) o.ph = 'idle'; } else o.low = 0; }
 }
 function addOnset(type) {
   H.onsets.unshift({ type, at: ac().currentTime }); if (H.onsets.length > 8) H.onsets.pop();
