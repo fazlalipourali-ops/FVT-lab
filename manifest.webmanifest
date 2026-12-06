@@ -1,7 +1,7 @@
 {
-  "name": "FVT · Voice Lab",
-  "short_name": "FVT Lab",
-  "description": "FVT – FULL VOCAL TECHNIQUE voice laboratory. Created by Ali Fazl Alipour.",
+  "name": "FVT VoxView",
+  "short_name": "VoxView",
+  "description": "FVT – FULL VOCAL TECHNIQUE VoxView voice laboratory. Created by Ali Fazl Alipour.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
