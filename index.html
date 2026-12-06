@@ -34,6 +34,10 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Vaz,Int,
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.homebtn{font:600 26px/1 Int;color:var(--mute);padding:0 10px 0 4px}
+nav.tabs{display:none!important}
+body.home header.top,body.home main#view{display:none!important}
+body:not(.home) #home{display:none!important}
 </style>
 </head>
 <body>
@@ -78,7 +82,7 @@ nav.tabs svg{width:23px;height:23px}
 </style>
 <div class="splash" id="splash"><div class="c"><div class="mark">FVT</div><div class="full">FULL VOCAL <span>TECHNIQUE</span></div><div class="eye">Voice research laboratory</div><div class="bar"><i></i></div></div></div>
 <div class="app">
-<header class="top"><span class="logo">FVT</span><h1 id="title">آزمایشگاه صدا</h1><button class="lang" id="lang">EN</button></header>
+<header class="top"><button class="homebtn" id="homebtn" aria-label="صفحه‌ی اصلی">‹</button><span class="logo">FVT</span><h1 id="title">آزمایشگاه صدا</h1><button class="lang" id="lang">EN</button></header>
 <main id="view"></main>
 </div>
 <nav class="tabs"><div id="tabs"></div></nav>
@@ -579,7 +583,7 @@ function dbDel(id) { mem.delete(id); return new Promise(res => { if (!idb) retur
 let SET = { pal: 'fvt', range: 'auto', recMax: 60, marks: [] };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('fvt-set') || '{}')); } catch (e) {}
 const saveSet = () => { try { localStorage.setItem('fvt-set', JSON.stringify(SET)); } catch (e) {} };
-const S = { view: 'lab', py: null, fmt: false, peak: false, showLvl: true, lpeak: true, takes: [], cur: null, A: null, B: null, busy: null, fmax: 5000, showF0: true, cursor: 0, playing: false, renaming: null, confirmDel: null, open: {}, live: null, liveErr: null, msg: null, lfmax: 5000, focus: false };
+const S = { view: 'home', py: null, fmt: false, peak: false, showLvl: true, lpeak: true, takes: [], cur: null, A: null, B: null, busy: null, fmax: 5000, showF0: true, cursor: 0, playing: false, renaming: null, confirmDel: null, open: {}, live: null, liveErr: null, msg: null, lfmax: 5000, focus: false };
 const cache = new Map(); // id -> {res, buf}
 let actx = null; const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
 
@@ -752,6 +756,7 @@ function liveRecord() {
 /* ---------- views ---------- */
 const VIEWS = ['lab', 'studio', 'analysis', 'compare', 'more'];
 const R = {};
+R.home = () => '';
 R.lab = () => {
   TT.textContent = t('آزمایشگاه صدا', 'Voice laboratory');
   const lv = S.live;
@@ -911,7 +916,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">Voice Lab · v1.2 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">Voice Lab · v2.0 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1217,7 +1222,7 @@ async function checkLicence() {
 }
 const fmtDate = d => dayDate(d).toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 const money = v => (L === 'fa' ? Number(v).toLocaleString('fa-IR') : Number(v).toLocaleString('en-US')) + ' ' + (L === 'fa' ? CONFIG.currency : 'Toman');
-const LOCK_FREE = ['lock', 'studio', 'about'];
+const LOCK_FREE = ['lock', 'studio', 'about', 'home'];
 R.lock = () => {
   TT.textContent = t('اشتراک', 'Subscription');
   const why = { none: t('این نسخه هنوز فعال نشده است.', 'This copy is not activated yet.'), bad: t('کد واردشده معتبر نیست.', 'The code is not valid.'), expired: t('اشتراک شما به پایان رسیده است. ضبط‌هایتان محفوظ است.', 'Your subscription has ended. Your takes are kept.'), clock: t('تاریخ دستگاه درست نیست؛ تاریخ و ساعت گوشی را درست کن.', 'The device date looks wrong; correct the phone date and time.') }[LICS.why] || '';
@@ -1241,8 +1246,12 @@ function tabs() {
 }
 function render() {
   ros.splice(0).forEach(r => r.disconnect());
+  const isHome = S.view === 'home' || (!R[S.view]);
+  document.body.classList.toggle('home', isHome);
+  if (isHome) { S.view = 'home'; V.innerHTML = ''; tabs(); window.FVTHOME && window.FVTHOME.show(); return; }
+  window.FVTHOME && window.FVTHOME.hide();
   document.documentElement.lang = L; document.documentElement.dir = L === 'fa' ? 'rtl' : 'ltr'; $('#lang').textContent = L === 'fa' ? 'EN' : 'فا';
-  if (!R[S.view]) S.view = 'lab';
+  if (!R[S.view]) S.view = 'home';
   if (!LICS.ok && !LOCK_FREE.includes(S.view)) S.view = 'lock';
   V.innerHTML = (LICS.ok && LICS.left <= 5 && S.view !== 'lock' ? `<div class="warnbar">${t('اشتراک تا ', 'Subscription ends in ')}${faN(LICS.left)}${t(' روز دیگر تمام می‌شود.', ' days.')}</div>` : '') + R[S.view](); tabs();
   if (S.view === 'lab' && S.live) { if ($('#refspec')) { fit($('#refspec'), drawRefSpec); fit($('#refspecov'), () => {}); } fit($('#lwave'), drawLiveWave); fit($('#lpsd'), drawLivePSD); fit($('#livecv'), drawLiveTrace); fit($('#lspec'), () => { const g = $('#lspec').getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, 9999, 9999); }); fit($('#lspecov'), () => {}); }
@@ -1277,7 +1286,7 @@ document.addEventListener('click', async e => {
   else if (a === 'singstop') singStop(false);
   else if (a === 'refx') { const r = S.takes.find(x => x.id === d.id); if (r) { r.ref = !r.ref; await dbPut(r); render(); } }
   else if (a === 'dl') { const r = S.takes.find(x => x.id === d.id); if (r) { const mime = r.mime || 'audio/wav', ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'wav'; const u = URL.createObjectURL(new Blob([r.bytes], { type: mime })), aa = document.createElement('a'); aa.href = u; aa.download = 'FVT_' + r.name.replace(/[^\p{L}\p{N}\u200c _-]/gu, '').trim().replace(/\s+/g, '_') + '.' + ext; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
-  else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('lab'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
+  else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('home'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
   else if (a === 'coach') { S.coach = !S.coach; render(); }
   else if (a === 'crreset') { CR = {}; saveCR(); render(); }
   else if (a === 'crcopy') { const out = {}; Object.keys(EXAM).forEach(lv => EXAM[lv].tasks.forEach(k => { if (Object.keys(k.cr).length) out[lv + '.' + k.id] = crOf(lv, k); })); try { await navigator.clipboard.writeText('FVT criteria ' + JSON.stringify(out)); el.innerHTML = svg('copy', 14) + t('کپی شد', 'Copied'); } catch (er) { el.textContent = t('کپی ممکن نشد', 'Copy failed'); } }
@@ -1322,19 +1331,995 @@ document.addEventListener('change', e => {
   if (el.id === 'stname') { try { localStorage.setItem('fvt-student', el.value); } catch (er) {} }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'renin') { const b = document.querySelector('[data-a=rensave]'); b && b.click(); } if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mc) { e.preventDefault(); e.target.click(); } });
+const hb = $('#homebtn'); if (hb) hb.addEventListener('click', () => go('home'));
 $('#lang').addEventListener('click', () => { L = L === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.view && R[h]) go(h); });
 
+window.FVTAPP = { importBytes: (b, n, o) => importBytes(b, n, o), go: v => go(v), lic: () => LICS, lang: () => L, takes: () => S.takes, ensure: id => ensure(id), checkLicence: () => checkLicence(), set: () => SET, saveSet: () => saveSet(), setLang: v => { L = v; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); } };
 (async () => {
   const h = location.hash.slice(1); if (R[h]) S.view = h;
   await openDB(); S.takes = (await dbAll()).sort((a, b) => b.at - a.at);
   await checkLicence(); loadConfig().then(() => { if (S.view === 'lock') render(); });
-  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   render();
   const done = () => $('#splash').classList.add('off');
   (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(done, 700));
 })();
 }
+
+</script>
+<script>
+// FVT – single-screen main view (v2.0): live pitch on note lines + piano, spectrogram, power spectrum,
+// coach comparison, signal strip, live onset + metrics, sing-along exercises with scoring, menu sheet.
+(function () {
+'use strict';
+const D = window.FVTDSP, APP = () => window.FVTAPP || {};
+const $ = s => document.querySelector(s);
+const T = (fa, en) => ((APP().lang && APP().lang()) || 'fa') === 'fa' ? fa : en;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const SOL = ['دو', 'دو#', 'ر', 'ر#', 'می', 'فا', 'فا#', 'سل', 'سل#', 'لا', 'لا#', 'سی'];
+const pc = m => ((Math.round(m) % 12) + 12) % 12;
+const isB = m => [1, 3, 6, 8, 10].includes(pc(m));
+const mName = m => NN[pc(m)] + (Math.floor(Math.round(m) / 12) - 1);
+const hz2m = f => 69 + 12 * Math.log2(f / 440), m2hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const faN = x => T(String(x).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), String(x));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ONS = { glottal: ['گلوتال', 'Glottal', 'og'], aspirate: ['هوادار', 'Aspirate', 'oa'], smooth: ['نرم', 'Smooth', 'os'] };
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], chrom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
+
+/* ---------- persisted settings ---------- */
+let P = { view: 'pitch', ov: true, hz: true, split: true, root: 0, scale: 'major', range: null, tempo: 100, dir: 'updown', guide: true, ex: 'a3', onsetGoal: 'any', custom: [] };
+try { Object.assign(P, JSON.parse(localStorage.getItem('fvt-home') || '{}')); } catch (e) {}
+const saveP = () => { try { localStorage.setItem('fvt-home', JSON.stringify(P)); } catch (e) {} };
+let REF = null; try { const r = JSON.parse(localStorage.getItem('fvt-ref') || 'null'); if (r) { REF = r; REF.cols = b64u8(r.c); } } catch (e) {}
+function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+function b64u8(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+
+/* ---------- exercises & FVT path ---------- */
+const EXS = [
+  { id: 's3', fa: 'گام سه‌نتی', en: '3-tone scale', p: [0, 2, 4, 2, 0] },
+  { id: 's5', fa: 'گام پنج‌نتی', en: '5-tone scale', p: [0, 2, 4, 5, 7, 5, 4, 2, 0] },
+  { id: 'a3', fa: 'آرپژ ماژور', en: 'Major arpeggio', p: [0, 4, 7, 4, 0] },
+  { id: 'a8', fa: 'آرپژ اکتاو', en: 'Octave arpeggio', p: [0, 4, 7, 12, 7, 4, 0] },
+  { id: 'o158', fa: 'یک · پنج · هشت', en: '1 · 5 · 8', p: [0, 7, 12, 7, 0] },
+  { id: 'm3', fa: 'گام سه‌نتی مینور', en: '3-tone minor', p: [0, 2, 3, 2, 0] },
+  { id: 'm5', fa: 'گام پنج‌نتی مینور', en: '5-tone minor', p: [0, 2, 3, 5, 7, 5, 3, 2, 0] },
+  { id: 'maj8', fa: 'گام ماژور یک اکتاو', en: 'One-octave major scale', p: [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0] },
+  { id: 'sus', fa: 'نت کشیده', en: 'Sustained note', p: [0], len: 4 },
+  { id: 'rep', fa: 'سه شروع روی یک نت', en: 'Three onsets, one note', p: [0, 0, 0], gap: true }
+];
+const MODS = [
+  ['ZERO POINT', 'همزمانی نقطه‌ی صفر · شروع و پایان صدا', 'ok', 'onset'], ['SECOND GATE', 'دریچه‌ی دوم · تارهای کاذب', 'mid'], ['EDGES', 'لبه‌های صدا', 'ok'],
+  ['THYROID', 'مکانیک تیروئید', 'mid'], ['HIDDEN LEVER', 'اهرم پنهان', 'mid'], ['HOURGLASS', 'قانون ساعت شنی', 'ok'], ['LARYNX HEIGHT', 'ارتفاع حنجره', 'ok'],
+  ['TONGUE', 'زبان و آرتیکولاسیون', 'ok'], ['VELUM', 'کام نرم', 'mid'], ['JAW', 'فک', 'mid'], ['LIPS', 'لب', 'mid'], ['HEAD & NECK', 'لنگر سر و گردن', 'cam'], ['TORSO', 'لنگر تنه', 'cam']
+];
+const allEx = () => EXS.concat(P.custom || []);
+const exById = id => allEx().find(e => e.id === id) || EXS[2];
+
+/* ---------- state ---------- */
+const N = 600;
+const H = { eng: null, hold: false, hist: new Float32Array(N).fill(NaN), amp: new Float32Array(N).fill(-90), hpos: 0, center: 52, onsets: [], on: null, m: { cl: 0, db: -90, ring: -30, cents: 0 }, rec: null, sing: null, tg: null, sess: null, toast: null, sheet: null, built: false, range: null };
+let actx = null; const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
+
+/* ---------- palette ---------- */
+const LUT = (() => { const st = [[0, [5, 5, 10]], [0.35, [14, 32, 80]], [0.6, [79, 184, 245]], [0.82, [255, 61, 170]], [1, [255, 245, 250]]], o = new Uint8ClampedArray(768);
+  for (let i = 0; i < 256; i++) { const v = i / 255; let k = 0; while (k < st.length - 2 && v > st[k + 1][0]) k++; const a = st[k], b = st[k + 1], f = clamp((v - a[0]) / (b[0] - a[0]), 0, 1); for (let c = 0; c < 3; c++) o[i * 3 + c] = a[1][c] + (b[1][c] - a[1][c]) * f; } return o; })();
+
+/* ---------- DOM ---------- */
+const CSS = `
+#home{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#050509;color:#EAF2FA;font-family:Vaz,Int,sans-serif;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#home button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
+#home .hd{display:flex;align-items:center;gap:10px;padding:6px 10px 4px;direction:ltr;flex:none}
+#home .hb-logo{font:900 16px/1.2 Unb,Int,sans-serif;background:linear-gradient(180deg,#F3D98A,#B8893A);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+#home .rd{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+#home .hnt{font:900 26px/1.25 Unb,Int,sans-serif;color:#4FB8F5;text-shadow:0 0 18px #4FB8F577;min-width:2.5ch}
+#home .hnt.off{color:#24304A;text-shadow:none}
+#home .hhz{font:500 14px/1.3 Mono,monospace;color:#C9D3E0;white-space:nowrap}#home .hhz small{font-size:10px;color:#6B7690}
+#home .hcents{position:relative;width:clamp(60px,22vw,140px);height:20px;flex:none}
+#home .hcents i{position:absolute;bottom:4px;width:1px;height:6px;background:#2A3550}
+#home .hcents i.c{height:12px;background:#46D19A;width:2px}
+#home .hcents .nd{position:absolute;bottom:1px;left:50%;width:3px;height:18px;border-radius:2px;background:#fff;box-shadow:0 0 8px #4FB8F5;transition:left .06s linear}
+#home .ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#8A93A6;font:600 18px/1 Int,sans-serif;flex:none}
+#home .ib.on{color:#4FB8F5}
+#home .hb-demo{display:none;align-items:center;gap:6px;justify-content:space-between;height:16px;padding:0 10px;background:#D4AF5A12;font:400 10px/16px Vaz,Int,sans-serif;white-space:nowrap;overflow:hidden;flex:none;direction:rtl}
+#home .hb-demo.show{display:flex}#home .hb-demo b{color:#D4AF5A;font-weight:700}
+#home .hb-demo button{font:700 10px/16px Vaz,Int,sans-serif!important;color:#D4AF5A;padding:0 4px!important;text-decoration:underline}
+#home .exh{display:none;align-items:center;gap:8px;padding:3px 10px;background:#D4AF5A10;direction:rtl;flex:none;font:400 11px/1.6 Vaz,Int,sans-serif;white-space:nowrap;overflow:hidden}
+#home.singing .exh,#home.prof .exh{display:flex}
+#home .exn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#home .exn b{font:700 12px Vaz,Int,sans-serif;color:#EAF2FA}#home .exn span{color:#D4AF5A}
+#home .pill{font:600 10px/1.6 Mono,Vaz,sans-serif;padding:0 7px;border:1px solid #1C2233;border-radius:8px;color:#C9D3E0;white-space:nowrap;direction:ltr}
+#home .sig{position:relative;height:26px;flex:none;border-top:1px solid #12172A;border-bottom:1px solid #12172A}
+#home .sig canvas,#home .pane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .sig .sl{position:absolute;left:4px;top:50%;transform:translateY(-50%);font:600 9px/1 Int,sans-serif;color:#6B7690;z-index:2;background:#050509;padding:2px 3px}
+#home .stage{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;direction:ltr}
+#home .pane{flex:1;position:relative;display:none;min-height:0}
+#home .pane.on{display:flex}
+#home .pane .plot{flex:1;position:relative;overflow:hidden}
+#home .pane .side{width:58px;position:relative;border-left:1px solid #12172A;background:#05050A;flex:none}
+#home .pane .axis{width:34px!important;border-left:0!important;border-right:1px solid #12172A}#home .pane .axis span{position:absolute;right:6px;font:600 12px Mono,monospace;color:#AEB7CA;transform:translateY(-50%)}#home .pane .axis em{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:600 8px Int,sans-serif;font-style:normal;color:#6B7690}
+#home .tag{position:absolute;white-space:nowrap;font:500 11px/1.4 Mono,monospace;color:#05050A;background:#4FB8F5;border-radius:6px;padding:1px 6px;box-shadow:0 0 12px #4FB8F5;pointer-events:none;display:none}
+#home .lab{cursor:pointer;position:absolute;right:8px;font:700 11px/1.5 Vaz,Int,sans-serif;background:#0B0E18cc;border:1px solid #1C2233;border-radius:8px;padding:2px 8px;z-index:2;direction:rtl}
+#home .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font:400 12px/1.9 Vaz,Int,sans-serif;color:#8A93A6;direction:rtl}
+#home .msg b{display:block;color:#EAF2FA;font:700 14px Vaz,Int,sans-serif;margin-bottom:4px}
+#home .recb{position:absolute;top:6px;left:6px;z-index:3;font:600 10px/1.5 Mono,monospace;color:#fff;background:#FF3DAA;border-radius:6px;padding:1px 7px;display:none}
+#home .inf{display:flex;align-items:center;gap:8px;padding:5px 10px;flex:none;direction:rtl;border-top:1px solid #12172A;white-space:nowrap;overflow:hidden}
+#home.singing .inf{display:none}
+#home .hbadge{font:700 12px/1.5 Vaz,Int,sans-serif;padding:0 10px;border-radius:9px;border:1.5px solid #2A3248;color:#5B6680;flex:none}
+#home .hbadge.og{border-color:#FF3DAA;color:#fff;box-shadow:0 0 10px #FF3DAA44 inset}
+#home .hbadge.oa{border-color:#4FB8F5;color:#fff;box-shadow:0 0 10px #4FB8F544 inset}
+#home .hbadge.os{border-color:#46D19A;color:#fff;box-shadow:0 0 10px #46D19A44 inset}
+#home .mv{display:flex;gap:12px;flex:1;justify-content:flex-start;direction:rtl;overflow:hidden}
+#home .mv span{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;direction:rtl}#home .mv span i{font:400 9px Vaz,Int,sans-serif;font-style:normal;color:#6B7690}#home .mv span b{font:500 11px/1.5 Mono,monospace;color:#C9D3E0;direction:ltr;unicode-bidi:isolate}
+#home .hist{display:none}
+#home .hscore{display:none;gap:5px;padding:5px 10px 2px;direction:rtl;flex:none;border-top:1px solid #12172A}
+#home.singing .hscore{display:flex}
+#home .sc{flex:1;text-align:center;border:1px solid #1C2233;border-radius:9px;padding:0 3px;line-height:1.3;min-width:0}
+#home .sc b{display:block;font:700 13px Mono,Vaz,Int,sans-serif}#home .sc span{display:block;font:400 9px Vaz,Int,sans-serif;color:#6B7690;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .sc.ok{border-color:#46D19A}#home .sc.ok b{color:#46D19A}#home .sc.hmid{border-color:#D4AF5A}#home .sc.hmid b{color:#D4AF5A}#home .sc.bad{border-color:#FF3DAA}#home .sc.bad b{color:#FF3DAA}
+#home .fb{display:none;font:400 11px/1.6 Vaz,Int,sans-serif;color:#C9D3E0;padding:1px 10px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;flex:none}
+#home.singing .fb{display:block}
+#home .bar{display:flex;align-items:center;justify-content:space-around;padding:6px 6px 8px;flex:none;direction:ltr;border-top:1px solid #12172A}
+#home .bb{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;color:#8A93A6}
+#home .bb .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 17px/1 Int,sans-serif;border:1.5px solid #232B40}
+#home .bb small{font:400 9px/1.3 Vaz,Int,sans-serif;white-space:nowrap}
+#home .bb.on .ico{border-color:#4FB8F5;color:#4FB8F5}
+#home .bb.hrec .ico{width:54px;height:54px;border-color:#FF3DAA;box-shadow:0 0 18px #FF3DAA44}
+#home .bb.hrec .ico i{width:22px;height:22px;border-radius:50%;background:#FF3DAA;transition:.15s}
+#home .bb.hrec.on .ico i{border-radius:5px;width:18px;height:18px;animation:hpulse 1s infinite}
+@keyframes hpulse{50%{opacity:.45}}
+#home .sq{width:14px;height:14px;border-radius:3px;background:#EAF2FA}
+#home .tri{width:0;height:0;border-left:13px solid #EAF2FA;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+#home .singbar{display:none}#home.singing .singbar{display:flex}#home.singing .mainbar{display:none}
+#home .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#141a28;border:1px solid #2A3248;border-radius:14px;padding:8px 14px;font:400 12px/1.7 Vaz,Int,sans-serif;z-index:40;max-width:88%;text-align:center;box-shadow:0 10px 30px #000;display:none;direction:rtl}
+#home .ov{position:absolute;inset:0;background:#000a;z-index:50;display:none}
+#home .sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:#0B0E18;border-top:1px solid #2A3248;border-radius:20px 20px 0 0;padding:8px 14px 20px;box-shadow:0 -20px 50px #000;z-index:51;display:none;direction:rtl;-webkit-overflow-scrolling:touch}
+#home .sheet.on,#home .ov.on{display:block}
+#home .grab{width:44px;height:5px;border-radius:3px;background:#3A4560;margin:2px auto 10px}
+#home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px}#home .sh b{font:900 18px/1.5 Est,Vaz,Int,sans-serif}#home .sh span{font:900 10px Unb,Int,sans-serif;color:#D4AF5A;direction:ltr;white-space:nowrap}
+#home .grp{margin-top:10px}#home .grp h4{font:700 11px Vaz,Int,sans-serif;color:#5B6680;margin:0 0 6px}
+#home .it{display:flex;gap:12px;align-items:center;padding:8px 10px!important;border:1px solid #1C2233!important;border-radius:14px;margin-bottom:6px;width:100%;text-align:right}
+#home .it i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#141a28;color:#4FB8F5;font-size:14px}
+#home .it>div{min-width:0}#home .it b{display:block;font:700 13px/1.6 Vaz,Int,sans-serif}#home .it small{display:block;font:400 11px/1.6 Vaz,Int,sans-serif;color:#8A93A6}
+#home .it.hi{border-color:#4FB8F5!important;background:#4FB8F510}#home .it.hi i{background:#4FB8F5;color:#05050A}
+#home .it.hsel{border-color:#D4AF5A!important;background:#D4AF5A14}
+#home .hrow{display:flex;flex-wrap:wrap;gap:6px}
+#home .pl{font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:6px 11px!important;border:1px solid #1C2233!important;border-radius:12px;color:#C9D3E0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#home .pl.on{border-color:#4FB8F5!important;color:#4FB8F5;background:#4FB8F512}
+#home .tg2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid #141a28;font:400 13px/1.5 Vaz,Int,sans-serif}
+#home .tg2 small{display:block;font-size:11px;color:#6B7690}
+#home .sw{width:42px;height:24px;border-radius:12px;background:#232B40;position:relative;flex:none;transition:.15s}
+#home .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8A93A6;transition:.15s}
+#home .sw.on{background:#4FB8F5}#home .sw.on::after{left:21px;background:#fff}
+#home .note{font:400 12px/1.9 Vaz,Int,sans-serif;color:#8A93A6;margin:6px 0}
+#home .big{font:700 14px Vaz,Int,sans-serif!important;padding:11px!important;border-radius:14px;width:100%;margin-top:8px;background:#4FB8F5;color:#05050A!important}
+#home .big.gh{background:none;border:1px solid #2A3248!important;color:#EAF2FA!important}
+#home .mk{display:flex;direction:ltr;height:96px;position:relative;margin:8px 0;border-radius:10px;overflow:hidden}
+#home .mk button{flex:1;background:#EDF0F5;border-right:1px solid #9AA3B5!important;color:#5B6680;font:700 10px Vaz,Int,sans-serif!important;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px!important}
+#home .mk button.bk{position:absolute;top:0;height:58%;background:#151a26;color:#8A93A6;border-radius:0 0 5px 5px;z-index:2;padding-bottom:4px!important}
+#home .mk button:active{background:#4FB8F5!important}
+#home .seq{min-height:30px;display:flex;flex-wrap:wrap;gap:4px;direction:ltr}#home .seq span{font:700 12px Vaz,Int,sans-serif;padding:2px 8px;border-radius:8px;background:#D4AF5A22;color:#D4AF5A}
+#home input.tx{width:100%;background:#05050A;border:1px solid #2A3248;border-radius:12px;padding:9px 12px;color:#EAF2FA;font:400 14px Vaz,Int,sans-serif;margin-top:6px}
+#home .stepper{display:flex;align-items:center;gap:10px;margin:4px 0}#home .stepper b{font:500 15px Mono,monospace;min-width:70px;text-align:center}
+#home .stepper button{width:38px;height:38px;border-radius:12px;border:1px solid #2A3248!important;font:600 18px Int,sans-serif!important}
+#home .hmeter{height:10px;border-radius:6px;background:#141a28;overflow:hidden;margin:6px 0}#home .hmeter i{display:block;height:100%;width:0;background:#4FB8F5;transition:width .1s}
+#home .rng{font:700 22px Mono,monospace;text-align:center;margin:8px 0;direction:ltr}
+#home .seg{display:flex;border:1px solid #2A3248;border-radius:12px;overflow:hidden}#home .seg button{flex:1;padding:7px 4px!important;font:700 12px Vaz,Int,sans-serif!important;color:#8A93A6}#home .seg button.on{background:#4FB8F5;color:#05050A}
+#home .pt{width:100%;border-collapse:collapse;font:400 12px/1.5 Vaz,Int,sans-serif;margin-top:8px}
+#home .pt td{border-bottom:1px solid #141a28;padding:3px 6px;vertical-align:middle}
+#home .pt tr.h td{background:#141a28;color:#D4AF5A;font:700 11px/1.5 Vaz,Int,sans-serif;padding:5px 8px}
+#home .pt tr.h td span{color:#6B7690;font:600 10px Int,sans-serif;margin-right:6px}
+#home .pt tr.r{cursor:pointer}#home .pt tr.r.sel td{background:#4FB8F51c}
+#home .pt td.n{width:26px;text-align:center;font:500 11px Mono,monospace;color:#6B7690}
+#home .pt td.l b{font-weight:700}#home .pt td.l small{color:#6B7690;font-size:11px}#home .pt td.l small span{direction:ltr;unicode-bidi:isolate;display:inline-block}
+#home .pt td.d{width:44px;text-align:center}
+#home .dn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:9px;border:1px solid #2A3248;font:700 13px Int,sans-serif;color:#3A4560}
+#home .dn.rec{border-color:#4FB8F5;color:#4FB8F5}#home .dn.ok{border-color:#46D19A;background:#46D19A22;color:#46D19A}
+#home .pfoot .seg button{flex:1;min-width:0;border:0!important;border-radius:0;padding:6px 2px!important}
+#home .pfoot{position:sticky;bottom:-20px;background:#0B0E18;padding:8px 0 4px;margin-top:6px;border-top:1px solid #1C2233;display:flex;gap:6px;flex-wrap:wrap}
+#home .pfoot button{flex:1 1 12%;min-width:44px;font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:9px 4px!important;border-radius:12px;border:1px solid #2A3248!important;color:#C9D3E0;white-space:nowrap}
+#home .pfoot button.pk{background:#FF3DAA;border-color:#FF3DAA!important;color:#fff}
+#home .pfoot button:disabled{opacity:.35}
+#home.board .sig,#home.board .inf,#home.board .hb-demo{display:none!important}
+
+/* ---- landscape-only layout (phones in portrait are rotated) ---- */
+#home{display:grid;grid-template-columns:minmax(0,1fr) 70px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd bar" "demo bar" "exh bar" "sig bar" "stage bar" "inf bar" "score bar" "fb bar"}
+#home .hd{grid-area:hd;padding:4px 10px 2px}#home .hb-demo{grid-area:demo}#home .exh{grid-area:exh}#home .sig{grid-area:sig;height:20px}#home .stage{grid-area:stage}#home .inf{grid-area:inf;padding:3px 10px}#home .hscore{grid-area:score;padding:3px 10px 1px}#home .fb{grid-area:fb}
+#home .hnt{font-size:clamp(20px,5vmin,34px)}#home .hhz{font-size:clamp(12px,3vmin,16px)}
+#home .bar{grid-area:bar;flex-direction:column;justify-content:space-evenly;border-top:0;border-left:1px solid #12172A;padding:4px 3px;gap:2px;min-height:0}
+#home .bb{min-width:0;width:100%}#home .bb .ico{width:clamp(32px,9vmin,44px);height:clamp(32px,9vmin,44px);font-size:16px}#home .bb.hrec .ico{width:clamp(40px,11vmin,56px);height:clamp(40px,11vmin,56px)}
+#home .bb small{font-size:9px}
+#home .sheet{left:auto;right:0;top:0;bottom:0;width:min(460px,72%);max-height:none;border-radius:18px 0 0 18px;border-top:0;border-left:1px solid #2A3248;padding:8px 14px 16px}
+#home .grab{display:none}
+#home .toast{bottom:auto;top:46px;left:calc(50% - 35px)}
+#home .pane .side{width:52px}
+@media (max-height:420px) and (orientation:landscape),(max-width:420px) and (orientation:portrait){#home .bb small{display:none}#home .sig{height:16px}}
+@media (orientation:portrait){#home{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left;padding:0}}
+
+/* ---- instrument frame (bezel) ---- */
+#home{background:radial-gradient(120% 140% at 30% 0%,#1B2133 0%,#10141F 45%,#0A0D15 100%);padding:6px 6px 6px 8px;grid-template-columns:minmax(0,1fr) 78px;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd hd" "screen bar" "inf bar" "score bar" "fb bar";column-gap:6px}
+#home::before{content:"";position:absolute;inset:2px;border-radius:18px;border:1px solid #ffffff0d;box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #00000080;pointer-events:none}
+#home .screen{grid-area:screen;position:relative;display:flex;flex-direction:column;min-height:0;background:#050509;border-radius:14px;overflow:hidden;border:1px solid #2A3350;box-shadow:inset 0 0 0 1px #000,inset 0 8px 24px #000a,0 0 0 3px #0B0E16,0 0 0 4px #ffffff10,0 10px 30px #0008}
+#home .screen::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(180deg,#ffffff08,transparent 30%)}
+#home .screen .hb-demo,#home .screen .exh,#home .screen .sig{grid-area:auto}
+#home .screen .stage{flex:1}
+#home .hd{grid-area:hd;padding:2px 4px 6px;gap:10px}
+#home .hb-logo{font-size:18px;filter:drop-shadow(0 1px 0 #000)}
+#home .rd{flex:none;background:#04060B;border:1px solid #232B40;border-radius:12px;padding:2px 12px;box-shadow:inset 0 2px 8px #000c,0 1px 0 #ffffff10}
+#home .hd .sp2{flex:1}
+#home .ib{background:linear-gradient(180deg,#232A3D,#151A27);border:1px solid #2E3750;box-shadow:0 2px 0 #05070C,inset 0 1px 0 #ffffff18;color:#AEB7CA}
+#home .bar{grid-area:bar;border-left:0;background:linear-gradient(180deg,#151A27,#0E121C);border:1px solid #232B40;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff12,0 6px 18px #0007;padding:8px 4px}
+#home .bb .ico{background:linear-gradient(180deg,#252C40,#141927);border:1px solid #333D58;box-shadow:0 3px 0 #05070C,inset 0 1px 0 #ffffff1c;color:#C9D3E0;border-radius:14px}
+#home .bb:active .ico{transform:translateY(2px);box-shadow:0 1px 0 #05070C,inset 0 1px 0 #ffffff1c}
+#home .bb.on .ico{border-color:#4FB8F5;color:#4FB8F5;box-shadow:0 3px 0 #05070C,0 0 12px #4FB8F555,inset 0 1px 0 #ffffff1c}
+#home .bb.hrec .ico{border-radius:50%;background:radial-gradient(circle at 50% 35%,#2A1222,#140A12);border:2px solid #FF3DAA;box-shadow:0 3px 0 #05070C,0 0 18px #FF3DAA55}
+#home .bb small{color:#7A849A;letter-spacing:.02em}
+#home .inf{grid-area:inf;border-top:0;padding:6px 6px 0;gap:10px}
+#home .inf .brand{font:900 8px/1 Unb,Int,sans-serif;letter-spacing:.18em;color:#3A4560;white-space:nowrap;direction:ltr;margin-inline-end:auto;order:9}
+#home .hbadge{background:#04060B;box-shadow:inset 0 1px 4px #000}
+#home .mv span b{background:#04060B;border:1px solid #1C2233;border-radius:6px;padding:0 6px;box-shadow:inset 0 1px 4px #000}
+#home .hscore{grid-area:score;border-top:0;padding:6px 6px 0}
+#home .sc{background:#04060B;box-shadow:inset 0 1px 6px #000}
+#home .fb{grid-area:fb;padding:3px 6px 0}
+#home .sheet{border-radius:18px 0 0 18px}
+#home.board .inf{display:none!important}
+`;
+
+function build() {
+  if (H.built) return; H.built = true;
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
+  el.innerHTML = `
+<div class="hd">
+ <span class="hb-logo">FVT</span>
+ <div class="rd"><span class="hnt off" id="h-nt">–</span><span class="hhz" id="h-hzv">— <small>Hz</small></span><div class="hcents" id="h-cents"><div class="nd" id="h-nd"></div></div></div>
+ <span class="sp2"></span><button class="ib" data-h="tools" aria-label="tools">⚙</button>
+</div>
+<div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
+<div class="exh"><div class="exn"><b id="h-exn"></b> <span id="h-exs"></span></div><span class="pill" id="h-exr"></span><span class="pill" id="h-ext"></span><button class="pill" data-h="profx" id="h-pfx" style="display:none">✕</button></div>
+<div class="sig"><span class="sl">Signal</span><canvas id="h-sig"></canvas></div>
+<div class="stage" id="h-stage">
+ <span class="recb" id="h-recb">REC</span>
+ <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span></div><div class="side"><canvas id="h-piano"></canvas></div></div>
+ <div class="pane p-spec" data-p="spec"><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas></div></div>
+ <div class="pane p-psd" data-p="psd"><div class="plot"><canvas id="h-psd"></canvas></div></div>
+ <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="plot" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div></div>
+</div>
+</div>
+<div class="inf"><span class="brand">FULL VOCAL TECHNIQUE</span><span class="hbadge" id="h-badge">${T('شروع صدا', 'Onset')}</span><div class="hist" id="h-ohist"></div>
+ <div class="mv"><span><i>${T('وضوح', 'clarity')}</i><b id="h-cl">–</b></span><span><i>${T('بلندی', 'level')}</i><b id="h-db">–</b></span><span><i>${T('درخشش', 'ring')}</i><b id="h-ring">–</b></span><span><i>${T('سنت', 'cents')}</i><b id="h-dev">–</b></span></div></div>
+<div class="hscore"><div class="sc" id="h-s1"><b>–</b><span>${T('دقت نت', 'Pitch')}</span></div><div class="sc" id="h-s2"><b>–</b><span>${T('شروع صدا', 'Onset')}</span></div><div class="sc" id="h-s3"><b>–</b><span>${T('وضوح', 'Clarity')}</span></div><div class="sc" id="h-s4"><b>–</b><span>${T('نت درست', 'Notes')}</span></div></div>
+<div class="fb" id="h-fb"></div>
+<div class="bar mainbar">
+ <button class="bb" data-h="menu"><span class="ico">☰</span><small>${T('منو', 'Menu')}</small></button>
+ <button class="bb" data-h="viewsheet" id="h-viewbtn"><span class="ico" id="h-viewico">♪</span><small id="h-viewlbl"></small></button>
+ <button class="bb hrec" data-h="rec" id="h-recbtn"><span class="ico"><i></i></span><small>${T('ضبط', 'Rec')}</small></button>
+ <button class="bb" data-h="playstop" id="h-playbtn"><span class="ico" id="h-playico"><span class="tri"></span></span><small id="h-playlbl">${T('پخش', 'Play')}</small></button>
+ <button class="bb" data-h="singsheet" id="h-singbtn"><span class="ico">♫</span><small>${T('تمرین', 'Sing')}</small></button>
+</div>
+<div class="bar singbar">
+ <button class="bb" data-h="singstop"><span class="ico">✕</span><small>${T('پایان', 'End')}</small></button>
+ <button class="bb" data-h="sstep" data-v="-1"><span class="ico">⏮</span><small>${T('پایین‌تر', 'Down')}</small></button>
+ <button class="bb hrec" data-h="rec"><span class="ico"><i></i></span><small>${T('ضبط', 'Rec')}</small></button>
+ <button class="bb" data-h="sstep" data-v="0"><span class="ico">↻</span><small>${T('تکرار', 'Again')}</small></button>
+ <button class="bb" data-h="sstep" data-v="1"><span class="ico">⏭</span><small>${T('بالاتر', 'Up')}</small></button>
+</div>
+<input type="file" id="h-file" accept="audio/*,.wav,.m4a,.mp3,.webm,.ogg" style="display:none">
+<div class="toast" id="h-toast"></div>
+<div class="ov" id="h-ovl" data-h="close"></div>
+<div class="sheet" id="h-sheet"></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', onClick);
+  el.addEventListener('input', onInput);
+  $('#h-file').addEventListener('change', onFile);
+  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => ro.observe($(s)));
+  const ce = $('#h-cents'); for (let i = -50; i <= 50; i += 10) { const k = document.createElement('i'); if (!i) k.className = 'c'; k.style.left = (50 + i * 0.94) + '%'; ce.appendChild(k); }
+  // piano interactions: tap a key = play it + set target
+  $('#h-piano').addEventListener('pointerdown', e => { const cv = e.currentTarget, y = e.offsetY, r = { height: cv.clientHeight }, L = viewRange(); const m = Math.round(L.lo + (1 - y / r.height) * (L.hi - L.lo + 1) - 0.5); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); updTop(); drawStatic(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { sizeAll(); updTop(); }, 300)); window.addEventListener('resize', () => setTimeout(() => { sizeAll(); updTop(); }, 150));
+  loop();
+}
+
+/* ---------- canvas helpers ---------- */
+function sizeCv(cv) { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { const keep = cv.id === 'h-spec' && cv.width > 4 ? (() => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; })() : null; cv.width = w; cv.height = h; const g = cv.getContext('2d'); if (cv.id === 'h-spec') { g.fillStyle = '#05050A'; g.fillRect(0, 0, w, h); if (keep) g.drawImage(keep, 0, 0, w, h); } return true; } return false; }
+function sizeAll() { ['#h-sig', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); }
+const dprOf = cv => cv.width / Math.max(1, cv.clientWidth);
+function txt(g, s, x, y, col, size, align, font) { g.fillStyle = col; g.font = (font || '500 ') + size + 'px ' + (font ? 'Vaz, Int, sans-serif' : 'Mono, monospace'); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+
+/* ---------- audio engine ---------- */
+async function getTab() {
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, selfBrowserSurface: 'exclude', systemAudio: 'include' });
+  const at = st.getAudioTracks(); st.getVideoTracks().forEach(x => x.stop()); if (!at.length) throw Object.assign(new Error('noaudio'), { code: 'noaudio' }); return new MediaStream(at);
+}
+function makeNodes(c) { const an = c.createAnalyser(); an.fftSize = 2048; const an2 = c.createAnalyser(); an2.fftSize = 4096; an2.smoothingTimeConstant = 0; an2.minDecibels = -105; an2.maxDecibels = -25; const inp = c.createGain(); inp.connect(an); inp.connect(an2); return { an, an2, inp, buf: new Float32Array(2048), fd: new Uint8Array(2048), peak: new Uint8Array(2048) }; }
+async function startEngine(kind) {
+  stopEngine(true);
+  const c = ac(); try { await c.resume(); } catch (e) {}
+  const n = makeNodes(c); const e = Object.assign({ kind }, n);
+  if (kind === 'mic' || kind === 'tab') {
+    const stream = kind === 'tab' ? await getTab() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    e.stream = stream; e.src = c.createMediaStreamSource(stream); e.src.connect(e.inp);
+    try { e.wake = await navigator.wakeLock.request('screen'); } catch (er) {}
+  } else if (kind === 'demo') { demoVoice(e); }
+  H.eng = e; H.on = null; updTop(); return e;
+}
+function stopEngine(quiet) {
+  const e = H.eng; if (!e) return; H.eng = null;
+  try { e.rec && e.rec.state !== 'inactive' && e.rec.stop(); } catch (er) {}
+  try { e.stream && e.stream.getTracks().forEach(x => x.stop()); } catch (er) {}
+  try { e.wake && e.wake.release(); } catch (er) {}
+  try { e.bsrc && e.bsrc.stop(); } catch (er) {}
+  try { e.demo && e.demo.stop(); } catch (er) {}
+  try { e.inp.disconnect(); } catch (er) {}
+  if (!quiet) updTop();
+}
+const licOK = () => { const l = APP().lic && APP().lic(); return !!(l && l.ok); };
+
+/* ---------- synthetic demo voice (for preview & showing the app without a mic) ---------- */
+function demoVoice(e) {
+  const c = ac(), osc = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), env = c.createGain(), noise = c.createBufferSource(), ng = c.createGain(), nf = c.createBiquadFilter();
+  osc.type = 'sawtooth'; vib.frequency.value = 5.4; vg.gain.value = 0; vib.connect(vg); vg.connect(osc.detune);
+  const sum = c.createGain(); sum.gain.value = 0.5;
+  [[700, 6, 1], [1150, 8, 0.55], [2700, 10, 0.32], [3300, 12, 0.22]].forEach(([f, q, a]) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const g = c.createGain(); g.gain.value = a * 5; osc.connect(b); b.connect(g); g.connect(sum); });
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000; sum.connect(lp); lp.connect(env); env.gain.value = 0;
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  noise.buffer = nb; noise.loop = true; nf.type = 'bandpass'; nf.frequency.value = 1800; nf.Q.value = 0.6; noise.connect(nf); nf.connect(ng); ng.gain.value = 0; ng.connect(e.inp);
+  env.connect(e.inp); osc.start(); vib.start(); noise.start();
+  const d = { osc, vg, env, ng, next: c.currentTime + 0.3, i: 0, follow: null, stop() { [osc, vib, noise].forEach(x => { try { x.stop(); } catch (er) {} }); } };
+  e.demo = d;
+}
+const DEMO_SEQ = [[48, 'smooth'], [52, 'glottal'], [55, 'smooth'], [52, 'aspirate'], [48, 'smooth'], [50, 'glottal'], [53, 'smooth'], [57, 'smooth'], [53, 'aspirate'], [50, 'glottal']];
+function demoNote(d, m, t0, dur, type, err) {
+  const f = m2hz(m + (err || 0)), o = d.osc.frequency, g = d.env.gain, n = d.ng.gain, vg = d.vg.gain;
+  o.setValueAtTime(f * (type === 'glide' ? 0.97 : 1), t0); if (type === 'glide') o.linearRampToValueAtTime(f, t0 + 0.08);
+  const pre = type === 'aspirate' ? 0.14 : 0;
+  if (pre) { n.setValueAtTime(0, t0 - pre); n.linearRampToValueAtTime(0.35, t0 - pre + 0.03); n.setValueAtTime(0.35, t0); n.linearRampToValueAtTime(0.03, t0 + 0.08); }
+  g.setValueAtTime(0, t0); if (type === 'glottal') g.linearRampToValueAtTime(0.9, t0 + 0.006); else g.linearRampToValueAtTime(0.9, t0 + (type === 'aspirate' ? 0.09 : 0.16));
+  vg.setValueAtTime(0, t0); vg.linearRampToValueAtTime(35, t0 + Math.min(0.5, dur * 0.6));
+  g.setValueAtTime(0.9, t0 + dur - 0.07); g.linearRampToValueAtTime(0, t0 + dur); n.setValueAtTime(0, t0 + dur);
+}
+function demoTick() {
+  const e = H.eng; if (!e || !e.demo) return; const d = e.demo, c = ac();
+  if (H.sing && H.sing.on) { // follow the exercise like a real student would
+    const s = H.sing; while (s.dq < s.notes.length && s.notes[s.dq].t < c.currentTime + 0.6) { const nt = s.notes[s.dq]; if (nt.t > c.currentTime) demoNote(d, nt.m, nt.t + 0.04, nt.d * 0.92, s.dq % 7 === 3 ? 'aspirate' : nt.i === 0 ? 'glottal' : 'glide', (Math.random() - 0.5) * 0.35 + (nt.i === 2 ? 0.25 : 0)); s.dq++; }
+    return;
+  }
+  while (d.next < c.currentTime + 0.6) { const [m, type] = DEMO_SEQ[d.i % DEMO_SEQ.length]; const dur = 1.1 + (d.i % 3) * 0.25; demoNote(d, m, d.next, dur, type, (Math.random() - 0.5) * 0.15); d.next += dur + 0.35; d.i++; }
+}
+
+/* ---------- piano sound ---------- */
+function piano(m, when, dur, vol) {
+  const c = ac(), f = m2hz(m), out = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 7); lp.connect(out); out.connect(c.destination);
+  out.gain.setValueAtTime(0, when); out.gain.linearRampToValueAtTime(vol || 0.35, when + 0.006); out.gain.exponentialRampToValueAtTime((vol || 0.35) * 0.35, when + 0.25); out.gain.exponentialRampToValueAtTime(0.0008, when + dur + 0.6);
+  [[1, 'triangle', 1], [2, 'sine', 0.35], [3, 'sine', 0.12]].forEach(([k, ty, a]) => { const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = f * k; o.detune.value = (k - 1) * 2; g.gain.value = a; o.connect(g); g.connect(lp); o.start(when); o.stop(when + dur + 0.7); });
+}
+
+/* ---------- main loop ---------- */
+let lastT = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!document.body.classList.contains('home')) return;
+  const e = H.eng;
+  if (e) {
+    demoTick();
+    e.an.getFloatTimeDomainData(e.buf); e.an2.getByteFrequencyData(e.fd);
+    const r = D.livePitch(e.buf, ac().sampleRate); let pk = 0; for (let i = 0; i < e.buf.length; i++) pk = Math.max(pk, Math.abs(e.buf[i]));
+    const midi = r.f0 ? hz2m(r.f0) : NaN;
+    if (!H.hold) { H.hist[H.hpos] = midi; H.amp[H.hpos] = 20 * Math.log10(pk + 1e-6); H.hpos = (H.hpos + 1) % N; }
+    // ring 2–4 kHz vs < 1 kHz
+    const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
+    const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
+    const M = H.m; M.db = r.db; if (r.f0) { M.cl = M.cl * 0.8 + (r.clarity || 0) * 0.2; M.ring = M.ring * 0.85 + ring * 0.15; M.cents = (midi - Math.round(midi)) * 100; } M.f0 = r.f0; M.midi = midi; M.rawRing = ring; M.rawCl = r.clarity || 0;
+    onsetTick(r);
+    if (H.sess) sessTick(e, r, midi, ring);
+    if (H.sing && H.sing.on) singTick(r, midi);
+    if (H.range && H.range.on) rangeTick(r, midi);
+    if (!H.hold) { updRead(r, midi); specCol(e, r.f0); }
+    if (!ts || ts - lastT > 30) { lastT = ts || 0; drawFrame(); }
+  } else if (H.sing && H.sing.on) singTick({ f0: 0, db: -90 }, NaN);
+  if (H.toastT && performance.now() > H.toastT) { H.toastT = 0; const t = $('#h-toast'); if (t) t.style.display = 'none'; }
+}
+function onsetTick(r) {
+  const now = performance.now(), o = H.on || (H.on = { ph: 'idle', floor: -70 });
+  o.floor = Math.min(o.floor + 0.03, r.db); const g1 = o.floor + 15, g0 = o.floor + 8;
+  if (o.ph === 'idle') { if (r.db > g1) { o.ph = 'sound'; o.sAt = now; o.low = 0; } }
+  else if (o.ph === 'sound') { if (r.f0) { o.ph = 'rise'; o.vAt = now; o.max = r.db; o.maxAt = now; } else if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 150) o.ph = 'idle'; } else o.low = 0; }
+  else if (o.ph === 'rise') { if (r.db > o.max + 0.5) { o.max = r.db; o.maxAt = now; } if (now - o.vAt > 320) { const breath = o.vAt - o.sAt, rise = o.maxAt - o.vAt, type = breath > 70 ? 'aspirate' : rise <= 35 ? 'glottal' : 'smooth'; addOnset(type); o.ph = 'hold'; o.low = 0; } }
+  else if (o.ph === 'hold') { if (r.db < g0) { if (!o.low) o.low = now; if (now - o.low > 220) o.ph = 'idle'; } else o.low = 0; }
+}
+function addOnset(type) {
+  H.onsets.unshift({ type, at: ac().currentTime }); if (H.onsets.length > 8) H.onsets.pop();
+  if (H.sess) H.sess.ons.push(type);
+  if (H.sing && H.sing.on) H.sing.ons.push({ type, at: ac().currentTime });
+  const b = $('#h-badge'); b.textContent = T(ONS[type][0], ONS[type][1]); b.className = 'hbadge ' + ONS[type][2];
+  $('#h-ohist').innerHTML = H.onsets.slice(1, 6).map(o => `<span class="${ONS[o.type][2]}">${T(ONS[o.type][0], ONS[o.type][1])}</span>`).join('');
+}
+function updRead(r, midi) {
+  const nt = $('#h-nt'), hz = $('#h-hzv'), nd = $('#h-nd');
+  if (r.f0) { nt.textContent = mName(midi); nt.classList.remove('off'); hz.innerHTML = r.f0.toFixed(1) + ' <small>Hz</small>'; nd.style.left = (50 + clamp((midi - Math.round(midi)) * 100, -50, 50) * 0.94) + '%'; }
+  else { nt.classList.add('off'); hz.innerHTML = '— <small>Hz</small>'; }
+  if (!H.cnt || ++H.cnt % 6 === 0) {
+    H.cnt = H.cnt || 1; const M = H.m;
+    $('#h-cl').textContent = r.f0 ? Math.round(M.cl * 100) + '%' : '–';
+    $('#h-db').textContent = Number.isFinite(r.db) && r.db > -80 ? Math.round(r.db) + ' dB' : '–';
+    $('#h-ring').textContent = r.f0 ? Math.round(M.ring) + ' dB' : '–';
+    $('#h-dev').textContent = r.f0 ? (M.cents >= 0 ? '+' : '') + Math.round(M.cents) + '¢' : '–';
+  }
+}
+
+/* ---------- views: ranges ---------- */
+function viewRange() {
+  const cv = $('#h-pitch'), hpx = cv.clientHeight || 400, span = clamp(Math.round(hpx / 24), 12, 30);
+  if (H.sing && H.sing.on) { const s = H.sing; return { lo: s.vlo, hi: s.vhi }; }
+  const lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 };
+}
+function followCenter() {
+  if (H.sing && H.sing.on) return; const v = []; for (let k = 1; k <= 90; k++) { const x = H.hist[(H.hpos - k + N) % N]; if (Number.isFinite(x)) v.push(x); }
+  if (!v.length) return; v.sort((a, b) => a - b); const med = v[v.length >> 1], L = viewRange();
+  if (med < L.lo + 2 || med > L.hi - 2) H.center += (med - H.center) * 0.25; else H.center += (med - H.center) * 0.02;
+}
+const inScale = m => SCALES[P.scale].includes(((pc(m) - P.root) % 12 + 12) % 12);
+
+/* ---------- drawing ---------- */
+function drawFrame() {
+  followCenter();
+  drawSignal();
+  const v = curViews();
+  if (v.includes('pitch')) { drawPitch(); drawPiano(); }
+  if (v.includes('spec')) drawSpecOv();
+  if (v.includes('psd')) drawPSD();
+  if (v.includes('cmp')) drawCmp();
+}
+function drawStatic() { if (!H.built) return; drawSignal(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) drawSpecOv(); if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); }
+function curViews() { const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 420 && st.clientWidth >= 640); if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
+function drawSignal() {
+  const cv = $('#h-sig'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, Hh = cv.height, d = dprOf(cv), mid = Hh / 2, head = W * 0.86;
+  g.clearRect(0, 0, W, Hh); g.fillStyle = '#ffffff12'; g.fillRect(0, mid, W, 1);
+  const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#FF3DAA'); gr.addColorStop(0.5, '#4FB8F5'); gr.addColorStop(1, '#FF3DAA'); g.fillStyle = gr;
+  const bw = Math.max(1, (head - 44 * d) / N);
+  const x0 = 44 * d; for (let i = 0; i < N; i++) { const v = H.amp[(H.hpos + i) % N], a = clamp((v + 50) / 50, 0, 1); if (a <= 0.01) continue; const x = x0 + i / N * (head - x0); g.fillRect(x, mid - a * mid * 0.92, bw + 0.5, a * mid * 1.84); }
+  g.fillStyle = '#fff'; g.fillRect(head, 3 * d, 2 * d, Hh - 6 * d);
+}
+function drawPitch() {
+  const cv = $('#h-pitch'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv), L = viewRange(), rows = L.hi - L.lo + 1;
+  const Y = m => HH - (m - L.lo + 0.5) / rows * HH;
+  g.clearRect(0, 0, W, HH);
+  // semitone lines
+  for (let m = L.lo; m <= L.hi; m++) { const y = Y(m), isC = pc(m) === 0; g.fillStyle = isC ? 'rgba(234,242,250,.5)' : inScale(m) ? 'rgba(234,242,250,.2)' : 'rgba(234,242,250,.07)'; g.fillRect(0, y - (isC ? d : d / 2), W, isC ? 2 * d : d); }
+  const tg = H.tg; if (Number.isFinite(tg) && !(H.sing && H.sing.on)) { g.fillStyle = 'rgba(212,175,90,.14)'; g.fillRect(0, Y(tg) - HH / rows / 2, W, HH / rows); g.fillStyle = '#D4AF5A'; g.fillRect(0, Y(tg) - d, W, 2 * d); }
+  if (H.sing && H.sing.on) return drawSingPitch(g, W, HH, d, Y, rows);
+  const head = W * 0.86, tag = $('#h-tag');
+  const cur = H.hist[(H.hpos - 1 + N) % N];
+  if (Number.isFinite(cur)) { g.fillStyle = 'rgba(79,184,245,.10)'; g.fillRect(0, Y(Math.round(cur)) - HH / rows / 2, W, HH / rows); }
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
+  for (let i = 0; i < N; i++) { const v = H.hist[(H.hpos + i) % N], x = i / (N - 1) * head; if (!Number.isFinite(v) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; }
+  g.stroke(); g.shadowBlur = 0;
+  if (Number.isFinite(cur) && cur >= L.lo - 1 && cur <= L.hi + 1) { const y = Y(cur); g.fillStyle = '#fff'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 16 * d; g.beginPath(); g.arc(head, y, 5 * d, 0, 7); g.fill(); g.shadowBlur = 0;
+    tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; }
+  else tag.style.display = 'none';
+}
+function drawPiano() {
+  const cv = $('#h-piano'); if (!cv || !cv.width) return; const q = cv.getContext('2d'), Wd = cv.width, Hd = cv.height, d = dprOf(cv), L = viewRange(), rows = L.hi - L.lo + 1, s = Hd / rows;
+  const top = m => Hd - (m - L.lo + 1) * s, bot = m => top(m) + s;
+  const cm = H.m.f0 && H.eng ? Math.round(H.m.midi) : (H.sing && H.sing.on ? H.sing.curM : null), tg = H.sing && H.sing.on ? H.sing.curM : H.tg;
+  q.fillStyle = '#05050A'; q.fillRect(0, 0, Wd, Hd);
+  for (let m = L.lo; m <= L.hi; m++) { if (isB(m)) continue;
+    let yb = isB(m - 1) ? bot(m - 1) - s / 2 : bot(m), yt = isB(m + 1) ? top(m + 1) + s / 2 : top(m); yb = Math.min(yb, Hd); yt = Math.max(yt, 0);
+    const col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null; const gr = q.createLinearGradient(0, 0, Wd, 0); gr.addColorStop(0, col || '#DDE2EA'); gr.addColorStop(1, col || '#F7F9FC');
+    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, yt + d, Wd - d, yb - yt - 2 * d, [0, 4 * d, 4 * d, 0]) : q.rect(0, yt + d, Wd - d, yb - yt - 2 * d); q.fill();
+    if (col) { q.shadowColor = col; q.shadowBlur = 14 * d; q.fill(); q.shadowBlur = 0; }
+    if (pc(m) === 0 || m === cm || m === tg) { q.fillStyle = col ? '#05050A' : '#5B6680'; q.font = '700 ' + Math.min(9 * d, s * 0.7) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), Wd - 5 * d, (top(m) + bot(m)) / 2); } }
+  for (let m = L.lo; m <= L.hi; m++) { if (!isB(m)) continue; const y = top(m), bw = Wd * 0.58, col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null;
+    const gr = q.createLinearGradient(0, 0, bw, 0); gr.addColorStop(0, col || '#0A0C12'); gr.addColorStop(0.85, col || '#262C3A'); gr.addColorStop(1, col || '#12151D');
+    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, y + d, bw, s - 2 * d, [0, 3 * d, 3 * d, 0]) : q.rect(0, y + d, bw, s - 2 * d); q.fill();
+    if (!col) { q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(bw - 6 * d, y + 3 * d, 3 * d, Math.max(0, s - 6 * d)); }
+    else if (m === cm || m === tg) { q.fillStyle = '#05050A'; q.font = '700 ' + Math.min(8 * d, s * 0.6) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), bw - 4 * d, y + s / 2); } }
+}
+const FMAX = 6000;
+function specCol(e, f0) {
+  const cv = $('#h-spec'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, step = Math.max(1, Math.round(W / 480)), binHz = ac().sampleRate / 4096;
+  g.drawImage(cv, -step, 0); const col = g.createImageData(step, HH);
+  for (let y = 0; y < HH; y++) { const f = (1 - (y + 0.5) / HH) * FMAX, v = e.fd[Math.min(e.fd.length - 1, Math.round(f / binHz))]; for (let x = 0; x < step; x++) { const k = (y * step + x) * 4; col.data[k] = LUT[v * 3]; col.data[k + 1] = LUT[v * 3 + 1]; col.data[k + 2] = LUT[v * 3 + 2]; col.data[k + 3] = 255; } }
+  g.putImageData(col, W - step, 0);
+}
+function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = '<em>kHz</em>' + [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(9, (1 - f / FMAX) * h)}px">${f / 1000}</span>`).join(''); }
+function drawSpecOv() {
+  const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
+  [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff16'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
+  if (P.ov) { const sc = $('#h-spec'), step = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), n = Math.min(N, Math.floor(W / step)); g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false;
+    for (let k = 0; k < n; k++) { const v = H.hist[(H.hpos - 1 - k + N) % N], x = W - (k + 0.5) * step; if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
+  const f0 = H.m.f0; if (f0 && H.eng) { const y = HH - f0 / FMAX * HH; txt(g, Math.round(f0) + ' Hz · ' + D.note(f0).name, W - 8 * d, Math.max(14 * d, y - 8 * d), '#EAF2FA', 11 * d, 'right'); }
+}
+function drawPSD() {
+  const cv = $('#h-psd'), e = H.eng; if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
+  const base = HH - 18 * d; g.fillStyle = 'rgba(212,175,90,.10)'; g.fillRect(2000 / FMAX * W, 0, 2000 / FMAX * W, base); txt(g, T('ناحیه‌ی درخشش ۲–۴ kHz', 'Ring zone 2–4 kHz'), 2000 / FMAX * W + 8 * d, 18 * d, '#D4AF5A', 12 * d, 'left', '700 ');
+  for (let k = 0; k <= 6; k++) { const x = k / 6 * W; g.fillStyle = '#ffffff14'; g.fillRect(x, 0, d, base); txt(g, k + 'k', x + 4 * d, HH - 4 * d, '#8A93A6', 10 * d); }
+  if (!e) { txt(g, T('برای دیدن طیف، دکمه‌ی ● یا ♫ را بزنید', 'Start the mic to see the spectrum'), W / 2, HH / 2, '#5B6680', 13 * d, 'center', '400 '); return; }
+  const binHz = ac().sampleRate / 4096, nb = Math.min(e.fd.length, Math.round(FMAX / binHz)), Yv = v => base - v / 255 * (base - 26 * d);
+  if (!H.hold) for (let k = 0; k < nb; k++) e.peak[k] = Math.max(e.peak[k] * 0.995, e.fd[k]);
+  g.strokeStyle = '#D4AF5A'; g.lineWidth = 1.2 * d; g.beginPath(); for (let k = 0; k < nb; k++) { const x = k / nb * W; k ? g.lineTo(x, Yv(e.peak[k])) : g.moveTo(x, Yv(e.peak[k])); } g.stroke();
+  const gr = g.createLinearGradient(0, 0, 0, base); gr.addColorStop(0, '#FF3DAA'); gr.addColorStop(1, '#4FB8F5');
+  g.beginPath(); g.moveTo(0, base); for (let k = 0; k < nb; k++) g.lineTo(k / nb * W, Yv(e.fd[k])); g.lineTo(W, base); g.closePath(); g.globalAlpha = 0.85; g.fillStyle = gr; g.fill(); g.globalAlpha = 1;
+}
+function colsImg(o, g, W, HH) {
+  if (o._img && o._img.w === W && o._img.h === HH) return o._img.img;
+  const nb = o.bins, nc = Math.max(1, Math.floor(o.cols.length / nb)), img = g.createImageData(W, HH);
+  for (let x = 0; x < W; x++) { const ci = Math.min(nc - 1, Math.floor(x / W * nc)); for (let y = 0; y < HH; y++) { const b = Math.min(nb - 1, Math.floor((1 - y / HH) * nb)), v = o.cols[ci * nb + b], k = (y * W + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
+  o._img = { w: W, h: HH, img }; return img;
+}
+function drawCmp() {
+  const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
+  const top = H.cmpTop || REF, rl = $('#h-reflab');
+  rl.textContent = H.cmpTop ? '▲ ' + H.cmpTop.label + ' ✕' : T('نمونه‌ی درست مربی', 'Coach reference'); rl.style.display = top ? '' : 'none'; rl.dataset.h = H.cmpTop ? 'cmptopclr' : '';
+  const g = rc.getContext('2d'), W = rc.width, HH = rc.height; g.fillStyle = '#05050A'; g.fillRect(0, 0, W, HH);
+  if (!top) { msg.style.display = 'grid'; msg.innerHTML = `<div><b>${T('بالا: هنوز چیزی بازخوانی نشده', 'Top: nothing recalled yet')}</b>${T('از ☰ › مهارت فیگورها یک ردیف را انتخاب کنید و «بازخوانی ▲ بالا» را بزنید، یا یک نمونه‌ی مربی ذخیره کنید.', 'Open ☰ › Figure proficiency, pick a row and tap Recall ▲ top, or save a coach reference.')}</div>`; }
+  else { msg.style.display = 'none'; g.putImageData(colsImg(top, g, W, HH), 0, 0); }
+  const lg = lc.getContext('2d'), lab = $('#h-cmplab'); lg.fillStyle = '#05050A'; lg.fillRect(0, 0, lc.width, lc.height);
+  if (H.cmpBot) { lg.putImageData(colsImg(H.cmpBot, lg, lc.width, lc.height), 0, 0); lab.textContent = '▼ ' + H.cmpBot.label + ' ✕'; lab.dataset.h = 'cmpbotclr'; }
+  else { const sc = $('#h-spec'); if (sc && sc.width) lg.drawImage(sc, 0, 0, lc.width, lc.height); lab.textContent = T('▼ زنده · صدای شما', '▼ Live · your voice') + (REF && !H.cmpTop && H.eng ? ' · ' + cmpText() : ''); lab.dataset.h = ''; }
+}
+async function recallTo(pane, src) {
+  // src: {take: id} or {file: File}
+  toast(T('در حال بازخوانی…', 'Recalling…'), 9000);
+  try {
+    let res, label;
+    if (src.take) { const o = APP().ensure ? await APP().ensure(src.take) : null; if (!o) throw 0; res = o.res; const r = APP().takes().find(x => x.id === src.take); label = r ? r.name : ''; H.lastRecall = src.take; }
+    else { const b = await src.file.arrayBuffer(), ab = await ac().decodeAudioData(b), n = ab.length, m = new Float32Array(n); for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / ab.numberOfChannels; } res = await D.analyze(m, ab.sampleRate); label = (src.file.name || 'WAV').replace(/\.[^.]+$/, '').slice(0, 30); }
+    const nb = 128, BIN = res.bins, nf = res.frames, u = new Uint8Array(nf * nb);
+    for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const f = (b + 0.5) / nb * FMAX, k = Math.min(BIN - 1, Math.round(f / 8000 * (BIN - 1))); u[i * nb + b] = res.spec[i * BIN + k]; }
+    const o = { bins: nb, cols: u, label };
+    if (pane === 'top') H.cmpTop = o; else H.cmpBot = o;
+    setView('cmp'); toast((pane === 'top' ? '▲ ' : '▼ ') + label);
+  } catch (e) { toast(T('بازخوانی ممکن نشد.', 'Could not recall.')); }
+}
+function cmpText() {
+  const M = H.m; if (!M.f0) return T('بخوانید…', 'sing…');
+  const dr = M.ring - REF.ring, dc = (M.cl - REF.cl) * 100, out = [];
+  if (dr < -5) out.push(T('درخشش کمتر از نمونه', 'less ring than reference')); else if (dr > 5) out.push(T('درخشش بیشتر از نمونه', 'more ring than reference'));
+  if (dc < -12) out.push(T('صدا هوادارتر از نمونه', 'breathier than reference'));
+  return out.length ? out.join(' · ') : T('نزدیک به نمونه ✓', 'close to reference ✓');
+}
+
+/* ---------- recording & coach reference session ---------- */
+async function needLive() {
+  if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) return H.eng;
+  if (!licOK()) { toast(T('برای استفاده با صدای خودتان، کد اشتراک را وارد کنید. فعلاً می‌توانید نسخه‌ی نمایشی را ببینید.', 'Enter your subscription code to use your own voice. You can try the demo meanwhile.')); return null; }
+  try { return await startEngine(P.src || 'mic'); }
+  catch (e) { toast(e && e.code === 'noaudio' ? T('صدای زبانه منتقل نشد. هنگام اشتراک‌گذاری، گزینه‌ی «Share tab audio» را روشن کنید.', 'No tab audio. Turn on "Share tab audio".') : T('دسترسی به میکروفون ممکن نشد. اجازه‌ی میکروفون را در مرورگر بدهید.', 'Microphone not available. Allow microphone access.')); return null; }
+}
+async function recToggle() {
+  const e0 = H.eng; if (e0 && e0.rec && e0.rec.state === 'recording') { e0.rec.stop(); return; }
+  const e = await needLive(); if (!e) return;
+  try {
+    e.chunks = []; e.rec = new MediaRecorder(e.stream); e.recAt = performance.now();
+    e.rec.ondataavailable = ev => ev.data.size && e.chunks.push(ev.data);
+    H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], k: 0 };
+    e.rec.onstop = async () => { const sess = H.sess; H.sess = null; finishSess(sess); const b = new Blob(e.chunks, { type: e.rec.mimeType }); const bytes = await b.arrayBuffer(); updTop();
+      const n = (APP().takes ? APP().takes().length : 0) + 1, nm = (P.src === 'tab' ? T('کلاس ', 'Class ') : T('ضبط ', 'Take ')) + faN(n) + (H.sing && H.sing.ex ? ' · ' + T(H.sing.ex.fa, H.sing.ex.en) : '');
+      toast(T('در حال ذخیره و تحلیل…', 'Saving and analysing…'), 9000);
+      const pit = H.pf && PF_ITEMS.find(x => x.id === H.pf.id); const nm2 = pit ? faN(pit.n) + ' · ' + T(pit.fa, pit.en) + ' · ' + H.pf.inv : nm;
+      const r = APP().importBytes ? await APP().importBytes(bytes, nm2, { mime: e.rec.mimeType, stay: true }) : null;
+      if (pit && r) { pfLink(r); H.pfSel = H.pf.id; H.pf = null; updTop(); stopEngine(); profSheet(); return; }
+      toast(r ? T('ذخیره شد در «ضبط‌های من». برای شنیدن ▶ را بزنید.', 'Saved to My takes. Tap ▶ to listen.') : T('ضبط ذخیره نشد.', 'Could not save the take.'));
+    };
+    e.rec.start(); updTop();
+  } catch (er) { toast(T('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.')); }
+}
+function sessTick(e, r, midi, ring) {
+  const s = H.sess; if (!s || s.cols.length > 1400) return; if (++s.k % 2) return;
+  const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
+  s.cols.push(col); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
+}
+function finishSess(s) {
+  if (!s || s.cols.length < 20) { H.last = null; return; }
+  const nb = 128, u = new Uint8Array(s.cols.length * nb); s.cols.forEach((c, i) => u.set(c, i * nb));
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  H.last = { bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now() };
+}
+function saveRef() {
+  if (!H.last) { toast(T('اول یک ضبط از همین صفحه انجام دهید (● را بزنید، بخوانید، دوباره ● را بزنید).', 'First record a take on this screen.')); return; }
+  REF = H.last; H.refImg = null;
+  try { localStorage.setItem('fvt-ref', JSON.stringify({ bins: REF.bins, c: u8b64(REF.cols), f0: REF.f0, ring: REF.ring, cl: REF.cl, ons: REF.ons, at: REF.at })); toast(T('نمونه‌ی مربی ذخیره شد. نمای «مقایسه با مربی» را ببینید.', 'Coach reference saved. Open the Coach view.')); }
+  catch (e) { toast(T('حافظه پر است؛ نمونه فقط تا بستن برنامه می‌ماند.', 'Storage full; reference kept until you close the app.')); }
+  setView('cmp');
+}
+async function playLast() {
+  const tk = APP().takes ? APP().takes() : []; if (!tk.length) { toast(T('هنوز ضبطی ندارید. ● را بزنید و بخوانید.', 'No takes yet. Tap ● and sing.')); return; }
+  const r = tk[0]; stopSing(); const e = await startEngine('play');
+  try { const b = await ac().decodeAudioData(r.bytes.slice(0)); const s = ac().createBufferSource(); s.buffer = b; s.connect(e.inp); s.connect(ac().destination); s.start(); e.bsrc = s; s.onended = () => { if (H.eng === e) { stopEngine(); } }; toast('▶ ' + r.name); }
+  catch (er) { stopEngine(); toast(T('پخش این ضبط ممکن نشد.', 'Could not play this take.')); }
+}
+
+/* ---------- sing-along exercises ---------- */
+function singStart() {
+  const ex = exById(P.ex), rng = P.range || { lo: 45, hi: 64 }, span = Math.max(...ex.p) - Math.min(...ex.p), beat = 60 / P.tempo;
+  const lo = rng.lo, hi = Math.max(lo, rng.hi - span);
+  let roots = []; for (let m = lo; m <= hi; m++) roots.push(m);
+  if (P.dir === 'down') roots.reverse(); else if (P.dir === 'updown') roots = roots.concat(roots.slice(0, -1).reverse());
+  if (!roots.length) roots = [lo];
+  const s = { on: true, ex, roots, ri: 0, notes: [], t0: ac().currentTime + 0.5, beat, ons: [], trace: [], res: [], fails: 0, dq: 0, sched: 0 };
+  H.sing = s; buildRound(s, 0, s.t0); updSingHead(); document.getElementById('home').classList.add('singing'); closeSheet(); resetScore(); updTop();
+  if (!H.eng) { if (licOK()) needLive().then(e => { if (!e) startEngine('demo'); }); else startEngine('demo'); }
+}
+function buildRound(s, ri, t) {
+  const ex = s.ex, root = s.roots[ri], b = s.beat, len = ex.len || 1;
+  s.round = { ri, root, t, notes: [] };
+  // cue: root + fifth chord, one beat, then a beat of rest
+  s.cueAt = t; s.cueRoot = root;
+  let x = t + 2 * b;
+  ex.p.forEach((iv, i) => { const last = i === ex.p.length - 1, d = (last && !ex.len ? 2 : len) * b; const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
+  s.round.end = x + b * 0.5; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
+  s.cueDone = false; s.sched = s.notes.indexOf(s.round.notes[0]);
+}
+function singTick(r, midi) {
+  const s = H.sing, c = ac(), now = c.currentTime; if (!s || !s.on) return;
+  if (!s.cueDone && now > s.cueAt - 0.15) { s.cueDone = true; piano(s.cueRoot, s.cueAt, s.beat * 0.9, 0.3); piano(s.cueRoot + 7, s.cueAt, s.beat * 0.9, 0.18); piano(s.cueRoot + 12, s.cueAt, s.beat * 0.9, 0.12); }
+  while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if (P.guide && n.t >= now - 0.05) piano(n.m, n.t, n.d * 0.9, 0.22); s.sched++; }
+  if (H.eng) s.trace.push({ t: now, m: midi }); while (s.trace.length && s.trace[0].t < now - 6) s.trace.shift();
+  const cn = s.round.notes.find(n => now >= n.t && now < n.t + n.d) || s.round.notes.find(n => n.t > now); s.curM = cn ? cn.m : null;
+  if (now >= s.round.end) { scoreRound(s); if (!s.on) return; const nri = s.ri + 1; if (nri >= s.roots.length) { singStop(true); return; } s.ri = nri; buildRound(s, nri, now + 0.25); updSingHead(); }
+}
+function scoreRound(s) {
+  const rd = s.round, errs = [], per = [];
+  rd.notes.forEach(n => { const fr = s.trace.filter(p => p.t >= n.t + n.d * 0.18 && p.t <= n.t + n.d * 0.95 && Number.isFinite(p.m)); const c = fr.map(p => (p.m - n.m) * 100); const inT = c.filter(x => Math.abs(x) <= 50).length; const hit = fr.length > 3 && inT / fr.length >= 0.6; per.push(hit); if (fr.length) errs.push(c.reduce((a, b) => a + b, 0) / c.length); n.hit = hit; n.done = true; });
+  const vals = s.trace.filter(p => p.t >= rd.t && Number.isFinite(p.m) && rd.notes.some(n => p.t >= n.t + n.d * 0.18 && p.t <= n.t + n.d * 0.95)).map(p => { const n = rd.notes.find(n => p.t >= n.t && p.t < n.t + n.d); return n ? Math.abs((p.m - n.m) * 100) : 100; });
+  const acc = vals.length ? Math.round(vals.reduce((a, v) => a + clamp(1 - v / 100, 0, 1), 0) / vals.length * 100) : 0;
+  const hits = per.filter(Boolean).length, on = s.ons.find(o => o.at >= rd.t - 0.4 && o.at <= rd.notes[0].t + rd.notes[0].d), cl = H.m.cl;
+  const mErr = errs.length ? errs.reduce((a, b) => a + b, 0) / errs.length : 0;
+  setSc('#h-s1', acc + '%', acc >= 80 ? 'ok' : acc >= 55 ? 'mid' : 'bad');
+  const goal = P.onsetGoal; setSc('#h-s2', on ? T(ONS[on.type][0], ONS[on.type][1]) : '–', !on ? '' : goal === 'any' ? 'ok' : on.type === goal ? 'ok' : 'bad');
+  setSc('#h-s3', Math.round(cl * 100) + '%', cl >= 0.75 ? 'ok' : cl >= 0.55 ? 'mid' : 'bad');
+  setSc('#h-s4', faN(hits) + '/' + faN(per.length), hits === per.length ? 'ok' : hits >= per.length / 2 ? 'mid' : 'bad');
+  const fb = [];
+  if (!vals.length) fb.push(T('صدایی شنیده نشد؛ همراه پیانو بخوانید.', 'No voice heard — sing along with the piano.'));
+  else { if (acc >= 85) fb.push(T('نت‌ها عالی بود.', 'Pitch was excellent.')); else if (mErr > 25) fb.push(T('کمی بالاتر از نت می‌خوانید.', 'You are a little sharp.')); else if (mErr < -25) fb.push(T('کمی پایین‌تر از نت می‌خوانید.', 'You are a little flat.')); else fb.push(T('بعضی نت‌ها دقیق ننشست؛ آرام‌تر و با گوش دقیق‌تر.', 'Some notes missed — slower and listen closely.'));
+    const miss = rd.notes.filter(n => !n.hit).map(n => SOL[pc(n.m)]); if (miss.length && miss.length < rd.notes.length) fb.push(T('دقت کنید روی: ', 'Watch: ') + [...new Set(miss)].join('، '));
+    if (on && goal !== 'any' && on.type !== goal) fb.push(T('شروع ', 'Onset was ') + T(ONS[on.type][0], ONS[on.type][1]) + T(' بود؛ هدف ', '; goal is ') + T(ONS[goal][0], ONS[goal][1]) + T(' است.', '.'));
+    if (cl < 0.55) fb.push(T('صدا هوادار یا ناپایدار شد.', 'The voice got breathy or unstable.'));
+    if (REF && Math.abs(H.m.ring - REF.ring) > 5) fb.push(H.m.ring < REF.ring ? T('درخشش کمتر از نمونه‌ی مربی.', 'Less ring than the coach reference.') : T('درخشش بیشتر از نمونه‌ی مربی.', 'More ring than the coach reference.')); }
+  $('#h-fb').textContent = fb.join(' ');
+  s.res.push({ root: rd.root, acc, hits, n: per.length, on: on && on.type });
+  const bad = vals.length && (hits / per.length < 0.3 || cl < 0.4); s.fails = bad ? s.fails + 1 : 0;
+  if (s.fails >= 2 && H.eng && H.eng.kind !== 'demo') { singStop(false); toast(T('دو دور پشت سر هم سخت شد. کمی استراحت کنید یا محدوده را پایین‌تر بیاورید.', 'Two hard rounds in a row. Rest a little or lower the range.'), 6000); }
+}
+function setSc(sel, v, cls) { const e = $(sel); e.className = 'sc ' + (cls === 'mid' ? 'hmid' : cls || ''); e.querySelector('b').textContent = v; }
+function resetScore() { ['#h-s1', '#h-s2', '#h-s3', '#h-s4'].forEach(s => setSc(s, '–', '')); $('#h-fb').textContent = T('با صدای پیانو همراه شوید. هر دور نیم‌پرده جابه‌جا می‌شود.', 'Sing with the piano. Each round moves a semitone.'); }
+function updSingHead() {
+  const s = H.sing; if (!s) return; const ex = s.ex, root = s.roots[s.ri];
+  $('#h-exn').textContent = T(ex.fa, ex.en); $('#h-exs').textContent = (ex.mod ? ex.mod + ' · ' : '') + ex.p.map(i => SOL[pc(root + i)]).join(' ') + (P.onsetGoal !== 'any' ? ' · ' + T('شروع ', 'onset ') + T(ONS[P.onsetGoal][0], ONS[P.onsetGoal][1]) : '');
+  $('#h-exr').textContent = mName(root) + ' · ' + faN(s.ri + 1) + '/' + faN(s.roots.length); $('#h-ext').textContent = '♩ ' + P.tempo;
+}
+function singStop(done) {
+  const s = H.sing; if (!s) return; s.on = false; document.getElementById('home').classList.remove('singing');
+  if (H.eng && H.eng.kind === 'demo') stopEngine();
+  if (done && s.res.length) { const a = Math.round(s.res.reduce((x, r) => x + r.acc, 0) / s.res.length); toast(T('تمرین تمام شد · میانگین دقت ', 'Exercise done · average pitch ') + faN(a) + '%', 6000); }
+  H.sing = null; updTop(); drawStatic();
+}
+function stopSing() { if (H.sing) singStop(false); }
+function drawSingPitch(g, W, HH, d, Y, rows) {
+  const s = H.sing, now = ac().currentTime, ph = W * 0.4, past = 2.6, fut = 3.4, X = t => ph + (t - now) / (t > now ? fut : past) * (t > now ? W - ph : ph), bh = HH / rows * 0.78;
+  const ns = s.notes.filter(n => n.t + n.d > now - past && n.t < now + fut);
+  g.font = '700 ' + 11 * d + 'px Vaz, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  ns.forEach(n => { const x1 = X(n.t), x2 = X(n.t + n.d * 0.94), y = Y(n.m), cur = now >= n.t && now < n.t + n.d, col = n.done ? (n.hit ? '#46D19A' : '#FF3DAA') : '#D4AF5A';
+    g.fillStyle = n.done ? (n.hit ? 'rgba(70,209,154,.22)' : 'rgba(255,61,170,.18)') : cur ? 'rgba(212,175,90,.45)' : 'rgba(212,175,90,.16)'; g.strokeStyle = col; g.lineWidth = (cur ? 2.5 : 1.2) * d;
+    g.beginPath(); g.roundRect ? g.roundRect(x1, y - bh / 2, Math.max(4, x2 - x1), bh, 6 * d) : g.rect(x1, y - bh / 2, Math.max(4, x2 - x1), bh); g.fill(); g.stroke();
+    const lbl = SOL[pc(n.m)], tw = g.measureText(lbl).width; g.fillStyle = '#05050Acc'; g.fillRect(x1, y - bh / 2 - 15 * d, tw + 6 * d, 13 * d); g.fillStyle = n.t > now ? 'rgba(234,242,250,.7)' : '#EAF2FA'; g.fillText(lbl, x1 + 3 * d, y - bh / 2 - 5 * d); });
+  if (s.cueAt > now - past && s.cueAt < now + fut) { const x = X(s.cueAt); g.fillStyle = 'rgba(79,184,245,.5)'; g.fillRect(x, 0, 2 * d, HH); txt(g, '♪ ' + mName(s.cueRoot), x + 5 * d, 16 * d, '#4FB8F5', 11 * d); }
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
+  s.trace.forEach(p => { if (!Number.isFinite(p.m) || (Number.isFinite(prev) && Math.abs(p.m - prev) > 5)) { pen = false; prev = p.m; if (!Number.isFinite(p.m)) return; } const x = X(p.t), y = Y(p.m); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = p.m; });
+  g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = 'rgba(234,242,250,.85)'; g.fillRect(ph, 0, 2 * d, HH);
+  const last = s.trace[s.trace.length - 1], tag = $('#h-tag');
+  if (last && Number.isFinite(last.m)) { const y = Y(last.m); g.fillStyle = '#fff'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 16 * d; g.beginPath(); g.arc(ph, y, 5 * d, 0, 7); g.fill(); g.shadowBlur = 0; tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(last.m)) + ' Hz' : mName(last.m); tag.style.left = (ph / d + 10) + 'px'; tag.style.top = clamp(y / d - 34, 2, HH / d - 22) + 'px'; } else tag.style.display = 'none';
+  const nr = s.ri + 1 < s.roots.length ? s.roots[s.ri + 1] : null; if (nr != null) txt(g, T('دور بعد: ', 'Next: ') + mName(nr), W - 10 * d, 18 * d, '#D4AF5A', 11 * d, 'right', '700 ');
+}
+function singStep(v) {
+  const s = H.sing; if (!s) return; const now = ac().currentTime;
+  s.notes = s.notes.filter(n => n.t < now); s.dq = s.notes.length; s.res = s.res || [];
+  if (+v === 0) { /* repeat current root */ } else { const root = s.roots[s.ri] + +v; s.roots = s.roots.slice(0, s.ri + 1); s.roots[s.ri] = root; let r = root; const ex = s.ex, span = Math.max(...ex.p); const lim = (P.range || { hi: 64 }).hi - span; while (r < lim) { r++; s.roots.push(r); } }
+  buildRound(s, s.ri, now + 0.3); updSingHead(); resetScore();
+}
+
+/* ---------- range finder ---------- */
+function rangeTick(r, midi) {
+  const g = H.range; if (!r.f0 || (r.clarity || 0) < 0.8) return; g.v.push(midi); if (g.v.length > 400) g.v.shift();
+  const sorted = g.v.slice().sort((a, b) => a - b), q = g.step === 'lo' ? sorted[Math.floor(sorted.length * 0.1)] : sorted[Math.floor(sorted.length * 0.9)];
+  g.cur = Math.round(q); const el = $('#h-rngv'); if (el) el.textContent = mName(q); const mt = $('#h-rngm'); if (mt) mt.style.width = clamp(g.v.length / 120 * 100, 0, 100) + '%';
+}
+const voiceType = (lo, hi) => { const mid = (lo + hi) / 2; return mid < 50 ? T('باس', 'Bass') : mid < 53 ? T('باریتون', 'Baritone') : mid < 57 ? T('تنور', 'Tenor') : mid < 61 ? T('آلتو', 'Alto') : mid < 64 ? T('مزوسوپرانو', 'Mezzo-soprano') : T('سوپرانو', 'Soprano'); };
+
+/* ---------- sheets ---------- */
+function openSheet(html, name) { const sh = $('#h-sheet'); sh.innerHTML = '<div class="grab"></div>' + html; sh.classList.add('on'); $('#h-ovl').classList.add('on'); sh.scrollTop = 0; H.sheet = name; }
+function closeSheet() { $('#h-sheet').classList.remove('on'); $('#h-ovl').classList.remove('on'); H.sheet = null; if (H.range && H.range.on) { H.range.on = false; } }
+const it = (act, icon, t1, t2, extra, cls) => `<button class="it ${cls || ''}" data-h="${act}" ${extra || ''}><i>${icon}</i><div><b>${t1}</b>${t2 ? `<small>${t2}</small>` : ''}</div></button>`;
+function menuSheet() {
+  const l = APP().lic && APP().lic();
+  openSheet(`<div class="sh"><b>${T('منو', 'Menu')}</b><span>FVT – FULL VOCAL TECHNIQUE</span></div>
+<div class="grp"><h4>${T('آموزش', 'Training')}</h4>
+${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
+${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
+${it('singsheet', '♫', T('تمرین بخوان', 'Sing exercises'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
+${it('refsheet', '★', T('نمونه‌های مربی', 'Coach reference'), REF ? T('یک نمونه ذخیره شده', 'One reference saved') : T('ذخیره‌ی نمونه‌ی درست برای مقایسه', 'Save a correct take to compare'))}
+${it('go', '✓', T('آزمون و گزارش', 'Exam & report'), T('معیار قبولی · گزارش PDF با نام هنرجو', 'Pass criteria · PDF report'), 'data-v="exam"')}</div>
+<div class="grp"><h4>${T('ضبط‌ها', 'Takes')}</h4>
+${it('go', '▤', T('ضبط‌های من', 'My takes'), T('باز کردن · ذخیره · پاک کردن · ورود فایل', 'Open · save · delete · import'), 'data-v="studio"')}
+${it('go', '∿', T('تحلیل کامل آخرین ضبط', 'Full analysis'), T('جیتر، شیمر، HNR، فرمنت‌ها…', 'Jitter, shimmer, HNR, formants…'), 'data-v="analysis"')}
+${it('go', '⇄', T('مقایسه‌ی دو ضبط', 'Compare two takes'), '', 'data-v="compare"')}
+${it('go', '↗', T('پیشرفت', 'Progress'), '', 'data-v="progress"')}
+${it('shot', '▣', T('ذخیره‌ی عکس صفحه', 'Save screen image'), T('تصویر همین نمودار برای هنرجو', 'An image of this view'))}</div>
+<div class="grp"><h4>${T('تنظیمات', 'Settings')}</h4><div class="hrow"><button class="pl" data-h="tools">⚙ ${T('نوار ابزار و نمایش', 'Tools & display')}</button><button class="pl" data-h="rangesheet">${T('محدوده‌ی صدا', 'Vocal range')}</button><button class="pl" data-h="go" data-v="settings">${T('زمان ضبط · رنگ‌ها', 'Rec time · colours')}</button></div></div>
+<div class="grp"><h4>${T('حساب', 'Account')}</h4><div class="hrow">
+<button class="pl" data-h="go" data-v="lock">${l && l.ok ? T('اشتراک فعال', 'Subscription active') : T('اشتراک · کد فعال‌سازی', 'Subscription · code')}</button><button class="pl" data-h="help">${T('راهنما', 'Help')}</button><button class="pl" data-h="go" data-v="about">${T('درباره', 'About')}</button></div></div>`, 'menu');
+}
+function keySheet() {
+  openSheet(`<div class="sh"><b>${T('گام', 'Key')}</b></div><div class="grp"><h4>${T('تونیک', 'Tonic')}</h4><div class="hrow" style="direction:ltr">${NN.map((n, i) => `<button class="pl ${P.root === i ? 'on' : ''}" data-h="root" data-v="${i}">${n}</button>`).join('')}</div></div>
+<div class="grp"><h4>${T('نوع', 'Scale')}</h4><div class="hrow"><button class="pl ${P.scale === 'major' ? 'on' : ''}" data-h="scale" data-v="major">${T('ماژور', 'Major')}</button><button class="pl ${P.scale === 'minor' ? 'on' : ''}" data-h="scale" data-v="minor">${T('مینور', 'Minor')}</button><button class="pl ${P.scale === 'chrom' ? 'on' : ''}" data-h="scale" data-v="chrom">${T('کروماتیک', 'Chromatic')}</button></div></div>
+<p class="note">${T('خطوط نت‌های گام پررنگ‌تر دیده می‌شوند. برای تعیین نت هدف، روی کلاویه‌ی پیانو بزنید؛ ◎ هدف را پاک می‌کند.', 'Scale notes are drawn brighter. Tap a piano key to set a target note; ◎ clears it.')}</p>`, 'key');
+}
+function singSheet() {
+  const rng = P.range, mods = MODS.map((m, i) => ({ m, i }));
+  openSheet(`<div class="sh"><b>${T('تمرین بخوان', 'Sing exercises')}</b><span>${rng ? mName(rng.lo) + ' – ' + mName(rng.hi) : ''}</span></div>
+${rng ? '' : `<div class="it hi" style="cursor:default"><i>!</i><div><b>${T('اول محدوده‌ی صدایتان را مشخص کنید', 'First find your vocal range')}</b><small>${T('تا تمرین‌ها درست در محدوده‌ی شما پخش شوند.', 'So exercises fit your voice.')}</small></div></div>`}
+<button class="pl" data-h="rangesheet" style="margin-bottom:6px">🎤 ${T('تشخیص محدوده‌ی صدا', 'Find my range')}</button>
+<div class="grp"><h4>${T('تمرین', 'Exercise')}</h4>${allEx().map(e => it('pickex', e.custom ? '✎' : '♪', T(e.fa, e.en) + (e.mod ? ' · ' + e.mod : ''), e.p.map(i => SOL[pc(i)]).join(' '), `data-v="${e.id}"`, P.ex === e.id ? 'hsel' : '')).join('')}
+${it('buildsheet', '+', T('ساختن تمرین جدید', 'Create an exercise'), T('روی کلاویه‌ها بزنید؛ نت‌نویسی لازم نیست', 'Tap the keys — no notation needed'))}</div>
+<div class="grp"><h4>${T('شروع صدای هدف', 'Onset goal')}</h4><div class="hrow">${['any', 'smooth', 'glottal', 'aspirate'].map(k => `<button class="pl ${P.onsetGoal === k ? 'on' : ''}" data-h="og" data-v="${k}">${k === 'any' ? T('هر نوع', 'Any') : T(ONS[k][0], ONS[k][1])}</button>`).join('')}</div></div>
+<div class="grp"><h4>${T('سرعت', 'Tempo')}</h4><div class="stepper"><button data-h="tempo" data-v="-10">−</button><b>♩ ${P.tempo}</b><button data-h="tempo" data-v="10">+</button></div></div>
+<div class="grp"><h4>${T('جهت', 'Direction')}</h4><div class="hrow">${[['up', T('بالا رونده', 'Up')], ['down', T('پایین رونده', 'Down')], ['updown', T('بالا و بعد پایین', 'Up then down')]].map(([k, l]) => `<button class="pl ${P.dir === k ? 'on' : ''}" data-h="dir" data-v="${k}">${l}</button>`).join('')}<button class="pl ${P.guide ? 'on' : ''}" data-h="guide">${T('پیانوی راهنما', 'Piano guide')}</button></div></div>
+<button class="big" data-h="singgo">♫ ${T('شروع تمرین', 'Start')}</button>
+<p class="note">${licOK() ? T('اگر دو دور پشت سر هم خیلی سخت شود، تمرین برای حفظ سلامت صدا متوقف می‌شود.', 'If two rounds in a row are very hard, the exercise stops to protect the voice.') : T('در نسخه‌ی نمایشی، یک صدای نمونه به‌جای شما تمرین را می‌خواند.', 'In the demo, a sample voice sings the exercise for you.')}</p>`, 'sing');
+}
+function rangeSheet(step) {
+  H.range = { on: true, step: step || 'lo', v: [], cur: null };
+  const lo = step === 'hi';
+  openSheet(`<div class="sh"><b>${T('تشخیص محدوده‌ی صدا', 'Find your range')}</b><span>${lo ? '2/2' : '1/2'}</span></div>
+<p class="note">${lo ? T('حالا بالاترین نتی را که <b>راحت و بدون فشار</b> می‌خوانید، چند ثانیه بکشید.', 'Now hold your highest <b>comfortable</b> note for a few seconds.') : T('پایین‌ترین نتی را که <b>راحت</b> می‌خوانید، چند ثانیه بکشید (مثلاً «آ»).', 'Hold your lowest <b>comfortable</b> note for a few seconds (e.g. "ah").')}</p>
+<div class="rng" id="h-rngv">–</div><div class="hmeter"><i id="h-rngm"></i></div>
+<button class="big" data-h="rngnext" data-v="${lo ? 'hi' : 'lo'}">${lo ? T('ذخیره‌ی محدوده', 'Save range') : T('بعدی: بالاترین نت', 'Next: highest note')}</button>
+<button class="big gh" data-h="rngman">${T('تنظیم دستی', 'Set manually')}</button>`, 'range');
+  if (!H.eng || H.eng.kind === 'play') { if (licOK()) needLive(); else { startEngine('demo'); } }
+}
+function rangeManual() {
+  const r = P.range || { lo: 45, hi: 64 };
+  openSheet(`<div class="sh"><b>${T('محدوده‌ی صدا', 'Vocal range')}</b><span>${voiceType(r.lo, r.hi)}</span></div>
+<div class="grp"><h4>${T('پایین‌ترین نت', 'Lowest')}</h4><div class="stepper"><button data-h="rngadj" data-v="lo:-1">−</button><b>${mName(r.lo)}</b><button data-h="rngadj" data-v="lo:1">+</button></div></div>
+<div class="grp"><h4>${T('بالاترین نت', 'Highest')}</h4><div class="stepper"><button data-h="rngadj" data-v="hi:-1">−</button><b>${mName(r.hi)}</b><button data-h="rngadj" data-v="hi:1">+</button></div></div>
+<div class="hrow" style="margin-top:8px">${[['باس', 'Bass', 40, 60], ['باریتون', 'Baritone', 43, 64], ['تنور', 'Tenor', 48, 67], ['آلتو', 'Alto', 53, 74], ['سوپرانو', 'Soprano', 60, 81]].map(([f, e, a, b]) => `<button class="pl" data-h="rngset" data-v="${a}:${b}">${T(f, e)}</button>`).join('')}</div>
+<button class="big" data-h="close">${T('تأیید', 'Done')}</button>`, 'rangem');
+}
+function buildSheet() {
+  H.build = H.build || { seq: [], name: '', mod: '' }; const b = H.build, base = 48;
+  const whites = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24], blacks = [1, 3, 6, 8, 10, 13, 15, 18, 20, 22];
+  const wPos = i => whites.indexOf(i);
+  const kb = whites.map(i => `<button data-h="bk" data-v="${i}">${SOL[i % 12]}</button>`).join('') + blacks.map(i => { const k = whites.indexOf(i - 1); return `<button class="bk" data-h="bk" data-v="${i}" style="left:calc(${(k + 1) / whites.length * 100}% - 3.2%);width:6.4%"></button>`; }).join('');
+  openSheet(`<div class="sh"><b>${T('ساختن تمرین', 'Create exercise')}</b></div>
+<p class="note">${T('نت‌های تمرین را به ترتیب روی کلاویه‌ها بزنید. اولین نت، نت پایه است و تمرین در هر دور از نت پایه‌ی جدید شروع می‌شود.', 'Tap the notes in order. The first note is the root; each round starts from a new root.')}</p>
+<div class="mk">${kb}</div><div class="seq" id="h-seq">${b.seq.map(i => `<span>${SOL[pc(base + i)]}</span>`).join('') || `<span style="background:none;color:#5B6680">${T('هنوز نتی نزده‌اید', 'No notes yet')}</span>`}</div>
+<div class="hrow" style="margin-top:6px"><button class="pl" data-h="bkundo">↶ ${T('حذف آخرین نت', 'Undo')}</button><button class="pl" data-h="bkplay">▶ ${T('شنیدن', 'Listen')}</button></div>
+<input class="tx" id="h-bname" placeholder="${T('اسم تمرین، مثلاً «سیرن روی نگ»', 'Exercise name')}" value="${esc(b.name)}">
+<div class="grp"><h4>${T('ماژول FVT (اختیاری)', 'FVT module (optional)')}</h4><div class="hrow">${MODS.map(m => `<button class="pl ${b.mod === m[0] ? 'on' : ''}" data-h="bmod" data-v="${m[0]}">${m[0]}</button>`).join('')}</div></div>
+<button class="big" data-h="bsave">${T('ذخیره‌ی تمرین', 'Save exercise')}</button>
+${(P.custom || []).length ? `<div class="grp"><h4>${T('تمرین‌های ساخته‌شده', 'Your exercises')}</h4>${P.custom.map(e => `<div class="hrow" style="align-items:center;margin-bottom:4px"><span class="pl" style="flex:1">${esc(e.fa)}${e.mod ? ' · ' + e.mod : ''}</span><button class="pl" data-h="bdel" data-v="${e.id}">${T('حذف', 'Delete')}</button></div>`).join('')}</div>` : ''}`, 'build');
+}
+function pathSheet() {
+  const st = { ok: ['✅', T('تشخیص خوب از روی صدا', 'well detected from sound')], mid: ['🟡', T('تقریبی · با نمونه‌ی مربی دقیق‌تر', 'approximate · better with a coach reference')], cam: ['📷', T('نیاز به دوربین و چشم مربی', 'needs camera & coach')] };
+  openSheet(`<div class="sh"><b>${T('مسیر FVT', 'FVT path')}</b><span>13 MODULES</span></div>
+<p class="note">${T('هر ماژول را باز کنید تا تمرین‌هایش با پیانو و نمره‌دهی اجرا شود. تمرین‌های اختصاصی کتاب، پس از تأیید شما و دریافت صداهای «درست و غلط» برای هر ماژول، تکمیل می‌شود.', 'Open a module to run its exercises with piano and scoring. The book-specific exercises are completed after your approval and your correct/incorrect recordings for each module.')}</p>
+${MODS.map((m, i) => it('pathmod', `<span style="font:700 11px Mono">${faN(i + 3)}</span>`, 'FVT. ' + m[0], m[1] + ' · ' + st[m[2]][0] + ' ' + st[m[2]][1], `data-v="${i}"`)).join('')}`, 'path');
+}
+function refSheet() {
+  openSheet(`<div class="sh"><b>${T('نمونه‌ی مربی', 'Coach reference')}</b></div>
+<p class="note">${T('یک بار تمرین را درست بخوانید و با ● ضبط کنید. بعد اینجا «ذخیره به‌عنوان نمونه» را بزنید. در نمای «مقایسه با مربی» بالا نمونه‌ی شما و پایین صدای هنرجو دیده می‌شود، و در «تمرین بخوان» درخشش و وضوح با آن مقایسه می‌شود.', 'Sing it correctly once and record with ●. Then save it here. The Coach view shows your reference above the student, and Sing exercises compare ring and clarity with it.')}</p>
+<button class="big" data-h="saveref">★ ${T('ذخیره‌ی آخرین ضبط این صفحه به‌عنوان نمونه', 'Save last take as reference')}</button>
+${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه‌ی فعلی', 'Clear current reference')}</button>` : ''}
+<p class="note">${REF ? T('نمونه‌ی فعلی: ', 'Current: ') + new Date(REF.at).toLocaleString(T('fa-IR', 'en-GB')) : T('هنوز نمونه‌ای ذخیره نشده.', 'No reference yet.')}</p>`, 'ref');
+}
+function helpSheet() {
+  openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT</span></div>
+<p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
+}
+
+/* ---------- top bar & view state ---------- */
+const VIEWS = { pitch: ['♪', 'پیچ و نت', 'Pitch'], spec: ['▥', 'طیف‌نگار', 'Spectrogram'], psd: ['⫶', 'طیف توان', 'Power'], cmp: ['⇅', 'مقایسه با مربی', 'Coach'] };
+function updTop() {
+  if (!H.built) return; const e = H.eng, rec = e && e.rec && e.rec.state === 'recording';
+  document.querySelectorAll('#home .bb.hrec').forEach(b => b.classList.toggle('on', !!rec));
+  const rb = $('#h-recb'); rb.style.display = rec ? 'block' : 'none';
+  const vv = VIEWS[P.view] || VIEWS.pitch; $('#h-viewico').textContent = vv[0]; $('#h-viewlbl').textContent = T(vv[1], vv[2]);
+  const live = !!e; $('#h-playico').innerHTML = live ? '<span class="sq"></span>' : '<span class="tri"></span>'; $('#h-playlbl').textContent = live ? T('توقف', 'Stop') : T('پخش', 'Play');
+  $('#h-playbtn').classList.toggle('on', live);
+  const v = curViews(); document.querySelectorAll('#home .pane').forEach(p => p.classList.toggle('on', v.includes(p.dataset.p)));
+  const dm = $('#h-demo'), demo = e && e.kind === 'demo', lic = licOK();
+  dm.classList.toggle('show', !lic || demo);
+  $('#h-demotx').innerHTML = demo ? T('<b>صدای نمونه</b> · نمایشی', '<b>Sample voice</b> · demo') : T('<b>نسخه‌ی نمایشی</b>', '<b>Demo</b>');
+  $('#h-demob').textContent = demo ? T('توقف', 'Stop') : T('▶ صدای نمونه', '▶ Sample'); $('#h-actb').textContent = T('فعال‌سازی', 'Activate'); $('#h-actb').style.display = lic ? 'none' : '';
+  const home = $('#home'); home.classList.toggle('board', !!H.board); home.classList.toggle('prof', !!H.pf && !(H.sing && H.sing.on));
+  if (H.pf && !(H.sing && H.sing.on)) { const it = PF_ITEMS.find(x => x.id === H.pf.id); $('#h-exn').textContent = faN(it.n) + ' · ' + T(it.fa, it.en); $('#h-exs').textContent = it.v; $('#h-exr').textContent = T('دفتر ', 'Set ') + H.pf.inv; $('#h-ext').style.display = 'none'; $('#h-pfx').style.display = ''; }
+  else { $('#h-ext').style.display = ''; $('#h-pfx').style.display = 'none'; }
+  requestAnimationFrame(() => { sizeAll(); });
+}
+function toolsSheet() {
+  const sw = (act, on, t1, t2) => `<button class="tg2" data-h="${act}" style="width:100%;text-align:right"><span>${t1}${t2 ? `<small>${t2}</small>` : ''}</span><span class="sw ${on ? 'on' : ''}"></span></button>`;
+  openSheet(`<div class="sh"><b>${T('نوار ابزار', 'Tools')}</b><span>FVT</span></div>
+<div class="grp"><h4>${T('منبع صدا', 'Input')}</h4><div class="seg"><button class="${P.src !== 'tab' ? 'on' : ''}" data-h="srcset" data-v="mic">🎤 ${T('میکروفون', 'Microphone')}</button><button class="${P.src === 'tab' ? 'on' : ''}" data-h="srcset" data-v="tab">🖥 ${T('کلاس گوگل میت', 'Google Meet class')}</button></div></div>
+<div class="grp"><h4>${T('گام', 'Key')}</h4><button class="pl" data-h="keysheet" style="direction:ltr">${NN[P.root]} ${P.scale === 'major' ? 'Major' : P.scale === 'minor' ? 'Minor' : 'Chromatic'} ›</button></div>
+<div class="grp"><h4>${T('نمایش', 'Display')}</h4>
+${sw('board', H.board, T('حالت تابلو', 'Board mode'), T('فقط نمودار، با بیشترین اندازه', 'Graph only, largest size'))}
+${sw('hold', H.hold, 'HOLD', T('ثابت نگه داشتن نمودار', 'Freeze the display'))}
+${sw('hz', P.hz, T('نمایش هرتز روی برچسب', 'Show Hz on the label'))}
+${sw('ov', P.ov, T('خط پیچ روی طیف‌نگار', 'Pitch line on spectrogram'))}
+${sw('sigt', P.sig !== false, T('خط سیگنال', 'Signal strip'))}
+${sw('split', P.split, T('دو نما در حالت افقی', 'Two views in landscape'))}
+${Number.isFinite(H.tg) ? `<button class="tg2" data-h="tgclr" style="width:100%;text-align:right"><span>${T('پاک کردن نت هدف', 'Clear target note')} <b style="color:#D4AF5A">${mName(H.tg)}</b></span><span>◎</span></button>` : `<p class="note">${T('برای تعیین نت هدف، روی یک کلاویه‌ی پیانو بزنید.', 'Tap a piano key to set a target note.')}</p>`}</div>
+<div class="grp"><h4>${T('بیشتر', 'More')}</h4><div class="hrow"><button class="pl" data-h="fs">⛶ ${T('تمام‌صفحه', 'Full screen')}</button><button class="pl" data-h="go" data-v="settings">${T('زمان ضبط · رنگ‌ها · نشانگرها', 'Rec time · colours · markers')}</button><button class="pl" data-h="lang">${T('English', 'فارسی')}</button></div></div>`, 'tools');
+}
+function viewSheet() {
+  openSheet(`<div class="sh"><b>${T('نما', 'View')}</b></div>${Object.keys(VIEWS).map(k => it('view', VIEWS[k][0], T(VIEWS[k][1], VIEWS[k][2]), { pitch: T('خطوط نت، پیانو و هرتز', 'Note lines, piano and Hz'), spec: T('هارمونیک‌ها تا ۵ کیلوهرتز', 'Harmonics up to 5 kHz'), psd: T('قله‌ها و ناحیه‌ی درخشش', 'Peaks and ring zone'), cmp: T('بالا نمونه‌ی مربی، پایین صدای شما', 'Coach above, you below') }[k], `data-v="${k}"`, P.view === k ? 'hi' : '')).join('')}`, 'view');
+}
+
+/* ---------- figure proficiency checklist (FVT) ---------- */
+const PF_ITEMS = [];
+(function () {
+  const V3 = 'i ‖ a ‖ u', SC = T('i→a→u روی هر پله‌ی گام ماژور یک اکتاو', 'i→a→u on each step of a one-octave major scale');
+  const G = [
+    ['ZERO POINT', T('شروع و پایان صدا', 'Onset / offset'), [['گلوتال', 'Glottal', V3], ['هوادار ناگهانی', 'Aspirate – abrupt', V3], ['هوادار تدریجی', 'Aspirate – gradual', V3], ['نرم', 'Smooth', V3]]],
+    ['SECOND GATE', T('تارهای کاذب', 'False folds'), [['میانه ‖ جمع ‖ باز', 'Mid ‖ Constrict ‖ Retract', V3]]],
+    ['EDGES', T('لبه‌های تارها', 'Fold edges'), [['شل ‖ ضخیم ‖ نازک ‖ سفت', 'Slack ‖ Thick ‖ Thin ‖ Stiff', 'i'], ['شل ‖ ضخیم ‖ نازک ‖ سفت', 'Slack ‖ Thick ‖ Thin ‖ Stiff', 'a'], ['شل ‖ ضخیم ‖ نازک ‖ سفت', 'Slack ‖ Thick ‖ Thin ‖ Stiff', 'u']]],
+    ['THYROID', T('مکانیک تیروئید', 'Thyroid'), [['عمودی ‖ تیلت', 'Vertical ‖ Tilt', V3]]],
+    ['SIREN', T('سیرن', 'Siren'), [['سیرن در دست‌کم یک و نیم اکتاو', 'Siren through at least 1.5 octaves', '', 'siren']]],
+    ['HIDDEN LEVER', T('اهرم پنهان', 'Hidden lever'), [['عمودی ‖ تیلت', 'Vertical ‖ Tilt', 'e']]],
+    ['HOURGLASS', T('قانون ساعت شنی', 'Hourglass'), [['باز ‖ تنگ (کام میانه)', 'Wide ‖ Narrow (mid velum)', 'ī ‖ ā ‖ ū']]],
+    ['LARYNX HEIGHT', T('ارتفاع حنجره', 'Larynx'), [['بالا ‖ میانه ‖ پایین', 'High ‖ Mid ‖ Low', V3]]],
+    ['VELUM', T('کام نرم', 'Velum'), [['پایین ‖ میانه ‖ بالا', 'Low ‖ Mid ‖ High', V3]]],
+    ['TONGUE', T('زبان', 'Tongue'), [['بالا ‖ میانه ‖ پایین', 'High ‖ Mid ‖ Low', V3]]],
+    ['JAW', T('فک', 'Jaw'), [['جلو ‖ میانه ‖ عقب ‖ افتاده', 'Forward ‖ Mid ‖ Back ‖ Drop', V3]]],
+    ['LIPS', T('لب', 'Lips'), [['جلو آمده ‖ میانه ‖ کشیده', 'Protrude ‖ Mid ‖ Spread', V3]]],
+    ['HEAD & NECK', T('لنگر سر و گردن', 'Head & neck'), [['رها ‖ لنگر', 'Relax ‖ Anchor', V3]]],
+    ['TORSO', T('لنگر تنه', 'Torso'), [['رها ‖ لنگر', 'Relax ‖ Anchor', V3]]],
+    ['SPEECH', T('گفتار', 'Speech'), [['گفتار', 'Speech', SC, 'scale']]],
+    ['FALSETTO', T('فالستو', 'Falsetto'), [['فالستو', 'Falsetto', SC, 'scale']]],
+    ['SOB', T('هق‌هق', 'Sob'), [['هق‌هق', 'Sob', SC, 'scale']]],
+    ['NASAL TWANG', T('توئنگ تودماغی', 'Nasal twang'), [['توئنگ تودماغی', 'Nasal twang', SC, 'scale']]],
+    ['ORAL TWANG', T('توئنگ دهانی', 'Oral twang'), [['توئنگ دهانی', 'Oral twang', SC, 'scale']]],
+    ['OPERA', T('اپرا', 'Opera'), [['اپرا', 'Opera', SC, 'scale']]],
+    ['BELT', T('بلت', 'Belt'), [['بلت', 'Belt', SC, 'scale']]]
+  ];
+  let n = 0; G.forEach(([g, gt, rows]) => rows.forEach(r => { n++; PF_ITEMS.push({ id: 'p' + n, n, g, gt, fa: r[0], en: r[1], v: r[2], kind: r[3] || '' }); }));
+})();
+let PF = { A: {}, B: {} }; try { Object.assign(PF, JSON.parse(localStorage.getItem('fvt-prof') || '{}')); } catch (e) {}
+const savePF = () => { try { localStorage.setItem('fvt-prof', JSON.stringify(PF)); } catch (e) {} };
+function profSheet() {
+  const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
+  let last = '', rows = '';
+  PF_ITEMS.forEach(x => {
+    if (x.g !== last) { last = x.g; rows += `<tr class="h"><td colspan="3">${x.gt}<span>${x.g}</span></td></tr>`; }
+    const st = bk[x.id], cls = st ? (st.ok ? 'ok' : 'rec') : '', sym = st ? (st.ok ? '✓' : '●') : '';
+    rows += `<tr class="r ${sel === x.id ? 'sel' : ''}" data-h="pfsel" data-v="${x.id}"><td class="n">${faN(x.n)}</td><td class="l"><b>${T(x.fa, x.en)}</b> ${x.v ? `<small>${T('روی ', 'on ')}<span>${x.v}</span></small>` : ''}</td><td class="d"><button class="dn ${cls}" data-h="pfok" data-v="${x.id}" aria-label="done">${sym}</button></td></tr>`;
+  });
+  const done = PF_ITEMS.filter(x => bk[x.id]).length, ok = PF_ITEMS.filter(x => bk[x.id] && bk[x.id].ok).length, has = sel && bk[sel];
+  openSheet(`<div class="sh"><b>${T('مهارت فیگورها', 'Figure proficiency')}</b><span>FVT · ${faN(ok)}/${faN(PF_ITEMS.length)} ✓</span></div>
+<p class="note"><b style="color:#D4AF5A">${H.pfSrc === 'file' ? T('منبع: فایل WAV', 'Source: WAVE file') : T('دفتر ', 'Set ') + inv}</b> · ${T('ردیف را انتخاب کنید → ● ضبط، یا ▲ بالا / ▼ پایین برای دیدن کنار هم. روی ● بزنید تا مربی تأیید (✓) کند.', 'Pick a row → ● Record, or ▲ Upper / ▼ Lower to view side by side. Tap ● to approve (✓).')} ${faN(done)} ${T('از', 'of')} ${faN(PF_ITEMS.length)} ${T('ضبط شده.', 'recorded.')}</p>
+<table class="pt">${rows}</table>
+<div class="pfoot"><div style="flex:1 1 100%;display:flex;align-items:center;gap:8px"><span style="font:700 11px Vaz,Int,sans-serif;color:#6B7690;white-space:nowrap">${T('بازخوانی از', 'Recall from')}</span><div class="seg" style="flex:1"><button class="${inv === 'A' && H.pfSrc !== 'file' ? 'on' : ''}" data-h="pfinv" data-v="A">${T('دفتر A', 'Set A')}</button><button class="${inv === 'B' && H.pfSrc !== 'file' ? 'on' : ''}" data-h="pfinv" data-v="B">${T('دفتر B', 'Set B')}</button><button class="${H.pfSrc === 'file' ? 'on' : ''}" data-h="pfsrcfile">${T('فایل WAV', 'WAVE file')}</button></div></div>
+<button class="pk" data-h="pfrec" ${sel && H.pfSrc !== 'file' ? '' : 'disabled'}>● ${T('ضبط', 'Record')}</button><button data-h="pfrecall" data-v="top" ${has || H.pfSrc === 'file' ? '' : 'disabled'}>▲ ${T('بالا', 'Upper')}</button><button data-h="pfrecall" data-v="bot" ${has || H.pfSrc === 'file' ? '' : 'disabled'}>▼ ${T('پایین', 'Lower')}</button><button data-h="pfplay" ${has && H.pfSrc !== 'file' ? '' : 'disabled'}>▶</button><button data-h="pfclr" ${has && H.pfSrc !== 'file' ? '' : 'disabled'}>${T('پاک', 'Clear')}</button><button data-h="rangesheet">${T('محدوده', 'Range')}</button><button data-h="close">${T('بستن', 'Close')}</button></div>`, 'prof');
+  const r = document.querySelector('#home .pt tr.sel'); if (r && H.pfScroll !== sel) { H.pfScroll = sel; }
+}
+function pfLink(rec) {
+  if (!H.pf || !rec) return; const { inv, id } = H.pf, it = PF_ITEMS.find(x => x.id === id); PF[inv] = PF[inv] || {};
+  const ent = { take: rec.id, at: Date.now(), ok: false };
+  if (it.kind === 'siren' && rec.stats && rec.stats.f0lo > 0) { const st = 12 * Math.log2(rec.stats.f0hi / rec.stats.f0lo); ent.note = Math.round(st); if (st >= 18) { ent.ok = true; toast(T('سیرن: ', 'Siren: ') + faN(Math.round(st)) + T(' نیم‌پرده ✓ (حداقل ۱۸)', ' semitones ✓ (min 18)'), 6000); } else toast(T('سیرن: ', 'Siren: ') + faN(Math.round(st)) + T(' نیم‌پرده — کمتر از ۱۸؛ دوباره امتحان کنید.', ' semitones — under 18; try again.'), 6000); }
+  PF[inv][id] = ent; savePF();
+}
+async function playTake(id) {
+  const r = (APP().takes ? APP().takes() : []).find(x => x.id === id); if (!r) { toast(T('این ضبط پیدا نشد (شاید پاک شده).', 'Take not found (maybe deleted).')); return; }
+  stopSing(); const e = await startEngine('play');
+  try { const b = await ac().decodeAudioData(r.bytes.slice(0)); const s = ac().createBufferSource(); s.buffer = b; s.connect(e.inp); s.connect(ac().destination); s.start(); e.bsrc = s; s.onended = () => { if (H.eng === e) stopEngine(); }; toast('▶ ' + r.name); }
+  catch (er) { stopEngine(); toast(T('پخش این ضبط ممکن نشد.', 'Could not play this take.')); }
+}
+async function onFile(ev) {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  if (H.fileRecall) { H.fileRecall = false; closeSheet(); recallTo(H.recallPane || 'top', { file: f }); return; }
+  toast(T('در حال تحلیل فایل…', 'Analysing file…'), 9000);
+  const b = await f.arrayBuffer(); const it = H.pf && PF_ITEMS.find(x => x.id === H.pf.id);
+  const r = APP().importBytes ? await APP().importBytes(b, it ? faN(it.n) + ' · ' + T(it.fa, it.en) + ' · ' + H.pf.inv : (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40), { mime: f.type, stay: true }) : null;
+  if (r) { pfLink(r); toast(T('فایل ذخیره شد.', 'File saved.')); } else toast(T('این فایل باز نشد.', 'Could not open this file.'));
+  if (H.pf) { H.pfSel = H.pf.id; H.pf = null; updTop(); profSheet(); }
+}
+function setView(v) { P.view = v; saveP(); updTop(); }
+function toast(s, ms) { const t = $('#h-toast'); if (!t) return; t.textContent = s; t.style.display = 'block'; H.toastT = performance.now() + (ms || 3800); }
+async function shot() {
+  const st = $('#h-stage'), r0 = st.getBoundingClientRect(), d = 2, c = document.createElement('canvas'); c.width = r0.width * d; c.height = (r0.height + 60) * d; const g = c.getContext('2d');
+  g.fillStyle = '#050509'; g.fillRect(0, 0, c.width, c.height);
+  st.querySelectorAll('canvas').forEach(cv => { const r = cv.getBoundingClientRect(); if (r.width && r.height && cv.offsetParent) g.drawImage(cv, (r.left - r0.left) * d, (r.top - r0.top + 60) * d, r.width * d, r.height * d); });
+  g.fillStyle = '#D4AF5A'; g.font = '900 ' + 18 * d + 'px Unb, Int, sans-serif'; g.textAlign = 'left'; g.fillText('FVT', 12 * d, 26 * d);
+  g.fillStyle = '#EAF2FA'; g.font = '500 ' + 13 * d + 'px Mono, monospace'; g.fillText(($('#h-nt').textContent || '') + '  ' + ($('#h-hzv').textContent || ''), 70 * d, 26 * d);
+  g.fillStyle = '#8A93A6'; g.font = '400 ' + 11 * d + 'px Int, sans-serif'; g.fillText('FULL VOCAL TECHNIQUE · ' + new Date().toLocaleString('en-GB'), 12 * d, 48 * d);
+  c.toBlob(async b => { const f = new File([b], 'FVT_screen.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'FVT' }); return; } } catch (e) {} const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'FVT_screen.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(T('عکس ذخیره شد.', 'Image saved.')); }, 'image/png');
+}
+
+/* ---------- events ---------- */
+function lockLand() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
+async function onClick(ev) {
+  const el = ev.target.closest('[data-h]'); if (!el) return; const a = el.dataset.h, v = el.dataset.v;
+  try { ac().resume(); } catch (e) {}
+  switch (a) {
+    case 'view': setView(v); closeSheet(); break;
+    case 'viewsheet': viewSheet(); break;
+    case 'tools': toolsSheet(); break;
+    case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
+    case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
+    case 'playstop': if (H.eng) { stopSing(); stopEngine(); } else if (P.view === 'cmp' && H.lastRecall) playTake(H.lastRecall); else playLast(); break;
+    case 'profsheet': profSheet(); break;
+    case 'pfinv': H.pfInv = v; H.pfSrc = 'inv'; profSheet(); break;
+    case 'pfsrcfile': H.pfSrc = 'file'; profSheet(); break;
+    case 'pfrecall': { if (H.pfSrc === 'file') { H.recallPane = v; H.pf = null; H.fileRecall = true; $('#h-file').click(); break; } const st = (PF[H.pfInv || 'A'] || {})[H.pfSel]; if (st) { closeSheet(); recallTo(v, { take: st.take }); } break; }
+    case 'cmptopclr': H.cmpTop = null; drawStatic(); break;
+    case 'cmpbotclr': H.cmpBot = null; drawStatic(); break;
+    case 'pfsel': H.pfSel = v; profSheet(); break;
+    case 'pfok': { ev.stopPropagation(); const inv = H.pfInv || 'A', st = PF[inv] && PF[inv][v]; H.pfSel = v; if (st) { st.ok = !st.ok; savePF(); } else toast(T('اول این مورد را ضبط کنید.', 'Record this item first.')); profSheet(); break; }
+    case 'pfrec': { if (!H.pfSel) break; H.pf = { inv: H.pfInv || 'A', id: H.pfSel }; closeSheet(); stopSing(); updTop(); recToggle(); toast(T('بخوانید؛ برای پایان دوباره ● را بزنید.', 'Sing; tap ● again to finish.'), 5000); break; }
+    case 'pfplay': { const st = (PF[H.pfInv || 'A'] || {})[H.pfSel]; if (st) { closeSheet(); playTake(st.take); } break; }
+    case 'pffile': H.pf = { inv: H.pfInv || 'A', id: H.pfSel }; $('#h-file').click(); break;
+    case 'pfclr': { const inv = H.pfInv || 'A'; if (PF[inv]) delete PF[inv][H.pfSel]; savePF(); profSheet(); break; }
+    case 'profx': { const e0 = H.eng; H.pf = null; if (e0 && e0.rec && e0.rec.state === 'recording') { e0.rec.onstop = null; try { e0.rec.stop(); } catch (er) {} H.sess = null; } stopEngine(); updTop(); profSheet(); break; }
+    case 'menu': menuSheet(); break;
+    case 'close': closeSheet(); break;
+    case 'go': closeSheet(); stopSing(); stopEngine(); APP().go && APP().go(v); break;
+    case 'lang': closeSheet(); stopEngine(); stopSing(); APP().setLang && APP().setLang(T('en', 'fa')); rebuild(); break;
+    case 'src': P.src = P.src === 'tab' ? 'mic' : 'tab'; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } updTop(); if (H.sheet === 'menu') menuSheet(); if (P.src === 'tab') toast(T('حالت کلاس: بعد از ● یا ♫، زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Google Meet tab and turn on "Share tab audio".'), 6000); break;
+    case 'keysheet': keySheet(); break;
+    case 'root': P.root = +v; saveP(); updTop(); keySheet(); break;
+    case 'scale': P.scale = v; saveP(); updTop(); keySheet(); break;
+    case 'ov': P.ov = !P.ov; saveP(); updTop(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'hz': P.hz = !P.hz; saveP(); updTop(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'tgclr': H.tg = null; updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'fs': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().then(lockLand).catch(() => {}); } catch (e) {} break;
+    case 'hold': H.hold = !H.hold; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'split': P.split = !P.split; saveP(); updTop(); toolsSheet(); break;
+    case 'stop': stopSing(); stopEngine(); break;
+    case 'rec': recToggle(); break;
+    case 'play': playLast(); break;
+    case 'demo': if (H.eng && H.eng.kind === 'demo') { stopSing(); stopEngine(); } else { stopSing(); await startEngine('demo'); } updTop(); break;
+    case 'singsheet': singSheet(); break;
+    case 'pickex': P.ex = v; saveP(); singSheet(); break;
+    case 'og': P.onsetGoal = v; saveP(); singSheet(); break;
+    case 'tempo': P.tempo = clamp(P.tempo + +v, 50, 180); saveP(); singSheet(); break;
+    case 'dir': P.dir = v; saveP(); singSheet(); break;
+    case 'guide': P.guide = !P.guide; saveP(); singSheet(); break;
+    case 'singgo': if (!P.range) P.range = { lo: 45, hi: 64 }; singStart(); break;
+    case 'singstop': singStop(true); break;
+    case 'sstep': singStep(v); break;
+    case 'rangesheet': rangeSheet('lo'); break;
+    case 'rngnext': { const g = H.range; if (v === 'lo') { H.rlo = g && g.cur; rangeSheet('hi'); } else { const lo = H.rlo, hi = g && g.cur; if (Number.isFinite(lo) && Number.isFinite(hi) && hi - lo >= 5) { P.range = { lo, hi }; saveP(); toast(T('محدوده: ', 'Range: ') + mName(lo) + ' – ' + mName(hi) + ' (' + voiceType(lo, hi) + ')', 6000); singSheet(); } else { toast(T('صدا به‌اندازه‌ی کافی شنیده نشد؛ دوباره امتحان کنید یا دستی تنظیم کنید.', 'Not enough voice heard; try again or set it manually.'), 5000); rangeSheet('lo'); } } break; }
+    case 'rngman': rangeManual(); break;
+    case 'rngadj': { const [k, d] = v.split(':'); P.range = P.range || { lo: 45, hi: 64 }; P.range[k] = clamp(P.range[k] + +d, 28, 96); if (P.range.hi - P.range.lo < 5) P.range[k] -= +d; saveP(); rangeManual(); break; }
+    case 'rngset': { const [lo, hi] = v.split(':').map(Number); P.range = { lo, hi }; saveP(); rangeManual(); break; }
+    case 'buildsheet': buildSheet(); break;
+    case 'bk': { H.build.name = ($('#h-bname') || {}).value || H.build.name; const i = +v; piano(48 + i, ac().currentTime + 0.01, 0.6, 0.35); if (H.build.seq.length < 16) H.build.seq.push(i); buildSheet(); break; }
+    case 'bkundo': H.build.name = ($('#h-bname') || {}).value || ''; H.build.seq.pop(); buildSheet(); break;
+    case 'bkplay': { const b = H.build, t0 = ac().currentTime + 0.05; b.seq.forEach((i, k) => piano(48 + i, t0 + k * 0.45, 0.4, 0.3)); break; }
+    case 'bmod': H.build.name = ($('#h-bname') || {}).value || ''; H.build.mod = H.build.mod === v ? '' : v; buildSheet(); break;
+    case 'bsave': { const b = H.build, nm = (($('#h-bname') || {}).value || '').trim(); if (b.seq.length < 1) { toast(T('اول نت‌ها را روی کلاویه‌ها بزنید.', 'Tap some notes first.')); break; } const r0 = b.seq[0], ex = { id: 'c' + Date.now().toString(36), fa: nm || T('تمرین من', 'My exercise'), en: nm || 'My exercise', p: b.seq.map(i => i - r0), custom: true, mod: b.mod || '' }; P.custom = (P.custom || []).concat([ex]); P.ex = ex.id; saveP(); H.build = null; toast(T('تمرین ذخیره شد.', 'Exercise saved.')); singSheet(); break; }
+    case 'bdel': P.custom = (P.custom || []).filter(e => e.id !== v); if (P.ex === v) P.ex = 'a3'; saveP(); buildSheet(); break;
+    case 'pathsheet': pathSheet(); break;
+    case 'pathmod': { const m = MODS[+v]; if (m[3] === 'onset') { P.onsetGoal = 'smooth'; P.ex = 'rep'; } else if (P.ex === 'rep') P.ex = 'a3'; saveP(); singSheet(); toast('FVT. ' + m[0] + ' — ' + T('تمرین را انتخاب کنید.', 'choose an exercise.')); break; }
+    case 'refsheet': refSheet(); break;
+    case 'saveref': closeSheet(); saveRef(); break;
+    case 'clrref': REF = null; H.refImg = null; try { localStorage.removeItem('fvt-ref'); } catch (e) {} refSheet(); break;
+    case 'shot': closeSheet(); shot(); break;
+    case 'help': helpSheet(); break;
+  }
+}
+function onInput(ev) { if (ev.target.id === 'h-bname' && H.build) H.build.name = ev.target.value; }
+function rebuild() { const el = $('#home'); if (el) el.remove(); H.built = false; build(); updTop(); }
+
+window.FVTHOME = {
+  show() { build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
+  hide() { if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
+  _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
+};
+})();
 
 </script>
 </body>
