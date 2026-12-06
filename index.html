@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FVT · Voice Lab</title>
-<meta name="theme-color" content="#050509">
+<title>FVT VoxView</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FVT Lab">
+<meta name="apple-mobile-web-app-title" content="VoxView">
 <style>
 /* VOICE: premium vocal research laboratory — precise, calm, confident
    IDEA: a lab instrument panel: dark bench, glowing traces, readouts in mono
@@ -80,7 +79,7 @@ nav.tabs svg{width:23px;height:23px}
 .mono{font-family:Mono,monospace;direction:ltr;unicode-bidi:isolate}
 .note-sample{font-size:12px;color:var(--mute);margin:6px 2px 0}
 </style>
-<div class="splash" id="splash"><div class="c"><div class="mark">FVT</div><div class="full">FULL VOCAL <span>TECHNIQUE</span></div><div class="eye">Voice research laboratory</div><div class="bar"><i></i></div></div></div>
+<div class="splash" id="splash"><div class="c"><div class="mark">FVT</div><div class="full">FULL VOCAL <span>TECHNIQUE</span></div><div class="eye">VoxView · see your voice</div><div class="bar"><i></i></div></div></div>
 <div class="app">
 <header class="top"><button class="homebtn" id="homebtn" aria-label="صفحه‌ی اصلی">‹</button><span class="logo">FVT</span><h1 id="title">آزمایشگاه صدا</h1><button class="lang" id="lang">EN</button></header>
 <main id="view"></main>
@@ -912,11 +911,11 @@ R.settings = () => {
 };
 R.about = () => {
   TT.textContent = t('درباره', 'About');
-  return `<section class="about"><div class="mark" style="direction:ltr">FVT</div><div class="cr">FVT – FULL VOCAL TECHNIQUE</div><div class="by">Created by Ali Fazl Alipour</div>
+  return `<section class="about"><div class="mark" style="direction:ltr">FVT</div><div class="cr">FVT VoxView</div><div class="by">FULL VOCAL TECHNIQUE</div><div class="by">Created by Ali Fazl Alipour</div>
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">Voice Lab · v2.0 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoxView · v2.0 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1316,7 +1315,7 @@ document.addEventListener('click', async e => {
   else if (a === 'playA' || a === 'playB') { const id = a === 'playA' ? S.A : S.B; await ensure(id); play(id, 0); }
   else if (a === 'copy') {
     const r = S.takes.find(x => x.id === S.cur); if (!r) return; const s = r.stats;
-    const txtR = `FVT – FULL VOCAL TECHNIQUE · Voice Lab report\n${r.name} · ${new Date(r.at).toLocaleString()}\nMedian pitch ${fx(s.f0med)} Hz (${D.note(s.f0med).name}) · range ${D.note(s.f0lo).name}–${D.note(s.f0hi).name}\nCPP ${fx(s.cpp)} dB · HNR ${fx(s.hnr)} dB · jitter ${fx(s.jitter, 2)}% · shimmer ${fx(s.shimmer, 2)}%\nRing (2–4 kHz) ${fx(s.ring)} dB · F1/F2/F3 ${fx(s.F1, 0)}/${fx(s.F2, 0)}/${fx(s.F3, 0)} Hz\nVibrato ${s.vib ? fx(s.vib.rate) + ' Hz ±' + Math.round(s.vib.extent / 2) + ' cents' : '—'} · onset ${s.onset ? s.onset.type : '—'}\nCreated by Ali Fazl Alipour · training tool, not a medical diagnosis`;
+    const txtR = `FVT – FULL VOCAL TECHNIQUE · VoxView report\n${r.name} · ${new Date(r.at).toLocaleString()}\nMedian pitch ${fx(s.f0med)} Hz (${D.note(s.f0med).name}) · range ${D.note(s.f0lo).name}–${D.note(s.f0hi).name}\nCPP ${fx(s.cpp)} dB · HNR ${fx(s.hnr)} dB · jitter ${fx(s.jitter, 2)}% · shimmer ${fx(s.shimmer, 2)}%\nRing (2–4 kHz) ${fx(s.ring)} dB · F1/F2/F3 ${fx(s.F1, 0)}/${fx(s.F2, 0)}/${fx(s.F3, 0)} Hz\nVibrato ${s.vib ? fx(s.vib.rate) + ' Hz ±' + Math.round(s.vib.extent / 2) + ' cents' : '—'} · onset ${s.onset ? s.onset.type : '—'}\nCreated by Ali Fazl Alipour · training tool, not a medical diagnosis`;
     try { await navigator.clipboard.writeText(txtR); el.innerHTML = svg('copy', 16) + t('کپی شد', 'Copied'); } catch (err) { el.innerHTML = svg('copy', 16) + t('کپی ممکن نشد', 'Copy failed'); }
   }
 });
@@ -1400,7 +1399,7 @@ const exById = id => allEx().find(e => e.id === id) || EXS[2];
 /* ---------- state ---------- */
 const N = 600;
 const SUB = 4;
-const H = { eng: null, hold: false, hist: new Float32Array(N).fill(NaN), amp: new Float32Array(N).fill(-90), wmin: new Float32Array(N * SUB), wmax: new Float32Array(N * SUB), wpk: 0.05, hpos: 0, center: 52, onsets: [], on: null, m: { cl: 0, db: -90, ring: -30, cents: 0 }, rec: null, sing: null, tg: null, sess: null, toast: null, sheet: null, built: false, range: null };
+const H = { eng: null, hold: false, hist: new Float32Array(N).fill(NaN), amp: new Float32Array(N).fill(-90), lvl: new Float32Array(N).fill(NaN), wmin: new Float32Array(N * SUB), wmax: new Float32Array(N * SUB), wpk: 0.05, hpos: 0, center: 52, onsets: [], on: null, m: { cl: 0, db: -90, ring: -30, cents: 0 }, rec: null, sing: null, tg: null, sess: null, toast: null, sheet: null, built: false, range: null };
 let actx = null; const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
 
 /* ---------- palette ---------- */
@@ -1413,6 +1412,7 @@ const CSS = `
 #home button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
 #home .hd{display:flex;align-items:center;gap:10px;padding:6px 10px 4px;direction:ltr;flex:none}
 #home .hb-logo{font:900 16px/1.2 Unb,Int,sans-serif;background:linear-gradient(180deg,#F3D98A,#B8893A);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+#home .hb-logo em{font:600 12px/1 Int,sans-serif;font-style:normal;letter-spacing:.08em;-webkit-text-fill-color:#A9BCDF;color:#A9BCDF;margin-inline-start:6px;white-space:nowrap}
 #home .rd{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 #home .hnt{font:900 26px/1.25 Unb,Int,sans-serif;color:#4FB8F5;text-shadow:0 0 18px #4FB8F577;min-width:2.5ch}
 #home .hnt.off{color:#24304A;text-shadow:none}
@@ -1437,7 +1437,7 @@ const CSS = `
 #home .pane{flex:1;position:relative;display:none;min-height:0}
 #home .pane.on{display:flex}
 #home .pane .plot{flex:1;position:relative;overflow:hidden}
-#home .pane .side{width:58px;position:relative;border-left:1px solid #12172A;background:#05050A;flex:none}
+#home .pane .side{width:66px;position:relative;border-left:1px solid #12172A;background:#05050A;flex:none}
 #home .pane .axis{width:34px!important;border-left:0!important;border-right:1px solid #12172A}#home .pane .axis span{position:absolute;right:6px;font:600 12px Mono,monospace;color:#AEB7CA;transform:translateY(-50%)}#home .pane .axis em{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:600 8px Int,sans-serif;font-style:normal;color:#6B7690}
 #home .tag{position:absolute;white-space:nowrap;font:500 11px/1.4 Mono,monospace;color:#05050A;background:#4FB8F5;border-radius:6px;padding:1px 6px;box-shadow:0 0 12px #4FB8F5;pointer-events:none;display:none}
 #home .lab{cursor:pointer;position:absolute;right:8px;font:700 11px/1.5 Vaz,Int,sans-serif;background:#0B0E18cc;border:1px solid #1C2233;border-radius:8px;padding:2px 8px;z-index:2;direction:rtl}
@@ -1533,7 +1533,7 @@ const CSS = `
 #home .sheet{left:auto;right:0;top:0;bottom:0;width:min(460px,72%);max-height:none;border-radius:18px 0 0 18px;border-top:0;border-left:1px solid #2A3248;padding:8px 14px 16px}
 #home .grab{display:none}
 #home .toast{bottom:auto;top:46px;left:calc(50% - 35px)}
-#home .pane .side{width:52px}
+#home .pane .side{width:66px}
 @media (max-height:420px) and (orientation:landscape),(max-width:420px) and (orientation:portrait){#home .bb small{display:none}#home .sig{height:16px}}
 @media (orientation:portrait){#home{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left;padding:0}}
 
@@ -1583,9 +1583,105 @@ const CSS = `
 #home .p-spec .c-kb{position:relative;border-left:1px solid #2A3350;background:#05050A}#home .p-spec .c-kb canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .p-spec .c-kbn{display:flex;align-items:center;justify-content:center;border-left:1px solid #2A3350;border-bottom:1px solid #2A3350;font:900 clamp(14px,3.6vmin,22px) Unb,Int,sans-serif;color:#4FB8F5;text-shadow:0 0 12px #4FB8F577;direction:ltr}
 
-#home .rbadge{position:absolute;top:8px;left:10px;z-index:3;display:flex;align-items:baseline;gap:8px;background:#05050Acc;border:1px solid #2A3350!important;border-radius:12px;padding:3px 12px!important;direction:rtl;font:400 11px Vaz,Int,sans-serif;color:#8A93A6}
+#home .rbadge{position:absolute;top:8px;left:72px;z-index:3;display:flex;align-items:baseline;gap:8px;background:#05050Acc;border:1px solid #2A3350!important;border-radius:12px;padding:3px 12px!important;direction:rtl;font:400 11px Vaz,Int,sans-serif;color:#8A93A6}
 #home .rbadge b{font:900 14px/1.5 Est,Vaz,Int,sans-serif;color:#D4AF5A}#home .rbadge i{font:500 12px Mono,monospace;font-style:normal;color:#EAF2FA;direction:ltr;unicode-bidi:isolate}#home .rbadge em{font-style:normal;font-size:10px;color:#6B7690}
 #home.singing .rbadge{display:none!important}
+
+#home .cmpseg{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;border:1px solid #2A3350;border-radius:10px;overflow:hidden;background:#05050Acc;direction:rtl}
+#home .cmpseg button{font:700 11px/1.5 Vaz,Int,sans-serif!important;padding:3px 10px!important;color:#8A93A6}
+#home .cmpseg button.on{background:#4FB8F5;color:#05050A}
+#home .p-cmp.single .cp-top.off,#home .p-cmp.single .cp-bot.off{display:none}
+#home .lab .tgt{color:#FF3DAA;margin-right:6px}
+
+/* ---- thin top menubar + Voiceprint-style readout footer ---- */
+#home .hd{padding:0 4px 4px!important;gap:12px;min-height:0}
+#home .hb-logo{font-size:14px!important}
+#home .mbar{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;direction:rtl}
+#home .mbar::-webkit-scrollbar{display:none}
+#home .mbar button{font:600 12px/1.4 Vaz,Int,sans-serif!important;color:#AEB7CA;padding:3px 10px!important;border-radius:7px;white-space:nowrap}
+#home .mbar button:hover,#home .mbar button:active{background:#ffffff12;color:#EAF2FA}
+#home .mbar button b{color:#4FB8F5;font-weight:700}
+#home .mbar button.on{color:#4FB8F5}
+#home .inf{padding:4px 4px 0!important;gap:10px;align-items:stretch;direction:rtl}
+#home .rbox{display:flex;align-items:center;gap:10px;background:#04060B;border:1px solid #232B40;border-radius:10px;padding:2px 10px;box-shadow:inset 0 1px 6px #000;direction:ltr;flex:none}
+#home .rnote{display:flex;flex-direction:column;align-items:center;min-width:56px}
+#home .rnote .hnt{font:900 20px/1.15 Unb,Int,sans-serif!important;min-width:0}
+#home .rnote .hcents{width:54px;height:10px}#home .rnote .hcents i{bottom:1px;height:4px}#home .rnote .hcents i.c{height:8px}#home .rnote .hcents .nd{height:10px;bottom:0;width:2px}
+#home .rbox dl{display:grid;grid-template-columns:auto auto auto auto auto auto;align-items:baseline;column-gap:8px;margin:0}
+#home .rbox dt{font:400 10px Int,Vaz,sans-serif;color:#8A93A6;white-space:nowrap}#home .rbox dt small{color:#5B6680}
+#home .rbox dd{margin:0;font:500 13px Mono,monospace;color:#EAF2FA;white-space:nowrap;min-width:4.5ch}
+#home .inf .hbadge{align-self:center}
+#home .inf .mv{align-self:center}
+#home .inf .brand{align-self:center;margin-inline-end:0!important;order:0;margin-inline-start:auto;font-size:7px!important}
+@media (max-width:760px),(max-height:420px){#home .rbox dl{grid-template-columns:auto auto auto auto}#home .rbox dt:first-of-type,#home .rbox dd:first-of-type{display:none}#home .inf .brand{display:none}#home .mbar button{padding:2px 7px!important;font-size:11px!important}}
+
+/* ---- hardware-style footer with push keys (Voiceprint-like) ---- */
+#home{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto auto!important;grid-template-areas:"hd" "screen" "score" "fb" "foot"!important}
+#home .foot{grid-area:foot;display:flex;align-items:stretch;gap:8px;padding:5px 2px 0;direction:ltr}
+#home .rboxw{display:flex;align-items:center;gap:8px;flex:none;direction:rtl}
+#home .rboxw .rbox{order:2}
+#home .rboxw .mv{display:flex;flex-direction:column;gap:0;align-items:flex-start;order:1}
+#home .rboxw .mv span b{font-size:11px!important;padding:0 5px!important}
+#home .rboxw .hbadge{order:0;font-size:11px!important;padding:0 8px!important}
+#home .rboxw .brand,#home .rboxw .hist{display:none!important}
+#home .keys{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:4px;min-width:0}
+#home .singkeys{display:none;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr}
+#home.singing .singkeys{display:grid}#home.singing .mainkeys{display:none}
+#home .key{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:30px;line-height:1.5!important;padding:0 4px!important;border-radius:7px;background:linear-gradient(180deg,#3B4357 0%,#272E40 48%,#1D2332 100%);border:1px solid #11151F!important;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 0 #00000055,0 2px 0 #05070C,0 3px 6px #0008;color:#DCE3EE;font:600 12px/1.5 Vaz,Int,sans-serif!important;white-space:nowrap;overflow:hidden;transition:transform .05s,box-shadow .05s}
+#home .key:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #000a,0 0 0 #000;background:linear-gradient(180deg,#232A3B,#2C3447)}
+#home .key .ki{font:700 12px Int,sans-serif;color:#AEB7CA}
+#home .key .kl{overflow:hidden;text-overflow:ellipsis}
+#home .key .led{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#2A3142;box-shadow:inset 0 1px 1px #000}
+#home .key.on .led{background:#4FB8F5;box-shadow:0 0 6px #4FB8F5,0 0 2px #fff inset}
+#home .key.on .ki,#home .key.on{color:#9FDCFF}
+#home .key.krec .ki{color:#FF3DAA}
+#home .key.krec.on{background:linear-gradient(180deg,#5A1E40,#3A1229);color:#fff}#home .key.krec.on .led{background:#FF3DAA;box-shadow:0 0 8px #FF3DAA}
+#home .key.krec.on .ki{animation:hpulse 1s infinite}
+@media (max-width:900px),(max-height:430px){#home .key .ki{display:none}#home .key{font-size:10.5px!important;min-height:25px}#home .rboxw .mv{display:none}}
+@media (max-width:700px){#home .keys{grid-template-columns:repeat(7,minmax(0,1fr))}#home .key{font-size:9px!important}}
+/* ==== LAYOUT LOCK v1 · Voiceprint-style white frame + flat keys (do not change without Ali's request) ==== */
+#home{background:#E4E7EC!important;color:#1D2330;padding:6px!important}
+#home::before{inset:0!important;border-radius:0!important;border:1px solid #fff!important;box-shadow:inset 0 0 0 1px #B9BEC7!important}
+#home .hb-logo em{-webkit-text-fill-color:#5A6478;color:#5A6478}
+#home .hb-logo{filter:none!important;background:linear-gradient(180deg,#C99A2E,#8E6516);-webkit-background-clip:text;background-clip:text}
+#home .mbar button{color:#2A3242!important}
+#home .mbar button:hover,#home .mbar button:active{background:#0000000f!important;color:#000!important}
+#home .mbar button b,#home .mbar button.on{color:#1565C0!important}
+#home .screen{border:2px solid #fff!important;border-radius:3px!important;box-shadow:0 0 0 1px #9AA1AC,inset 0 0 0 1px #000!important}
+#home .screen::after{display:none}
+#home .hscore .sc{background:#fff!important;border:1px solid #A9AEB6!important;box-shadow:inset 0 1px 2px #0002!important}
+#home .hscore .sc b{color:#1D2330!important}#home .hscore .sc span{color:#5A6478!important}
+#home .fb{color:#1D2330!important}
+#home .foot{gap:8px!important;padding:6px 0 0!important;align-items:stretch!important}
+#home .vlogo{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 14px;background:#fff;border:1px solid #9AA1AC;box-shadow:inset 0 -2px 0 #D5D9DF;direction:ltr}
+#home .vlogo b{font:900 20px/1.25 Unb,Int,sans-serif;background:linear-gradient(180deg,#C99A2E,#8E6516);-webkit-background-clip:text;background-clip:text;color:transparent}
+#home .vlogo span{font:600 10px/1.3 Int,sans-serif;letter-spacing:.12em;color:#5A6478}
+#home .rboxw{gap:6px!important;direction:ltr!important;flex:none!important}
+#home .rboxw .mv,#home .rboxw .hist,#home .rboxw .brand{display:none!important}
+#home .rbox{background:#fff!important;border:1px solid #9AA1AC!important;border-radius:0!important;box-shadow:inset 1px 1px 0 #D5D9DF!important;padding:3px 10px!important;gap:10px!important;height:100%;box-sizing:border-box}
+#home .rbox dl{grid-template-columns:auto auto!important;row-gap:0;column-gap:10px!important}
+#home .rbox dt{display:block!important;font:400 11px/1.45 Int,Vaz,sans-serif!important;color:#30384A!important;white-space:nowrap}
+#home .rbox dt small{color:#6B7488!important}
+#home .rbox dd{display:block!important;font:500 12px/1.45 Mono,monospace!important;color:#000!important;min-width:8ch;white-space:nowrap}
+#home .rbox .hnt{color:#1565C0!important;text-shadow:none!important}#home .rbox .hnt.off{color:#C3C8D0!important}
+#home .rbox .hcents{filter:invert(1) hue-rotate(180deg)}
+#home .rbox .hbadge{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;font:700 11px/1.45 Vaz,Int,sans-serif!important;color:#8A93A6!important}
+#home .rbox .hbadge.og{color:#C2185B!important}#home .rbox .hbadge.oa{color:#1565C0!important}#home .rbox .hbadge.os{color:#2E7D32!important}
+#home .keys{gap:3px!important;direction:ltr!important;flex:1!important;min-width:0!important}
+#home .mainkeys{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(3,1fr)!important;grid-auto-flow:column!important}
+#home .singkeys{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#home .key{min-height:22px!important;padding:0 4px!important;border-radius:2px!important;background:linear-gradient(180deg,#FFFFFF,#ECEEF1)!important;border:1px solid #9AA1AC!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #C9CDD4!important;color:#1D2330!important;font:500 12px/1.4 Vaz,Int,sans-serif!important;transform:none!important}
+#home .key:active,#home .key.on{background:#D9DDE3!important;box-shadow:inset 1px 1px 2px #0004!important}
+#home .key.on{color:#1565C0!important;font-weight:700!important}
+#home .key.krec.on{color:#C2185B!important;background:#F8D7E6!important}
+#home .key.krec.on .kl{animation:hpulse 1s infinite}
+#home .key.dim{color:#A3A9B3!important}
+#home .key .ki,#home .key .led{display:none!important}
+#home .key .kl{display:block;max-width:100%;overflow:hidden!important;white-space:nowrap;text-overflow:clip!important}
+#home .mbar button{flex:none!important}
+@media (max-width:1000px){#home .vlogo{display:none}}
+@media (max-width:900px),(max-height:430px){#home .rbox .rnote{display:none}#home .key{min-height:18px!important;font-size:10.5px!important;padding:0 2px!important}#home .rbox{padding:2px 6px!important}#home .rbox dl{column-gap:6px!important}#home .rbox dt,#home .rbox dd{font-size:10px!important;line-height:1.3!important}#home .rbox dd{min-width:7ch}#home .rbox dt small{display:none}#home .foot{padding-top:4px!important}}
+@media (max-width:700px){#home .key{font-size:9.5px!important;letter-spacing:-.01em}}
 `;
 
 function build() {
@@ -1594,9 +1690,8 @@ function build() {
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
 <div class="hd">
- <span class="hb-logo">FVT</span>
- <div class="rd"><span class="hnt off" id="h-nt">–</span><span class="hhz" id="h-hzv">— <small>Hz</small></span><div class="hcents" id="h-cents"><div class="nd" id="h-nd"></div></div></div>
- <span class="sp2"></span><button class="ib" data-h="tools" aria-label="tools">⚙</button>
+ <span class="hb-logo">FVT<em>VoxView</em></span>
+ <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('تمرین', 'Sing')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="grid" id="h-mbgrid">▦ Grid</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
 </div>
 <div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
 <div class="exh"><div class="exn"><b id="h-exn"></b> <span id="h-exs"></span></div><span class="pill" id="h-exr"></span><span class="pill" id="h-ext"></span><button class="pill" data-h="profx" id="h-pfx" style="display:none">✕</button></div>
@@ -1606,27 +1701,17 @@ function build() {
  <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span><button class="rbadge" id="h-rb" data-h="rbsheet" style="display:none"></button></div><div class="side"><canvas id="h-piano"></canvas></div></div>
  <div class="pane p-spec" data-p="spec"><div class="sgrid"><div class="ax-sig">Signal</div><div class="c-sig"><canvas id="h-sig2"></canvas></div><div class="c-pl">${T('طیف توان', 'Power')}</div><div class="c-kbn" id="h-kbn">–</div><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas><div class="bignote" id="h-bn"><b>–</b><span></span></div></div><div class="c-psdv"><canvas id="h-psdv"></canvas></div><div class="c-kb"><canvas id="h-kb2"></canvas></div></div></div>
  <div class="pane p-psd" data-p="psd"><div class="plot"><canvas id="h-psd"></canvas></div></div>
- <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="plot" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div></div>
+ <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="cmpseg"><button data-h="cmpsingle" id="h-cs1">▭ ${T('تک', 'Single')}</button><button data-h="cmptg" data-v="top" id="h-cs2">▲ ${T('بالا', 'Upper')}</button><button data-h="cmptg" data-v="bot" id="h-cs3">▼ ${T('پایین', 'Lower')}</button></div><div class="plot cp-top" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot cp-bot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div></div>
 </div>
 </div>
-<div class="inf"><span class="brand">FULL VOCAL TECHNIQUE</span><span class="hbadge" id="h-badge">${T('شروع صدا', 'Onset')}</span><div class="hist" id="h-ohist"></div>
- <div class="mv"><span><i>${T('وضوح', 'clarity')}</i><b id="h-cl">–</b></span><span><i>${T('بلندی', 'level')}</i><b id="h-db">–</b></span><span><i>${T('درخشش', 'ring')}</i><b id="h-ring">–</b></span><span><i>${T('سنت', 'cents')}</i><b id="h-dev">–</b></span></div></div>
 <div class="hscore"><div class="sc" id="h-s1"><b>–</b><span>${T('دقت نت', 'Pitch')}</span></div><div class="sc" id="h-s2"><b>–</b><span>${T('شروع صدا', 'Onset')}</span></div><div class="sc" id="h-s3"><b>–</b><span>${T('وضوح', 'Clarity')}</span></div><div class="sc" id="h-s4"><b>–</b><span>${T('نت درست', 'Notes')}</span></div></div>
 <div class="fb" id="h-fb"></div>
-<div class="bar mainbar">
- <button class="bb" data-h="menu"><span class="ico">☰</span><small>${T('منو', 'Menu')}</small></button>
- <button class="bb" data-h="viewsheet" id="h-viewbtn"><span class="ico" id="h-viewico">♪</span><small id="h-viewlbl"></small></button>
- <button class="bb hrec" data-h="rec" id="h-recbtn"><span class="ico"><i></i></span><small>${T('ضبط', 'Rec')}</small></button>
- <button class="bb" data-h="playstop" id="h-playbtn"><span class="ico" id="h-playico"><span class="tri"></span></span><small id="h-playlbl">${T('پخش', 'Play')}</small></button>
- <button class="bb" data-h="singsheet" id="h-singbtn"><span class="ico">♫</span><small>${T('تمرین', 'Sing')}</small></button>
-</div>
-<div class="bar singbar">
- <button class="bb" data-h="singstop"><span class="ico">✕</span><small>${T('پایان', 'End')}</small></button>
- <button class="bb" data-h="sstep" data-v="-1"><span class="ico">⏮</span><small>${T('پایین‌تر', 'Down')}</small></button>
- <button class="bb hrec" data-h="rec"><span class="ico"><i></i></span><small>${T('ضبط', 'Rec')}</small></button>
- <button class="bb" data-h="sstep" data-v="0"><span class="ico">↻</span><small>${T('تکرار', 'Again')}</small></button>
- <button class="bb" data-h="sstep" data-v="1"><span class="ico">⏭</span><small>${T('بالاتر', 'Up')}</small></button>
-</div>
+<div class="foot"><div class="vlogo"><b>FVT</b><span>VoxView</span></div><div class="rboxw">
+ <div class="rbox"><div class="rnote"><span class="hnt off" id="h-nt">–</span><div class="hcents" id="h-cents"><div class="nd" id="h-nd"></div></div></div>
+  <dl><dt>${T('زمان', 'Time')} <small>(ms)</small></dt><dd id="h-tms">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="h-hzv">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="h-db">–</dd><dt>${T('شروع صدا', 'Onset')}</dt><dd><span class="hbadge" id="h-badge">–</span></dd></dl></div>
+ <div class="hist" id="h-ohist"></div><div class="mv"><span><i>${T('وضوح', 'clarity')}</i><b id="h-cl">–</b></span><span><i>${T('درخشش', 'ring')}</i><b id="h-ring">–</b></span><span><i>${T('سنت', 'cents')}</i><b id="h-dev">–</b></span></div>
+ <span class="brand">FVT VOXVIEW</span></div>
+<div class="keys mainkeys"><button class="key krec" data-h="rec"  id="h-recbtn"><span class="kl">${T('ضبط', 'Record')}</span></button><button class="key " data-h="cmpsingle"  id="h-kcs1"><span class="kl">${T('تک', 'Single')}</span></button><button class="key kv" data-h="view" data-v="spec" ><span class="kl">${T('طیف‌نگار', 'Spectrogram')}</span></button><button class="key " data-h="saveref"  ><span class="kl">${T('ذخیره', 'Store')}</span></button><button class="key " data-h="cmptg" data-v="top" id="h-kcs2"><span class="kl">${T('بالا', 'Upper')}</span></button><button class="key kv" data-h="view" data-v="pitch" ><span class="kl">${T('پیچ / SPL', 'Pitch / SPL')}</span></button><button class="key " data-h="profsheet"  ><span class="kl">${T('بازخوانی', 'Recall')}</span></button><button class="key " data-h="cmptg" data-v="bot" id="h-kcs3"><span class="kl">${T('پایین', 'Lower')}</span></button><button class="key kv" data-h="view" data-v="psd" ><span class="kl">${T('طیف توان', 'Power Spect')}</span></button><button class="key " data-h="grid"  id="h-kgrid"><span class="kl">${T('Grid', 'Grid')}</span></button><button class="key kplay" data-h="play"  id="h-playbtn"><span class="kl">${T('پخش', 'Play')}</span></button><button class="key " data-h="stopall"  id="h-stopbtn"><span class="kl">${T('توقف', 'Stop')}</span></button><button class="key " data-h="hold"  id="h-khold"><span class="kl">${T('Peak Hold', 'Peak Hold')}</span></button><button class="key " data-h="clearv"  ><span class="kl">${T('پاک', 'Clear')}</span></button><button class="key kv" data-h="view" data-v="cmp" ><span class="kl">${T('مقایسه', 'Compare')}</span></button></div><div class="keys singkeys"><button class="key " data-h="singstop"  ><span class="kl">${T('پایان', 'End')}</span></button><button class="key " data-h="sstep" data-v="-1" ><span class="kl">${T('پایین‌تر', 'Down')}</span></button><button class="key " data-h="sstep" data-v="0" ><span class="kl">${T('تکرار', 'Again')}</span></button><button class="key " data-h="sstep" data-v="1" ><span class="kl">${T('بالاتر', 'Up')}</span></button><button class="key krec" data-h="rec"  ><span class="kl">${T('ضبط', 'Record')}</span></button></div></div>
 <input type="file" id="h-file" accept="audio/*,.wav,.m4a,.mp3,.webm,.ogg" style="display:none">
 <div class="toast" id="h-toast"></div>
 <div class="ov" id="h-ovl" data-h="close"></div>
@@ -1646,7 +1731,12 @@ function build() {
 
 /* ---------- canvas helpers ---------- */
 function sizeCv(cv) { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { const keep = cv.id === 'h-spec' && cv.width > 4 ? (() => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; })() : null; cv.width = w; cv.height = h; const g = cv.getContext('2d'); if (cv.id === 'h-spec') { g.fillStyle = '#05050A'; g.fillRect(0, 0, w, h); if (keep) g.drawImage(keep, 0, 0, w, h); } return true; } return false; }
-function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => { try { fitKeys(); } catch (e) {} }, 50));
+function fitKeys() {
+  document.querySelectorAll('#home .key').forEach(b => { const k = b.querySelector('.kl'); if (!k || !b.clientWidth) return; k.style.fontSize = ''; let f = parseFloat(getComputedStyle(k).fontSize) || 12; let n = 0; while (k.scrollWidth > k.clientWidth + 1 && f > 7 && n++ < 30) { f -= 0.5; k.style.fontSize = f + 'px'; } });
+  document.querySelectorAll('#home .rbox dt, #home .rbox dd').forEach(x => { x.style.fontSize = ''; });
+}
+function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); fitKeys(); }
 const dprOf = cv => cv.width / Math.max(1, cv.clientWidth);
 function txt(g, s, x, y, col, size, align, font) { g.fillStyle = col; g.font = (font || '500 ') + size + 'px ' + (font ? 'Vaz, Int, sans-serif' : 'Mono, monospace'); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
 
@@ -1665,7 +1755,7 @@ async function startEngine(kind) {
     e.stream = stream; e.src = c.createMediaStreamSource(stream); e.src.connect(e.inp);
     try { e.wake = await navigator.wakeLock.request('screen'); } catch (er) {}
   } else if (kind === 'demo') { demoVoice(e); }
-  H.eng = e; H.on = null; updTop(); return e;
+  e.t0 = performance.now(); H.eng = e; H.on = null; updTop(); return e;
 }
 function stopEngine(quiet) {
   const e = H.eng; if (!e) return; H.eng = null;
@@ -1722,6 +1812,7 @@ function piano(m, when, dur, vol) {
 let lastT = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
+  if (ts && H.lastTs) { const dt = ts - H.lastTs; if (dt > 0 && dt < 200) H.fps = (H.fps || 60) * 0.97 + 0.03 * (1000 / dt); } H.lastTs = ts;
   if (!document.body.classList.contains('home')) return;
   const e = H.eng;
   if (e) {
@@ -1729,7 +1820,7 @@ function loop(ts) {
     e.an.getFloatTimeDomainData(e.buf); e.an2.getByteFrequencyData(e.fd);
     const r = D.livePitch(e.buf, ac().sampleRate); let pk = 0; for (let i = 0; i < e.buf.length; i++) pk = Math.max(pk, Math.abs(e.buf[i]));
     const midi = r.f0 ? hz2m(r.f0) : NaN;
-    if (!H.hold) { H.hist[H.hpos] = midi; H.amp[H.hpos] = 20 * Math.log10(pk + 1e-6);
+    if (!H.hold) { H.hist[H.hpos] = midi; H.amp[H.hpos] = 20 * Math.log10(pk + 1e-6); H.lvl[H.hpos] = r.f0 || r.db > -50 ? r.db : NaN;
       const nS = Math.min(e.buf.length, Math.round(ac().sampleRate / 60)), st0 = e.buf.length - nS, seg = nS / SUB;
       for (let q = 0; q < SUB; q++) { let mn = 0, mx = 0; for (let i = Math.floor(st0 + q * seg); i < Math.floor(st0 + (q + 1) * seg); i++) { const v = e.buf[i]; if (v < mn) mn = v; if (v > mx) mx = v; } H.wmin[H.hpos * SUB + q] = mn; H.wmax[H.hpos * SUB + q] = mx; }
       H.wpk = Math.max(pk, H.wpk * 0.998, 0.02);
@@ -1773,12 +1864,13 @@ function addOnset(type) {
 }
 function updRead(r, midi) {
   const nt = $('#h-nt'), hz = $('#h-hzv'), nd = $('#h-nd');
-  if (r.f0) { nt.textContent = mName(midi); nt.classList.remove('off'); hz.innerHTML = r.f0.toFixed(1) + ' <small>Hz</small>'; nd.style.left = (50 + clamp((midi - Math.round(midi)) * 100, -50, 50) * 0.94) + '%'; }
-  else { nt.classList.add('off'); hz.innerHTML = '— <small>Hz</small>'; }
+  if (r.f0) { nt.textContent = mName(midi); nt.classList.remove('off'); hz.textContent = r.f0.toFixed(1) + '  ' + D.note(r.f0).name; nd.style.left = (50 + clamp((midi - Math.round(midi)) * 100, -50, 50) * 0.94) + '%'; }
+  else { nt.classList.add('off'); hz.textContent = '—'; }
+  const tm = $('#h-tms'); if (tm) { const t0 = H.sess ? H.sess.t0 : (H.eng && H.eng.t0) || performance.now(); tm.textContent = String(Math.round(performance.now() - t0)).padStart(5, '0'); }
   if (!H.cnt || ++H.cnt % 6 === 0) {
     H.cnt = H.cnt || 1; const M = H.m;
     $('#h-cl').textContent = r.f0 ? Math.round(M.cl * 100) + '%' : '–';
-    $('#h-db').textContent = Number.isFinite(r.db) && r.db > -80 ? Math.round(r.db) + ' dB' : '–';
+    $('#h-db').textContent = Number.isFinite(r.db) && r.db > -80 ? String(Math.round(r.db)) : '–';
     $('#h-ring').textContent = r.f0 ? Math.round(M.ring) + ' dB' : '–';
     $('#h-dev').textContent = r.f0 ? (M.cents >= 0 ? '+' : '') + Math.round(M.cents) + '¢' : '–';
   }
@@ -1786,7 +1878,7 @@ function updRead(r, midi) {
 
 /* ---------- views: ranges ---------- */
 function viewRange() {
-  const cv = $('#h-pitch'), hpx = cv.clientHeight || 400, span = clamp(Math.round(hpx / 24), 12, 30);
+  const cv = $('#h-pitch'), hpx = cv.clientHeight || 400, span = clamp(Math.round(hpx / 17), 14, 40);
   if (H.sing && H.sing.on) { const s = H.sing; return { lo: s.vlo, hi: s.vhi }; }
   const lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 };
 }
@@ -1859,11 +1951,19 @@ function drawPitch() {
   const tg = H.tg; if (Number.isFinite(tg) && !(H.sing && H.sing.on)) { g.fillStyle = 'rgba(212,175,90,.14)'; g.fillRect(0, Y(tg) - HH / rows / 2, W, HH / rows); g.fillStyle = '#D4AF5A'; g.fillRect(0, Y(tg) - d, W, 2 * d); }
   if (H.sing && H.sing.on) return drawSingPitch(g, W, HH, d, Y, rows);
   const head = W * 0.86, tag = $('#h-tag');
+  if (P.grid) { const pxs = head / (N / (H.fps || 60)); for (let k = 1; k * pxs < head; k++) { const x = head - k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.07)' : 'rgba(234,242,250,.22)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, '-' + k + ' s', x + 3 * d, HH - 18 * d, '#8A93A6', 9 * d); } }
   const cur = H.hist[(H.hpos - 1 + N) % N];
   if (Number.isFinite(cur)) { g.fillStyle = 'rgba(79,184,245,.10)'; g.fillRect(0, Y(Math.round(cur)) - HH / rows / 2, W, HH / rows); }
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
   for (let i = 0; i < N; i++) { const v = H.hist[(H.hpos + i) % N], x = i / (N - 1) * head; if (!Number.isFinite(v) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; }
   g.stroke(); g.shadowBlur = 0;
+  if (P.lvl !== false) { // loudness (dB) line, own scale on the left: -60..0 dB
+    const Yd = v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d);
+    [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
+    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; g.beginPath(); let pn = false;
+    for (let i = 0; i < N; i++) { const v = H.lvl[(H.hpos + i) % N], x = i / (N - 1) * head; if (!Number.isFinite(v)) { pn = false; continue; } const y = Yd(v); pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; }
+    g.stroke(); g.shadowBlur = 0;
+  }
   if (Number.isFinite(cur) && cur >= L.lo - 1 && cur <= L.hi + 1) { const y = Y(cur); g.fillStyle = '#fff'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 16 * d; g.beginPath(); g.arc(head, y, 5 * d, 0, 7); g.fill(); g.shadowBlur = 0;
     tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; }
   else tag.style.display = 'none';
@@ -1873,15 +1973,17 @@ function drawPiano(cv0, L0) {
   const top = m => Hd - (m - L.lo + 1) * s, bot = m => top(m) + s;
   const cm = H.m.f0 && H.eng ? Math.round(H.m.midi) : (H.sing && H.sing.on ? H.sing.curM : null), tg = H.sing && H.sing.on ? H.sing.curM : H.tg;
   q.fillStyle = '#05050A'; q.fillRect(0, 0, Wd, Hd);
-  for (let m = L.lo; m <= L.hi; m++) { if (isB(m)) continue;
-    let yb = isB(m - 1) ? bot(m - 1) - s / 2 : bot(m), yt = isB(m + 1) ? top(m + 1) + s / 2 : top(m); yb = Math.min(yb, Hd); yt = Math.max(yt, 0);
-    const col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null; const gr = q.createLinearGradient(0, 0, Wd, 0); gr.addColorStop(0, col || '#DDE2EA'); gr.addColorStop(1, col || '#F7F9FC');
-    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, yt + d, Wd - d, yb - yt - 2 * d, [0, 4 * d, 4 * d, 0]) : q.rect(0, yt + d, Wd - d, yb - yt - 2 * d); q.fill();
-    if (col) { q.shadowColor = col; q.shadowBlur = 14 * d; q.fill(); q.shadowBlur = 0; }
-    if (pc(m) === 0 || m === cm || m === tg) { q.fillStyle = col ? '#05050A' : '#5B6680'; q.font = '700 ' + Math.min(9 * d, s * 0.7) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), Wd - 5 * d, (top(m) + bot(m)) / 2); } }
-  for (let m = L.lo; m <= L.hi; m++) { if (!isB(m)) continue; const y = top(m), bw = Wd * 0.58, col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null;
+  const WI = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], ww = 12 * s / 7; // standard piano: 7 equal white keys per octave
+  for (let m = L.lo - 1; m <= L.hi + 1; m++) { if (isB(m)) continue;
+    const c = m - pc(m), yC = bot(c), yb = yC - WI[pc(m)] * ww, yt = yb - ww; if (yb < 0 || yt > Hd) continue;
+    const col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null; const gr = q.createLinearGradient(0, 0, Wd, 0); gr.addColorStop(0, col || '#D9DEE6'); gr.addColorStop(0.12, col || '#F4F6F9'); gr.addColorStop(1, col || '#FFFFFF');
+    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, yt + 0.5 * d, Wd - d, ww - d, [0, 3 * d, 3 * d, 0]) : q.rect(0, yt + 0.5 * d, Wd - d, ww - d); q.fill();
+    if (col) { q.shadowColor = col; q.shadowBlur = 12 * d; q.fill(); q.shadowBlur = 0; }
+    q.fillStyle = '#8E96A3'; q.fillRect(0, yb - 0.5 * d, Wd - d, Math.max(1, d));
+    if (pc(m) === 0 || m === cm || m === tg) { q.fillStyle = col ? '#05050A' : '#5B6680'; q.font = '700 ' + Math.min(9 * d, ww * 0.42) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), Wd - 4 * d, yb - ww / 2); } }
+  for (let m = L.lo; m <= L.hi; m++) { if (!isB(m)) continue; const y = top(m), bw = Wd * 0.62, col = m === cm ? '#4FB8F5' : m === tg ? '#D4AF5A' : null;
     const gr = q.createLinearGradient(0, 0, bw, 0); gr.addColorStop(0, col || '#0A0C12'); gr.addColorStop(0.85, col || '#262C3A'); gr.addColorStop(1, col || '#12151D');
-    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, y + d, bw, s - 2 * d, [0, 3 * d, 3 * d, 0]) : q.rect(0, y + d, bw, s - 2 * d); q.fill();
+    q.fillStyle = gr; q.beginPath(); q.roundRect ? q.roundRect(0, y + s * 0.04, bw, s * 0.92, [0, 2 * d, 2 * d, 0]) : q.rect(0, y + s * 0.04, bw, s * 0.92); q.fill();
     if (!col) { q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(bw - 6 * d, y + 3 * d, 3 * d, Math.max(0, s - 6 * d)); }
     else if (m === cm || m === tg) { q.fillStyle = '#05050A'; q.font = '700 ' + Math.min(8 * d, s * 0.6) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), bw - 4 * d, y + s / 2); } }
 }
@@ -1891,11 +1993,18 @@ function specCol(e, f0) {
   g.drawImage(cv, -step, 0); const col = g.createImageData(step, HH);
   for (let y = 0; y < HH; y++) { const f = (1 - (y + 0.5) / HH) * FMAX, v = e.fd[Math.min(e.fd.length - 1, Math.round(f / binHz))]; for (let x = 0; x < step; x++) { const k = (y * step + x) * 4; col.data[k] = LUT[v * 3]; col.data[k + 1] = LUT[v * 3 + 1]; col.data[k + 2] = LUT[v * 3 + 2]; col.data[k + 3] = 255; } }
   g.putImageData(col, W - step, 0);
+  if (P.res && f0) { // resonance analysis: mark the harmonics reinforced by resonances (local peaks of the harmonic envelope) in green
+    const nh = Math.floor(FMAX / f0), A = []; for (let k = 1; k <= nh; k++) { const b = Math.round(k * f0 / binHz); let m = 0; for (let j = b - 1; j <= b + 1; j++) m = Math.max(m, e.fd[Math.max(0, Math.min(e.fd.length - 1, j))]); A.push(m); }
+    const top = Math.max(...A), th = Math.max(top - 70, 70), hh = Math.max(2, Math.round(HH / 160));
+    g.fillStyle = '#7CFF4F';
+    for (let k = 1; k <= nh; k++) { const a0 = A[k - 1], am = k > 1 ? A[k - 2] : 0, ap = k < nh ? A[k] : 0; if (a0 >= th && a0 >= am && a0 >= ap) { const y = Math.round(HH - k * f0 / FMAX * HH); g.fillRect(W - step, y - hh, step, hh * 2); } }
+  }
 }
 function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = [1000, 2000, 3000, 4000, 5000].map(f => `<span style="top:${(1 - f / FMAX) * h}px">${f / 1000} <small>kHz</small></span>`).join(''); }
 function drawSpecOv() {
   const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
   [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff16'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
+  if (P.grid) { const sc = $('#h-spec'), stepPx = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), pxs = stepPx * (H.fps || 60); for (let k = 1; k * pxs < W; k++) { const x = W - k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.10)' : 'rgba(234,242,250,.35)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, '-' + k + ' s', x + 3 * d, 12 * d, '#AEB7CA', 9 * d); } }
   if (P.ov) { const sc = $('#h-spec'), step = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), n = Math.min(N, Math.floor(W / step)); g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false;
     for (let k = 0; k < n; k++) { const v = H.hist[(H.hpos - 1 - k + N) % N], x = W - (k + 0.5) * step; if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
   const f0 = H.m.f0; if (f0 && H.eng) { const y = HH - f0 / FMAX * HH, lbl = D.note(f0).name; g.font = '700 ' + 13 * d + 'px Mono, monospace'; const tw = g.measureText(lbl).width + 12 * d; g.fillStyle = '#4FB8F5'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); g.roundRect ? g.roundRect(W - tw - 4 * d, y - 10 * d, tw, 20 * d, 6 * d) : g.rect(W - tw - 4 * d, y - 10 * d, tw, 20 * d); g.fill(); g.shadowBlur = 0; g.fillStyle = '#05050A'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(lbl, W - 10 * d, y + d); g.textBaseline = 'alphabetic'; }
@@ -1917,16 +2026,47 @@ function colsImg(o, g, W, HH) {
   for (let x = 0; x < W; x++) { const ci = Math.min(nc - 1, Math.floor(x / W * nc)); for (let y = 0; y < HH; y++) { const b = Math.min(nb - 1, Math.floor((1 - y / HH) * nb)), v = o.cols[ci * nb + b], k = (y * W + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
   o._img = { w: W, h: HH, img }; return img;
 }
+function colOf(o, i) { return o.list ? o.list[i] : o.cols.subarray(i * o.bins, (i + 1) * o.bins); }
+function nCols(o) { return o.list ? o.list.length : Math.floor(o.cols.length / o.bins); }
+function tsOf(o, i) { return o.ts ? o.ts[i] : i / 30; }
+function durOf(o) { if (!o) return 0; if (o.dur) return o.dur; const n = nCols(o); return n ? tsOf(o, n - 1) : 0; }
+function paintPane(cv, o, win, label, tgt) {
+  const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv), sigH = Math.round(HH * 0.16), axH = Math.round(18 * d), spH = HH - sigH - axH;
+  g.fillStyle = '#05050A'; g.fillRect(0, 0, W, HH);
+  if (o) {
+    // spectrogram painted incrementally into an offscreen canvas
+    if (!o._cv || o._cv.width !== W || o._cv.height !== spH || o._win !== win) { o._cv = document.createElement('canvas'); o._cv.width = W; o._cv.height = spH; o._win = win; o._n = 0; const og = o._cv.getContext('2d'); og.fillStyle = '#05050A'; og.fillRect(0, 0, W, spH); }
+    const og = o._cv.getContext('2d'), n = nCols(o), nb = o.bins;
+    for (let i = o._n; i < n; i++) { const x0 = Math.floor(tsOf(o, i) / win * W), x1 = Math.max(x0 + 1, Math.floor((i + 1 < n ? tsOf(o, i + 1) : tsOf(o, i) + 1 / 30) / win * W)); if (x0 >= W) break; const w = Math.min(x1, W) - x0, img = og.createImageData(w, spH), c = colOf(o, i);
+      for (let y = 0; y < spH; y++) { const v = c[Math.min(nb - 1, Math.floor((1 - y / spH) * nb))]; for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
+      og.putImageData(img, x0, 0); }
+    o._n = n; g.drawImage(o._cv, 0, sigH);
+    // signal strip
+    if (o.amp) { const mid = sigH / 2, gr = g.createLinearGradient(0, 0, 0, sigH); gr.addColorStop(0, '#9FDCFF'); gr.addColorStop(0.5, '#4FB8F5'); gr.addColorStop(1, '#9FDCFF'); g.fillStyle = gr;
+      for (let i = 0; i < n; i++) { const x = tsOf(o, i) / win * W; if (x > W) break; const a = clamp(((o.amp[i] == null ? -90 : o.amp[i]) + 60) / 60, 0, 1); if (a > 0.02) g.fillRect(x, mid - a * mid * 0.9, Math.max(1, W / (win * 30)), a * mid * 1.8); } }
+  }
+  g.fillStyle = '#0A0D15'; g.fillRect(0, 0, 54 * d, sigH); txt(g, 'Signal', 6 * d, sigH / 2 + 4 * d, '#AEB7CA', 10 * d, 'left', '600 ');
+  g.fillStyle = '#2A3350'; g.fillRect(0, sigH, W, 1); [1000, 2000, 3000, 4000, 5000].forEach(f => { const y = sigH + spH - f / FMAX * spH; g.fillStyle = '#ffffff12'; g.fillRect(54 * d, y, W, 1); txt(g, f / 1000 + ' kHz', 6 * d, y + 4 * d, '#AEB7CA', 9 * d, 'left', '600 '); });
+  // time axis (seconds)
+  const ay = HH - axH; g.fillStyle = '#0A0D15'; g.fillRect(0, ay, W, axH); g.fillStyle = '#EAF2FA'; g.fillRect(0, ay, W, Math.max(1, d));
+  const stp = win <= 10 ? 1 : win <= 30 ? 5 : 10; for (let t = 0; t <= win; t += stp) { const x = t / win * W; g.fillStyle = '#EAF2FA'; g.fillRect(x, ay, Math.max(1, d), 5 * d); if (t < win) txt(g, t + ' sec', x + 3 * d, ay + 14 * d, '#EAF2FA', 10 * d, 'left', '700 '); }
+  if (o && H.sess && o.list) { const x = ((performance.now() - H.sess.t0) / 1000) / win * W; g.fillStyle = '#FF3DAA'; g.fillRect(x, 0, 2 * d, HH - axH); }
+}
 function drawCmp() {
   const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
-  const top = H.cmpTop || REF, rl = $('#h-reflab');
-  rl.textContent = H.cmpTop ? '▲ ' + H.cmpTop.label + ' ✕' : T('نمونه‌ی درست مربی', 'Coach reference'); rl.style.display = top ? '' : 'none'; rl.dataset.h = H.cmpTop ? 'cmptopclr' : '';
-  const g = rc.getContext('2d'), W = rc.width, HH = rc.height; g.fillStyle = '#05050A'; g.fillRect(0, 0, W, HH);
-  if (!top) { msg.style.display = 'grid'; msg.innerHTML = `<div><b>${T('بالا: هنوز چیزی بازخوانی نشده', 'Top: nothing recalled yet')}</b>${T('از ☰ › مهارت فیگورها یک ردیف را انتخاب کنید و «بازخوانی ▲ بالا» را بزنید، یا یک نمونه‌ی مربی ذخیره کنید.', 'Open ☰ › Figure proficiency, pick a row and tap Recall ▲ top, or save a coach reference.')}</div>`; }
-  else { msg.style.display = 'none'; g.putImageData(colsImg(top, g, W, HH), 0, 0); }
-  const lg = lc.getContext('2d'), lab = $('#h-cmplab'); lg.fillStyle = '#05050A'; lg.fillRect(0, 0, lc.width, lc.height);
-  if (H.cmpBot) { lg.putImageData(colsImg(H.cmpBot, lg, lc.width, lc.height), 0, 0); lab.textContent = '▼ ' + H.cmpBot.label + ' ✕'; lab.dataset.h = 'cmpbotclr'; }
-  else { const sc = $('#h-spec'); if (sc && sc.width) lg.drawImage(sc, 0, 0, lc.width, lc.height); lab.textContent = T('▼ زنده · صدای شما', '▼ Live · your voice') + (REF && !H.cmpTop && H.eng ? ' · ' + cmpText() : ''); lab.dataset.h = ''; }
+  const tg = H.cmpTarget || 'bot', rec = !!(H.sess && H.eng && H.eng.rec && H.eng.rec.state === 'recording');
+  const liveO = rec ? (H.sess._view || (H.sess._view = { bins: 128, list: H.sess.cols, ts: H.sess.ts, amp: H.sess.amp })) : null;
+  let top = H.cmpTop || (REF ? Object.assign(REF, { label: REF.label || T('نمونه‌ی مربی', 'Coach reference') }) : null), bot = H.cmpBot;
+  if (rec) { if (tg === 'top') top = liveO; else bot = liveO; }
+  const win = Math.max(10, Math.ceil(Math.max(durOf(top), durOf(bot), rec ? (performance.now() - H.sess.t0) / 1000 + 1 : 0, 1) / 5) * 5);
+  const pn = $('#home .p-cmp'); pn.classList.toggle('single', !!H.cmpSingle); pn.querySelector('.cp-top').classList.toggle('off', tg !== 'top'); pn.querySelector('.cp-bot').classList.toggle('off', tg !== 'bot');
+  $('#h-cs1').classList.toggle('on', !!H.cmpSingle); $('#h-cs2').classList.toggle('on', tg === 'top'); $('#h-cs3').classList.toggle('on', tg === 'bot');
+  const tgtTxt = `<span class="tgt">● ${T('ضبط اینجا', 'records here')}</span>`;
+  const rl = $('#h-reflab'), lab = $('#h-cmplab');
+  if (top) { msg.style.display = 'none'; paintPane(rc, top, win); rl.innerHTML = (tg === 'top' ? tgtTxt : '') + '▲ ' + esc(top.label || '') + (H.cmpTop && !rec ? ' ✕' : ''); rl.dataset.h = H.cmpTop && !rec ? 'cmptopclr' : ''; rl.style.display = ''; }
+  else { paintPane(rc, null, win); rl.innerHTML = tg === 'top' ? tgtTxt + '▲' : '▲'; rl.dataset.h = ''; msg.style.display = 'grid'; msg.innerHTML = `<div><b>${T('بالا خالی است', 'Upper is empty')}</b>${T('«▲ بالا» را انتخاب کنید و ● را بزنید تا ضبط اینجا کشیده شود، یا از ☰ › مهارت فیگورها یک ضبط را بازخوانی کنید.', 'Pick ▲ Upper and press ● to record here, or recall a take from ☰ › Figure proficiency.')}</div>`; }
+  if (bot) { paintPane(lc, bot, win); lab.innerHTML = (tg === 'bot' ? tgtTxt : '') + '▼ ' + esc(bot.label || T('در حال ضبط', 'recording')) + (H.cmpBot && !rec ? ' ✕' : ''); lab.dataset.h = H.cmpBot && !rec ? 'cmpbotclr' : ''; }
+  else { const lg = lc.getContext('2d'); lg.fillStyle = '#05050A'; lg.fillRect(0, 0, lc.width, lc.height); const sc = $('#h-spec'); if (sc && sc.width) lg.drawImage(sc, 0, 0, lc.width, lc.height); lab.innerHTML = (tg === 'bot' ? tgtTxt : '') + T('▼ زنده · صدای شما', '▼ Live · your voice') + (REF && !H.cmpTop && H.eng ? ' · ' + cmpText() : ''); lab.dataset.h = ''; }
 }
 async function recallTo(pane, src) {
   // src: {take: id} or {file: File}
@@ -1937,7 +2077,8 @@ async function recallTo(pane, src) {
     else { const b = await src.file.arrayBuffer(), ab = await ac().decodeAudioData(b), n = ab.length, m = new Float32Array(n); for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / ab.numberOfChannels; } res = await D.analyze(m, ab.sampleRate); label = (src.file.name || 'WAV').replace(/\.[^.]+$/, '').slice(0, 30); }
     const nb = 128, BIN = res.bins, nf = res.frames, u = new Uint8Array(nf * nb);
     for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const f = (b + 0.5) / nb * FMAX, k = Math.min(BIN - 1, Math.round(f / 8000 * (BIN - 1))); u[i * nb + b] = res.spec[i * BIN + k]; }
-    const o = { bins: nb, cols: u, label };
+    const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
+    const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur };
     if (pane === 'top') H.cmpTop = o; else H.cmpBot = o;
     setView('cmp'); toast((pane === 'top' ? '▲ ' : '▼ ') + label);
   } catch (e) { toast(T('بازخوانی ممکن نشد.', 'Could not recall.')); }
@@ -1963,9 +2104,10 @@ async function recToggle() {
   try {
     e.chunks = []; e.rec = new MediaRecorder(e.stream); e.recAt = performance.now();
     e.rec.ondataavailable = ev => ev.data.size && e.chunks.push(ev.data);
-    H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], k: 0 };
+    H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], ts: [], amp: [], t0: performance.now(), k: 0 };
     e.rec.onstop = async () => { const sess = H.sess; H.sess = null; finishSess(sess); const b = new Blob(e.chunks, { type: e.rec.mimeType }); const bytes = await b.arrayBuffer(); updTop();
       const n = (APP().takes ? APP().takes().length : 0) + 1, nm = (P.src === 'tab' ? T('کلاس ', 'Class ') : T('ضبط ', 'Take ')) + faN(n) + (H.sing && H.sing.ex ? ' · ' + T(H.sing.ex.fa, H.sing.ex.en) : '');
+      if (P.view === 'cmp' && H.last) { const o = Object.assign({ label: nm }, H.last); if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = o; else H.cmpBot = o; }
       toast(T('در حال ذخیره و تحلیل…', 'Saving and analysing…'), 9000);
       const pit = H.pf && PF_ITEMS.find(x => x.id === H.pf.id); const nm2 = pit ? faN(pit.n) + ' · ' + T(pit.fa, pit.en) + ' · ' + H.pf.inv : nm;
       const r = APP().importBytes ? await APP().importBytes(bytes, nm2, { mime: e.rec.mimeType, stay: true }) : null;
@@ -1976,15 +2118,15 @@ async function recToggle() {
   } catch (er) { toast(T('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.')); }
 }
 function sessTick(e, r, midi, ring) {
-  const s = H.sess; if (!s || s.cols.length > 1400) return; if (++s.k % 2) return;
+  const s = H.sess; if (!s || s.cols.length > 2400) return; if (++s.k % 2) return;
   const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
-  s.cols.push(col); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
+  s.cols.push(col); s.ts.push((performance.now() - s.t0) / 1000); s.amp.push(r.db); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
 }
 function finishSess(s) {
   if (!s || s.cols.length < 20) { H.last = null; return; }
   const nb = 128, u = new Uint8Array(s.cols.length * nb); s.cols.forEach((c, i) => u.set(c, i * nb));
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  H.last = { bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now() };
+  H.last = { bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now(), ts: s.ts, amp: s.amp, dur: s.ts.length ? s.ts[s.ts.length - 1] : 0 };
 }
 function saveRef() {
   if (!H.last) { toast(T('اول یک ضبط از همین صفحه انجام دهید (● را بزنید، بخوانید، دوباره ● را بزنید).', 'First record a take on this screen.')); return; }
@@ -2105,7 +2247,7 @@ function closeSheet() { $('#h-sheet').classList.remove('on'); $('#h-ovl').classL
 const it = (act, icon, t1, t2, extra, cls) => `<button class="it ${cls || ''}" data-h="${act}" ${extra || ''}><i>${icon}</i><div><b>${t1}</b>${t2 ? `<small>${t2}</small>` : ''}</div></button>`;
 function menuSheet() {
   const l = APP().lic && APP().lic();
-  openSheet(`<div class="sh"><b>${T('منو', 'Menu')}</b><span>FVT – FULL VOCAL TECHNIQUE</span></div>
+  openSheet(`<div class="sh"><b>${T('منو', 'Menu')}</b><span>FVT VoxView</span></div>
 <div class="grp"><h4>${T('آموزش', 'Training')}</h4>
 ${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
 ${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
@@ -2208,7 +2350,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 <p class="note">${REF ? T('نمونه‌ی فعلی: ', 'Current: ') + new Date(REF.at).toLocaleString(T('fa-IR', 'en-GB')) : T('هنوز نمونه‌ای ذخیره نشده.', 'No reference yet.')}</p>`, 'ref');
 }
 function helpSheet() {
-  openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT</span></div>
+  openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
 }
 
@@ -2216,13 +2358,14 @@ function helpSheet() {
 const VIEWS = { pitch: ['♪', 'پیچ و نت', 'Pitch'], spec: ['▥', 'طیف‌نگار', 'Spectrogram'], psd: ['⫶', 'طیف توان', 'Power'], cmp: ['⇅', 'مقایسه با مربی', 'Coach'] };
 function updTop() {
   if (!H.built) return; const e = H.eng, rec = e && e.rec && e.rec.state === 'recording';
-  document.querySelectorAll('#home .bb.hrec').forEach(b => b.classList.toggle('on', !!rec));
+  document.querySelectorAll('#home .key.krec').forEach(b => b.classList.toggle('on', !!rec));
   const rb = $('#h-recb'); rb.style.display = rec ? 'block' : 'none';
-  const vv = VIEWS[P.view] || VIEWS.pitch; $('#h-viewico').textContent = vv[0]; $('#h-viewlbl').textContent = T(vv[1], vv[2]);
-  const live = !!e; $('#h-playico').innerHTML = live ? '<span class="sq"></span>' : '<span class="tri"></span>'; $('#h-playlbl').textContent = live ? T('توقف', 'Stop') : T('پخش', 'Play');
-  $('#h-playbtn').classList.toggle('on', live);
+  const vv = VIEWS[P.view] || VIEWS.pitch; document.querySelectorAll('#home .key.kv').forEach(k => k.classList.toggle('on', k.dataset.v === P.view)); const mb = $('#h-mbview'); if (mb) mb.textContent = T(vv[1], vv[2]); const mg = $('#h-mbgrid'); if (mg) mg.classList.toggle('on', !!P.grid);
+  const live = !!e;
+  const kg = $('#h-kgrid'); if (kg) kg.classList.toggle('on', !!P.grid); const kh = $('#h-khold'); if (kh) kh.classList.toggle('on', !!H.hold); const tgc = H.cmpTarget || 'bot'; [['#h-kcs1', !!H.cmpSingle && P.view === 'cmp'], ['#h-kcs2', P.view === 'cmp' && tgc === 'top'], ['#h-kcs3', P.view === 'cmp' && tgc === 'bot']].forEach(([q, on]) => { const k = $(q); if (k) k.classList.toggle('on', on); });
+  $('#h-playbtn').classList.toggle('on', !!(e && e.kind === 'play')); const sb = $('#h-stopbtn'); if (sb) sb.classList.toggle('dim', !live);
   const v = curViews(); document.querySelectorAll('#home .pane').forEach(p => p.classList.toggle('on', v.includes(p.dataset.p)));
-  $('#home').classList.toggle('vspec', v.includes('spec'));
+  $('#home').classList.toggle('vspec', v.includes('spec') || v.includes('cmp'));
   const dm = $('#h-demo'), demo = e && e.kind === 'demo', lic = licOK();
   dm.classList.toggle('show', !lic || demo);
   $('#h-demotx').innerHTML = demo ? T('<b>صدای نمونه</b> · نمایشی', '<b>Sample voice</b> · demo') : T('<b>نسخه‌ی نمایشی</b>', '<b>Demo</b>');
@@ -2234,7 +2377,7 @@ function updTop() {
 }
 function toolsSheet() {
   const sw = (act, on, t1, t2) => `<button class="tg2" data-h="${act}" style="width:100%;text-align:right"><span>${t1}${t2 ? `<small>${t2}</small>` : ''}</span><span class="sw ${on ? 'on' : ''}"></span></button>`;
-  openSheet(`<div class="sh"><b>${T('نوار ابزار', 'Tools')}</b><span>FVT</span></div>
+  openSheet(`<div class="sh"><b>${T('نوار ابزار', 'Tools')}</b><span>FVT VoxView</span></div>
 <div class="grp"><h4>${T('منبع صدا', 'Input')}</h4><div class="seg"><button class="${P.src !== 'tab' ? 'on' : ''}" data-h="srcset" data-v="mic">🎤 ${T('میکروفون', 'Microphone')}</button><button class="${P.src === 'tab' ? 'on' : ''}" data-h="srcset" data-v="tab">🖥 ${T('کلاس گوگل میت', 'Google Meet class')}</button></div></div>
 <div class="grp" id="h-mics"><h4>${T('کدام میکروفون؟', 'Which microphone?')}</h4><p class="note">${T('در حال خواندن فهرست…', 'Loading…')}</p></div>
 <div class="grp"><h4>${T('گام', 'Key')}</h4><button class="pl" data-h="keysheet" style="direction:ltr">${NN[P.root]} ${P.scale === 'major' ? 'Major' : P.scale === 'minor' ? 'Minor' : 'Chromatic'} ›</button></div>
@@ -2242,6 +2385,9 @@ function toolsSheet() {
 ${sw('board', H.board, T('حالت تابلو', 'Board mode'), T('فقط نمودار، با بیشترین اندازه', 'Graph only, largest size'))}
 ${sw('hold', H.hold, 'HOLD', T('ثابت نگه داشتن نمودار', 'Freeze the display'))}
 ${sw('hz', P.hz, T('نمایش هرتز روی برچسب', 'Show Hz on the label'))}
+${sw('grid', !!P.grid, 'Grid', T('خطوط عمودی هر ثانیه روی تابلو', 'Vertical second lines on the board'))}
+${sw('lvlt', P.lvl !== false, T('خط بلندی (dB) در نمای پیچ', 'Loudness (dB) line in Pitch view'), T('صورتی؛ مقیاس جدا در سمت چپ', 'Pink; own scale on the left'))}
+${sw('res', !!P.res, T('تحلیل رزونانس', 'Resonance analysis'), T('هارمونیک‌هایی که با رزونانس تقویت شده‌اند، سبز روی طیف‌نگار', 'Harmonics reinforced by resonance, green on the spectrogram'))}
 ${sw('ov', P.ov, T('خط پیچ روی طیف‌نگار', 'Pitch line on spectrogram'))}
 ${sw('sigt', P.sig !== false, T('خط سیگنال', 'Signal strip'))}
 ${sw('split', P.split, T('دو نما در حالت افقی', 'Two views in landscape'))}
@@ -2336,7 +2482,7 @@ async function shot() {
   st.querySelectorAll('canvas').forEach(cv => { const r = cv.getBoundingClientRect(); if (r.width && r.height && cv.offsetParent) g.drawImage(cv, (r.left - r0.left) * d, (r.top - r0.top + 60) * d, r.width * d, r.height * d); });
   g.fillStyle = '#D4AF5A'; g.font = '900 ' + 18 * d + 'px Unb, Int, sans-serif'; g.textAlign = 'left'; g.fillText('FVT', 12 * d, 26 * d);
   g.fillStyle = '#EAF2FA'; g.font = '500 ' + 13 * d + 'px Mono, monospace'; g.fillText(($('#h-nt').textContent || '') + '  ' + ($('#h-hzv').textContent || ''), 70 * d, 26 * d);
-  g.fillStyle = '#8A93A6'; g.font = '400 ' + 11 * d + 'px Int, sans-serif'; g.fillText('FULL VOCAL TECHNIQUE · ' + new Date().toLocaleString('en-GB'), 12 * d, 48 * d);
+  g.fillStyle = '#8A93A6'; g.font = '400 ' + 11 * d + 'px Int, sans-serif'; g.fillText('FVT VoxView · FULL VOCAL TECHNIQUE · ' + new Date().toLocaleString('en-GB'), 12 * d, 48 * d);
   c.toBlob(async b => { const f = new File([b], 'FVT_screen.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'FVT' }); return; } } catch (e) {} const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'FVT_screen.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(T('عکس ذخیره شد.', 'Image saved.')); }, 'image/png');
 }
 
@@ -2352,12 +2498,20 @@ async function onClick(ev) {
     case 'micset': P.micId = v; P.src = 'mic'; saveP(); if (H.eng && H.eng.kind === 'mic') { stopEngine(); needLive(); } toolsSheet(); toast(T('میکروفون انتخاب شد.', 'Microphone selected.')); break;
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'res': P.res = !P.res; saveP(); toolsSheet(); toast(P.res ? T('تحلیل رزونانس روشن شد', 'Resonance analysis on') : T('تحلیل رزونانس خاموش شد', 'Resonance analysis off')); break;
+    case 'clearv': H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
+    case 'grid': P.grid = !P.grid; saveP(); updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'lvlt': P.lvl = P.lvl === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
+    case 'play': if (H.eng) { stopSing(); stopEngine(); } if (P.view === 'cmp' && H.lastRecall) playTake(H.lastRecall); else playLast(); break;
+    case 'stopall': { const e = H.eng; if (e && e.rec && e.rec.state === 'recording') { e.rec.stop(); setTimeout(() => { stopSing(); stopEngine(); updTop(); }, 200); } else { stopSing(); stopEngine(); } updTop(); } break;
     case 'playstop': if (H.eng) { stopSing(); stopEngine(); } else if (P.view === 'cmp' && H.lastRecall) playTake(H.lastRecall); else playLast(); break;
     case 'profsheet': profSheet(); break;
     case 'pfinv': H.pfInv = v; H.pfSrc = 'inv'; profSheet(); break;
     case 'pfsrcfile': H.pfSrc = 'file'; profSheet(); break;
     case 'pfrecall': { if (H.pfSrc === 'file') { H.recallPane = v; H.pf = null; H.fileRecall = true; $('#h-file').click(); break; } const st = (PF[H.pfInv || 'A'] || {})[H.pfSel]; if (st) { closeSheet(); recallTo(v, { take: st.take }); } break; }
+    case 'cmpsingle': if (P.view !== 'cmp') setView('cmp'); H.cmpSingle = !H.cmpSingle; updTop(); drawStatic(); setTimeout(sizeAll, 30); break;
+    case 'cmptg': if (P.view !== 'cmp') setView('cmp'); H.cmpTarget = v; updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(v === 'top' ? T('ضبط بعدی در نیمه‌ی بالا', 'Next recording goes to Upper') : T('ضبط بعدی در نیمه‌ی پایین', 'Next recording goes to Lower')); break;
     case 'cmptopclr': H.cmpTop = null; drawStatic(); break;
     case 'cmpbotclr': H.cmpBot = null; drawStatic(); break;
     case 'pfsel': H.pfSel = v; profSheet(); break;
