@@ -1691,8 +1691,9 @@ const CSS = `
 /* ==== LAYOUT LOCK v1 · Voiceprint-style white frame + flat keys (do not change without Ali's request) ==== */
 #home{background:#E4E7EC!important;color:#1D2330;padding:6px!important}
 #home::before{inset:0!important;border-radius:0!important;border:1px solid #fff!important;box-shadow:inset 0 0 0 1px #B9BEC7!important}
-#home .hb-logo em{-webkit-text-fill-color:#5A6478;color:#5A6478}
-#home .hb-logo{filter:none!important;background:linear-gradient(180deg,#C99A2E,#8E6516);-webkit-background-clip:text;background-clip:text}
+#home .hb-logo em{font:900 13px/1 Int,sans-serif!important;letter-spacing:.06em;-webkit-text-fill-color:#1B2559;color:#1B2559}
+#home .hb-logo{filter:none!important;background:none!important;-webkit-text-fill-color:initial;display:inline-flex;align-items:baseline}
+#home .hb-logo .fvtg{font:inherit;background:linear-gradient(90deg,#FF6A1A 0%,#FFB020 22%,#1E88E5 42%,#2F6BFF 62%,#7C4DFF 82%,#A23BD6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 #home .mbar button{color:#2A3242!important}
 #home .mbar button:hover,#home .mbar button:active{background:#0000000f!important;color:#000!important}
 #home .mbar button b,#home .mbar button.on{color:#1565C0!important}
@@ -1703,8 +1704,8 @@ const CSS = `
 #home .fb{color:#1D2330!important}
 #home .foot{gap:8px!important;padding:6px 0 0!important;align-items:stretch!important}
 #home .vlogo{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 14px;background:#fff;border:1px solid #9AA1AC;box-shadow:inset 0 -2px 0 #D5D9DF;direction:ltr}
-#home .vlogo b{font:900 20px/1.25 Unb,Int,sans-serif;background:linear-gradient(180deg,#C99A2E,#8E6516);-webkit-background-clip:text;background-clip:text;color:transparent}
-#home .vlogo span{font:600 10px/1.3 Int,sans-serif;letter-spacing:.12em;color:#5A6478}
+#home .vlogo b{font:900 20px/1.25 Unb,Int,sans-serif;background:linear-gradient(90deg,#FF6A1A 0%,#FFB020 22%,#1E88E5 42%,#2F6BFF 62%,#7C4DFF 82%,#A23BD6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#home .vlogo span{font:900 10px/1.3 Int,sans-serif;letter-spacing:.1em;color:#1B2559}
 #home .rboxw{gap:6px!important;direction:ltr!important;flex:none!important}
 #home .rboxw .mv,#home .rboxw .hist,#home .rboxw .brand{display:none!important}
 #home .rbox{background:#fff!important;border:1px solid #9AA1AC!important;border-radius:0!important;box-shadow:inset 1px 1px 0 #D5D9DF!important;padding:3px 10px!important;gap:10px!important;height:100%;box-sizing:border-box}
@@ -1778,8 +1779,8 @@ function build() {
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
 <div class="hd">
- <span class="hb-logo">FVT<em>VoxView</em></span>
- <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('وکالایزر FVT', 'FVT Vocalizer')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
+ <span class="hb-logo"><b class="fvtg">FVT</b><em>VOXVIEW</em></span>
+ <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('وکالایزر', 'Vocalizer')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
 </div>
 <div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
 <div class="exh"><div class="exn"><b id="h-exn"></b> <span id="h-exs"></span></div><span class="pill" id="h-exr"></span><span class="pill" id="h-ext"></span><button class="pill" data-h="profx" id="h-pfx" style="display:none">✕</button></div>
@@ -1793,7 +1794,7 @@ function build() {
 </div>
 <div class="hscore"><div class="sc" id="h-s1"><b>–</b><span>${T('دقت نت', 'Pitch')}</span></div><div class="sc" id="h-s2"><b>–</b><span>${T('شروع صدا', 'Onset')}</span></div><div class="sc" id="h-s3"><b>–</b><span>${T('وضوح', 'Clarity')}</span></div><div class="sc" id="h-s4"><b>–</b><span>${T('نت درست', 'Notes')}</span></div></div>
 <div class="fb" id="h-fb"></div>
-<div class="foot"><div class="vlogo"><b>FVT</b><span>VoxView</span></div><div class="rboxw">
+<div class="foot"><div class="vlogo"><b>FVT</b><span>VOXVIEW</span></div><div class="rboxw">
  <div class="rbox"><div class="rnote"><span class="hnt off" id="h-nt">–</span><div class="hcents" id="h-cents"><div class="nd" id="h-nd"></div></div></div>
   <dl><dt>${T('زمان', 'Time')} <small>(ms)</small></dt><dd id="h-tms">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="h-hzv">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="h-db">–</dd><dt>${T('شروع صدا', 'Onset')}</dt><dd><span class="hbadge" id="h-badge">–</span></dd></dl></div>
  <div class="hist" id="h-ohist"></div><div class="mv"><span><i>${T('وضوح', 'clarity')}</i><b id="h-cl">–</b></span><span><i>${T('درخشش', 'ring')}</i><b id="h-ring">–</b></span><span><i>${T('سنت', 'cents')}</i><b id="h-dev">–</b></span></div>
@@ -1917,7 +1918,7 @@ function loop(ts) {
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
     const M = H.m; M.db = r.db; if (r.f0) { M.cl = M.cl * 0.8 + (r.clarity || 0) * 0.2; M.ring = M.ring * 0.85 + ring * 0.15; M.cents = (midi - Math.round(midi)) * 100; } M.f0 = r.f0; M.midi = midi; M.rawRing = ring; M.rawCl = r.clarity || 0;
     r.hf = ring; onsetTick(r);
-    if (H.sess) sessTick(e, r, midi, ring);
+    if (H.sess) sessTick(e, r, midi, ring); else if (P.view === 'cmp') liveTick(e, r);
     if (H.sing && H.sing.on) singTick(r, midi);
     if (H.range && H.range.on) rangeTick(r, midi);
     liveRange(r, midi);
@@ -2137,12 +2138,15 @@ function colOf(o, i) { return o.list ? o.list[i] : o.cols.subarray(i * o.bins, (
 function nCols(o) { return o.list ? o.list.length : Math.floor(o.cols.length / o.bins); }
 function tsOf(o, i) { return o.ts ? o.ts[i] : i / 30; }
 function durOf(o) { if (!o) return 0; if (o.dur) return o.dur; const n = nCols(o); return n ? tsOf(o, n - 1) : 0; }
+window.__pp = (...a) => paintPane(...a);
 function paintPane(cv, o, win, label, tgt) {
   const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv), sigH = Math.round(HH * 0.16), axH = Math.round(18 * d), spH = HH - sigH - axH;
   g.fillStyle = '#05050A'; g.fillRect(0, 0, W, HH);
   if (o) {
     // spectrogram painted incrementally into an offscreen canvas
-    if (!o._cv || o._cv.width !== W || o._cv.height !== spH || o._win !== win) { o._cv = document.createElement('canvas'); o._cv.width = W; o._cv.height = spH; o._win = win; o._n = 0; const og = o._cv.getContext('2d'); og.fillStyle = '#05050A'; og.fillRect(0, 0, W, spH); }
+    if (!o._cv || o._cv.width !== W || o._cv.height !== spH) { o._cv = document.createElement('canvas'); o._cv.width = W; o._cv.height = spH; o._win = win; o._n = 0; const og = o._cv.getContext('2d'); og.fillStyle = '#05050A'; og.fillRect(0, 0, W, spH); }
+    else if (o._win !== win) { // window grew: rescale what is already drawn instead of repainting everything (no stall, no gap)
+      const nc = document.createElement('canvas'); nc.width = W; nc.height = spH; const ng = nc.getContext('2d'); ng.fillStyle = '#05050A'; ng.fillRect(0, 0, W, spH); ng.imageSmoothingEnabled = false; ng.drawImage(o._cv, 0, 0, Math.round(W * o._win / win), spH); o._cv = nc; o._win = win; }
     const og = o._cv.getContext('2d'), n = nCols(o), nb = o.bins;
     for (let i = o._n; i < n; i++) { const x0 = Math.floor(tsOf(o, i) / win * W), x1 = Math.max(x0 + 1, Math.floor((i + 1 < n ? tsOf(o, i + 1) : tsOf(o, i) + 1 / 30) / win * W)); if (x0 >= W) break; const w = Math.min(x1, W) - x0, img = og.createImageData(w, spH), c = colOf(o, i);
       for (let y = 0; y < spH; y++) { const v = c[Math.min(nb - 1, Math.floor((1 - y / spH) * nb))]; for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
@@ -2157,7 +2161,7 @@ function paintPane(cv, o, win, label, tgt) {
   // time axis (seconds)
   const ay = HH - axH; g.fillStyle = '#0A0D15'; g.fillRect(0, ay, W, axH); g.fillStyle = '#EAF2FA'; g.fillRect(0, ay, W, Math.max(1, d));
   const stp = win <= 10 ? 1 : win <= 30 ? 5 : 10; for (let t = 0; t <= win; t += stp) { const x = t / win * W; g.fillStyle = '#EAF2FA'; g.fillRect(x, ay, Math.max(1, d), 5 * d); if (t < win) txt(g, t + ' sec', x + 3 * d, ay + 14 * d, '#EAF2FA', 10 * d, 'left', '700 '); }
-  if (o && H.sess && o.list) { const x = ((performance.now() - H.sess.t0) / 1000) / win * W; g.fillStyle = '#FF3DAA'; g.fillRect(x, 0, 2 * d, HH - axH); }
+  if (o && o.list && (H.sess || o.live)) { const x = ((performance.now() - (o.live ? o.t0 : H.sess.t0)) / 1000) / win * W; g.fillStyle = '#FF3DAA'; g.fillRect(x, 0, 2 * d, HH - axH); }
 }
 function drawCmp() {
   const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
@@ -2165,7 +2169,8 @@ function drawCmp() {
   const liveO = rec ? (H.sess._view || (H.sess._view = { bins: 128, list: H.sess.cols, ts: H.sess.ts, amp: H.sess.amp })) : null;
   let top = H.cmpTop || (REF ? Object.assign(REF, { label: REF.label || T('نمونه‌ی مربی', 'Coach reference') }) : null), bot = H.cmpBot;
   if (rec) { if (tg === 'top') top = liveO; else bot = liveO; }
-  const win = Math.max(10, Math.ceil(Math.max(durOf(top), durOf(bot), rec ? (performance.now() - H.sess.t0) / 1000 + 1 : 0, 1) / 5) * 5);
+  // while recording: a fixed 30-second sweep like Voiceprint, so the bar runs on without jumping
+  const win = rec ? Math.max(30, Math.ceil(Math.max(durOf(top), durOf(bot), (performance.now() - H.sess.t0) / 1000 + 2) / 10) * 10) : Math.max(10, Math.ceil(Math.max(durOf(top), durOf(bot), 1) / 5) * 5); H.cmpWin = win;
   const pn = $('#home .p-cmp'); pn.classList.toggle('single', !!H.cmpSingle); pn.querySelector('.cp-top').classList.toggle('off', tg !== 'top'); pn.querySelector('.cp-bot').classList.toggle('off', tg !== 'bot');
   $('#h-cs1').classList.toggle('on', !!H.cmpSingle); $('#h-cs2').classList.toggle('on', tg === 'top'); $('#h-cs3').classList.toggle('on', tg === 'bot');
   const tgtTxt = `<span class="tgt">● ${T('ضبط اینجا', 'records here')}</span>`;
@@ -2173,7 +2178,7 @@ function drawCmp() {
   if (top) { msg.style.display = 'none'; paintPane(rc, top, win); rl.innerHTML = (tg === 'top' ? tgtTxt : '') + '▲ ' + esc(top.label || '') + (H.cmpTop && !rec ? ' ✕' : ''); rl.dataset.h = H.cmpTop && !rec ? 'cmptopclr' : ''; rl.style.display = ''; }
   else { paintPane(rc, null, win); rl.innerHTML = tg === 'top' ? tgtTxt + '▲' : '▲'; rl.dataset.h = ''; msg.style.display = 'grid'; msg.innerHTML = `<div><b>${T('بالا خالی است', 'Upper is empty')}</b>${T('«▲ بالا» را انتخاب کنید و ● را بزنید تا ضبط اینجا کشیده شود، یا از ☰ › مهارت فیگورها یک ضبط را بازخوانی کنید.', 'Pick ▲ Upper and press ● to record here, or recall a take from ☰ › Figure proficiency.')}</div>`; }
   if (bot) { paintPane(lc, bot, win); lab.innerHTML = (tg === 'bot' ? tgtTxt : '') + '▼ ' + esc(bot.label || T('در حال ضبط', 'recording')) + (H.cmpBot && !rec ? ' ✕' : ''); lab.dataset.h = H.cmpBot && !rec ? 'cmpbotclr' : ''; }
-  else { const lg = lc.getContext('2d'); lg.fillStyle = '#05050A'; lg.fillRect(0, 0, lc.width, lc.height); const sc = $('#h-spec'); if (sc && sc.width) lg.drawImage(sc, 0, 0, lc.width, lc.height); lab.innerHTML = (tg === 'bot' ? tgtTxt : '') + T('▼ زنده · صدای شما', '▼ Live · your voice') + (REF && !H.cmpTop && H.eng ? ' · ' + cmpText() : ''); lab.dataset.h = ''; }
+  else { paintPane(lc, H.eng && H.live ? H.live : null, win); lab.innerHTML = (tg === 'bot' ? tgtTxt : '') + T('▼ زنده · صدای شما', '▼ Live · your voice') + (REF && !H.cmpTop && H.eng ? ' · ' + cmpText() : ''); lab.dataset.h = ''; }
 }
 async function recallTo(pane, src) {
   // src: {take: id} or {file: File}
@@ -2224,6 +2229,11 @@ async function recToggle() {
     e.rec.start(); updTop();
   } catch (er) { toast(T('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.')); }
 }
+function liveTick(e, r) { // live sweep for the Compare view: left → right from 0 sec, restarts at the end of the window
+  let L = H.live; const now = performance.now(); if (!L || (now - L.t0) / 1000 > (H.cmpWin || 10)) L = H.live = { bins: 128, list: [], ts: [], amp: [], t0: now, k: 0, live: true };
+  if (++L.k % 2) return; const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
+  L.list.push(col); L.ts.push((now - L.t0) / 1000); L.amp.push(r.db);
+}
 function sessTick(e, r, midi, ring) {
   const s = H.sess; if (!s || s.cols.length > 2400) return; if (++s.k % 2) return;
   const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
@@ -2251,6 +2261,7 @@ async function playLast() {
 
 /* ---------- sing-along exercises ---------- */
 function singStart() {
+  if (P.view !== 'pitch') { P.view = 'pitch'; saveP(); } // the exercise runs on Pitch view and stays there after it stops
   const ex = exById(P.ex), beat = 60 / P.tempo, roots = rootsFor(ex), r0 = clamp(P.sstart || 0, 0, roots.length - 1);
   const s = { on: true, ex, roots, ri: r0, notes: [], t0: ac().currentTime + 0.5, beat, ons: [], trace: [], res: [], fails: 0, dq: 0, sched: 0 };
   H.sing = s; { const tb = $('#h-ktempo'); if (tb) tb.textContent = '♩ ' + P.tempo; } buildRound(s, r0, s.t0); updSingHead(); document.getElementById('home').classList.add('singing'); closeSheet(); resetScore(); updTop();
@@ -2296,7 +2307,9 @@ function scoreRound(s) {
   $('#h-fb').textContent = fb.join(' ');
   s.res.push({ root: rd.root, acc, hits, n: per.length, on: on && on.type });
   const bad = vals.length && (hits / per.length < 0.3 || cl < 0.4); s.fails = bad ? s.fails + 1 : 0;
-  if (s.fails >= 2 && H.eng && H.eng.kind !== 'demo') { singStop(false); toast(T('دو دور پشت سر هم سخت شد. کمی استراحت کنید یا محدوده را پایین‌تر بیاورید.', 'Two hard rounds in a row. Rest a little or lower the range.'), 6000); }
+  s.rounds = (s.rounds || 0) + 1; if (bad) s.hard = (s.hard || 0) + 1;
+  // voice-care stop only after at least one full up-and-down cycle
+  if (s.fails >= 2 && s.rounds >= s.roots.length && H.eng && H.eng.kind !== 'demo') { singStop(false); toast(T('یک دور کامل تمام شد و دو دور آخر سخت بود. کمی استراحت کنید یا محدوده را پایین‌تر بیاورید.', 'A full cycle is done and the last two rounds were hard. Rest a little or lower the range.'), 7000); }
 }
 function setSc(sel, v, cls) { const e = $(sel); e.className = 'sc ' + (cls === 'mid' ? 'hmid' : cls || ''); e.querySelector('b').textContent = v; }
 function resetScore() { ['#h-s1', '#h-s2', '#h-s3', '#h-s4'].forEach(s => setSc(s, '–', '')); $('#h-fb').textContent = T('با صدای پیانو همراه شوید. هر دور نیم‌پرده جابه‌جا می‌شود.', 'Sing with the piano. Each round moves a semitone.'); }
@@ -2308,7 +2321,7 @@ function updSingHead() {
 function singStop(done) {
   const s = H.sing; if (!s) return; s.on = false; document.getElementById('home').classList.remove('singing');
   if (H.eng && H.eng.kind === 'demo') stopEngine();
-  if (done && s.res.length) { const a = Math.round(s.res.reduce((x, r) => x + r.acc, 0) / s.res.length); toast(T('تمرین تمام شد · میانگین دقت ', 'Exercise done · average pitch ') + faN(a) + '%', 6000); }
+  if (done && s.res.length) { const a = Math.round(s.res.reduce((x, r) => x + r.acc, 0) / s.res.length), tired = (s.hard || 0) >= 2 && H.eng && H.eng.kind !== 'demo'; toast(T('تمرین تمام شد · میانگین دقت ', 'Exercise done · average pitch ') + faN(a) + '%' + (tired ? T(' · چند دور سخت بود؛ کمی استراحت کنید.', ' · some rounds were hard — rest a little.') : ''), 7000); }
   H.sing = null; updTop(); drawStatic();
 }
 function stopSing() { if (H.sing) singStop(false); }
@@ -2355,7 +2368,7 @@ function menuSheet() {
 <div class="grp"><h4>${T('آموزش', 'Training')}</h4>
 ${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
 ${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
-${it('singsheet', '♫', T('وکالایزر FVT', 'FVT Vocalizer'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
+${it('singsheet', '♫', T('وکالایزر', 'Vocalizer'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
 ${it('refsheet', '★', T('نمونه‌های مربی', 'Coach reference'), REF ? T('یک نمونه ذخیره شده', 'One reference saved') : T('ذخیره‌ی نمونه‌ی درست برای مقایسه', 'Save a correct take to compare'))}
 ${it('go', '✓', T('آزمون و گزارش', 'Exam & report'), T('معیار قبولی · گزارش PDF با نام هنرجو', 'Pass criteria · PDF report'), 'data-v="exam"')}</div>
 <div class="grp"><h4>${T('ضبط‌ها', 'Takes')}</h4>
@@ -2652,7 +2665,7 @@ async function onClick(ev) {
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'res': P.res = !P.res; saveP(); toolsSheet(); toast(P.res ? T('تحلیل رزونانس روشن شد', 'Resonance analysis on') : T('تحلیل رزونانس خاموش شد', 'Resonance analysis off')); break;
-    case 'clearv': H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
+    case 'clearv': H.live = null; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
     case 'grid': P.grid = !P.grid; saveP(); updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'lvlt': P.lvl = P.lvl === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
