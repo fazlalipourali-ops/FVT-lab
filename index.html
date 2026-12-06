@@ -1393,7 +1393,56 @@ const MODS = [
   ['THYROID', 'مکانیک تیروئید', 'mid'], ['HIDDEN LEVER', 'اهرم پنهان', 'mid'], ['HOURGLASS', 'قانون ساعت شنی', 'ok'], ['LARYNX HEIGHT', 'ارتفاع حنجره', 'ok'],
   ['TONGUE', 'زبان و آرتیکولاسیون', 'ok'], ['VELUM', 'کام نرم', 'mid'], ['JAW', 'فک', 'mid'], ['LIPS', 'لب', 'mid'], ['HEAD & NECK', 'لنگر سر و گردن', 'cam'], ['TORSO', 'لنگر تنه', 'cam']
 ];
-const allEx = () => EXS.concat(P.custom || []);
+/* ---------- exercise library (Vocalizer-style categories) ---------- */
+const SOLF = { Do: 'دو', Re: 'ر', Mi: 'می', Fa: 'فا', Sol: 'سل', La: 'لا', Ti: 'سی', Di: 'دو#', Ri: 'ر#', Fi: 'فا#', Si: 'سل#', Li: 'لا#', Ra: 'ر♭', Me: 'می♭', Se: 'سل♭', Le: 'لا♭', Te: 'سی♭' };
+const solFa = s => s.split(' ').map(w => { const l = w.endsWith('_'); const b = w.replace(/_+$/, ''); return (SOLF[b] || b) + (l ? '—' : ''); }).join(' ');
+const LIBCAT = [
+  ['fvt', 'FVT', '#D4AF5A', 'تمرین‌های FVT', 'FVT exercises'],
+  ['maj', 'MAJ', '#2F5BE0', 'گام‌های ماژور', 'Major scales'],
+  ['min', 'MIN', '#9AA1AC', 'گام‌های مینور', 'Minor scales'],
+  ['pent', 'PENT', '#7B2FE0', 'گام‌های پنتاتونیک', 'Pentatonic scales'],
+  ['chrom', 'CHROM', '#7A1F45', 'کروماتیک', 'Chromatic scales'],
+  ['ear', 'EAR', '#4FC3F7', 'فاصله‌ها · تربیت گوش', 'Intervals · ear training']
+];
+const LIB = [
+  ['maj', 'mj3s', 'گام سه‌نتی ماژور', '3-tone major scale', 'Do Re Mi Re Do', [0, 2, 4, 2, 0]],
+  ['maj', 'mj3a', 'آرپژ سه‌نتی ماژور', '3-tone major arpeggio', 'Do Mi Sol Mi Do', [0, 4, 7, 4, 0]],
+  ['maj', 'mj5s', 'گام پنج‌نتی ماژور', '5-tone major scale', 'Do Re Mi Fa Sol Fa Mi Re Do', [0, 2, 4, 5, 7, 5, 4, 2, 0]],
+  ['maj', 'mj5d', 'گام پنج‌نتی ماژور پایین‌رونده', '5-tone descending major scale', 'Sol Fa Mi Re Do', [7, 5, 4, 2, 0]],
+  ['maj', 'mj5m', 'ملودی پنج‌نتی ماژور', '5-tone major melody', 'Do Mi Re Fa Mi Sol Fa Re Do', [0, 4, 2, 5, 4, 7, 5, 2, 0]],
+  ['maj', 'mja1', 'آرپژ ماژور ۱', 'Major arpeggio 1', 'Do Mi Sol Do Sol Mi Do', [0, 4, 7, 12, 7, 4, 0]],
+  ['maj', 'mja2', 'آرپژ ماژور ۲', 'Major arpeggio 2', 'Do Sol Mi Do Sol Mi Do', [12, 7, 4, 0, 7, 4, 0]],
+  ['maj', 'mja3', 'آرپژ ماژور ۳', 'Major arpeggio 3', 'Do Mi Sol Do Do Do Do Sol Mi Do', [0, 4, 7, 12, 12, 12, 12, 7, 4, 0]],
+  ['maj', 'mjas', 'آرپژ و گام ماژور', 'Major arpeggio and scale', 'Do Mi Sol Do___ Ti Do Re Do Ti La Sol Fa Mi Re Do', [0, 4, 7, 12, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0], [1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]],
+  ['maj', 'mjo', 'گام ماژور یک اکتاو', 'Octave major scale', 'Do Re Mi Fa Sol La Ti Do Re Do Ti La Sol Fa Mi Re Do', [0, 2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0]],
+  ['maj', 'mjtd', 'گام تونیک-دومینانت ماژور', 'Major tonic-dominant scale', 'Do Mi Sol Do Mi Sol Fa Re Ti Sol Fa Re Do', [0, 4, 7, 12, 16, 19, 17, 14, 11, 7, 5, 2, 0]],
+  ['min', 'mn3s', 'گام سه‌نتی مینور', '3-tone minor scale', 'La Ti Do Ti La', [0, 2, 3, 2, 0]],
+  ['min', 'mn3a', 'آرپژ سه‌نتی مینور', '3-tone minor arpeggio', 'La Do Mi Do La', [0, 3, 7, 3, 0]],
+  ['min', 'mn5s', 'گام پنج‌نتی مینور', '5-tone minor scale', 'La Ti Do Re Mi Re Do Ti La', [0, 2, 3, 5, 7, 5, 3, 2, 0]],
+  ['min', 'mn5d', 'گام پنج‌نتی مینور پایین‌رونده', '5-tone descending minor scale', 'Mi Re Do Ti La', [7, 5, 3, 2, 0]],
+  ['min', 'mn5m', 'ملودی پنج‌نتی مینور', '5-tone minor melody', 'La Do Ti Re Do Mi Re Ti La', [0, 3, 2, 5, 3, 7, 5, 2, 0]],
+  ['min', 'mna1', 'آرپژ مینور ۱', 'Minor arpeggio', 'La Do Mi La Mi Do La', [0, 3, 7, 12, 7, 3, 0]],
+  ['min', 'mna2', 'آرپژ مینور ۲', 'Minor arpeggio 2', 'La Mi Do La Mi Do La', [12, 7, 3, 0, 7, 3, 0]],
+  ['min', 'mna3', 'آرپژ مینور ۳', 'Minor arpeggio 3', 'La Do Mi La La La La Mi Do La', [0, 3, 7, 12, 12, 12, 12, 7, 3, 0]],
+  ['min', 'mnas', 'آرپژ و گام مینور', 'Minor arpeggio and scale', 'La Do Mi La___ Sol La Ti La Sol Fa Mi Re Do Ti La', [0, 3, 7, 12, 10, 12, 14, 12, 10, 8, 7, 5, 3, 2, 0], [1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]],
+  ['min', 'mno', 'گام مینور یک اکتاو', 'Octave minor scale', 'La Ti Do Re Mi Fa Sol La Ti La Sol Fa Mi Re Do Ti La', [0, 2, 3, 5, 7, 8, 10, 12, 14, 12, 10, 8, 7, 5, 3, 2, 0]],
+  ['min', 'mntd', 'گام تونیک-دومینانت مینور', 'Minor tonic-dominant scale', 'La Do Mi La Do Mi Re Ti Si Mi Re Ti La', [0, 3, 7, 12, 15, 19, 17, 14, 11, 7, 5, 2, 0]],
+  ['pent', 'pmj', 'پنتاتونیک ماژور', 'Major pentatonic scale', 'Do Re Mi Sol La Do La Sol Mi Re Do', [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0]],
+  ['pent', 'pmn', 'پنتاتونیک مینور', 'Minor pentatonic scale', 'La Do Re Mi Sol La Sol Mi Re Do La', [0, 3, 5, 7, 10, 12, 10, 7, 5, 3, 0]],
+  ['chrom', 'cmm1', 'آرپژ ماژور-مینور', 'Major-minor arpeggio', 'Do Mi Sol Mi Do Me Sol Me Do', [0, 4, 7, 4, 0, 3, 7, 3, 0]],
+  ['chrom', 'cmm2', 'آرپژ ماژور-مینور ۲', 'Major-minor arpeggio 2', 'Do Mi Sol Do Sol Mi Do Me Sol Do Sol Me Do', [0, 4, 7, 12, 7, 4, 0, 3, 7, 12, 7, 3, 0]],
+  ['chrom', 'cnm1', 'آرپژ مینور-ماژور', 'minor-Major arpeggio', 'La Do Mi Do La Di Mi Di La', [0, 3, 7, 3, 0, 4, 7, 4, 0]],
+  ['chrom', 'cnm2', 'آرپژ مینور-ماژور ۲', 'minor-Major arpeggio 2', 'La Do Mi La Mi Do La Di Mi La Mi Di La', [0, 3, 7, 12, 7, 3, 0, 4, 7, 12, 7, 4, 0]],
+  ['chrom', 'cchr', 'گام کروماتیک', 'Chromatic scale', 'Do Di Re Ri Mi Fa Fi Sol Si La Li Ti Do Ti Te La Le Sol Se Fa Mi Me Re Ra Do', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]],
+  ['ear', 'i1', 'دوم کوچک', 'Minor 2nd', 'Do Ra', [0, 1]], ['ear', 'i2', 'دوم بزرگ', 'Major 2nd', 'Do Re', [0, 2]],
+  ['ear', 'i3', 'سوم کوچک', 'Minor 3rd', 'Do Me', [0, 3]], ['ear', 'i4', 'سوم بزرگ', 'Major 3rd', 'Do Mi', [0, 4]],
+  ['ear', 'i5', 'چهارم درست', 'Perfect 4th', 'Do Fa', [0, 5]], ['ear', 'i6', 'تریتون', 'Tritone', 'Do Fi', [0, 6]],
+  ['ear', 'i7', 'پنجم درست', 'Perfect 5th', 'Do Sol', [0, 7]], ['ear', 'i8', 'ششم کوچک', 'Minor 6th', 'Do Le', [0, 8]],
+  ['ear', 'i9', 'ششم بزرگ', 'Major 6th', 'Do La', [0, 9]], ['ear', 'i10', 'هفتم کوچک', 'Minor 7th', 'Do Te', [0, 10]],
+  ['ear', 'i11', 'هفتم بزرگ', 'Major 7th', 'Do Ti', [0, 11]], ['ear', 'i12', 'اکتاو', 'Octave', 'Do Do', [0, 12]]
+].map(([cat, id, fa, en, s, p, d]) => ({ cat, id, fa, en, s, p, d }));
+
+const allEx = () => EXS.concat(LIB, P.custom || []);
 const exById = id => allEx().find(e => e.id === id) || EXS[2];
 
 /* ---------- state ---------- */
@@ -1443,7 +1492,7 @@ const CSS = `
 #home .lab{cursor:pointer;position:absolute;right:8px;font:700 11px/1.5 Vaz,Int,sans-serif;background:#0B0E18cc;border:1px solid #1C2233;border-radius:8px;padding:2px 8px;z-index:2;direction:rtl}
 #home .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font:400 12px/1.9 Vaz,Int,sans-serif;color:#8A93A6;direction:rtl}
 #home .msg b{display:block;color:#EAF2FA;font:700 14px Vaz,Int,sans-serif;margin-bottom:4px}
-#home .recb{position:absolute;top:6px;left:6px;z-index:3;font:600 10px/1.5 Mono,monospace;color:#fff;background:#FF3DAA;border-radius:6px;padding:1px 7px;display:none}
+#home .recb{position:absolute!important;top:5px!important;right:5px!important;left:auto!important;bottom:auto!important;width:12px!important;height:12px!important;min-width:0!important;max-width:12px!important;padding:0!important;border-radius:50%!important;background:#FF2D55!important;box-shadow:0 0 0 2px #fff,0 0 8px #FF2D55!important;font-size:0!important;color:transparent!important;z-index:6;display:none;animation:hpulse 1s infinite}
 #home .inf{display:flex;align-items:center;gap:8px;padding:5px 10px;flex:none;direction:rtl;border-top:1px solid #12172A;white-space:nowrap;overflow:hidden}
 #home.singing .inf{display:none}
 #home .hbadge{font:700 12px/1.5 Vaz,Int,sans-serif;padding:0 10px;border-radius:9px;border:1.5px solid #2A3248;color:#5B6680;flex:none}
@@ -1669,7 +1718,8 @@ const CSS = `
 #home .rbox .hbadge.og{color:#C2185B!important}#home .rbox .hbadge.oa{color:#1565C0!important}#home .rbox .hbadge.os{color:#2E7D32!important}
 #home .keys{gap:3px!important;direction:ltr!important;flex:1!important;min-width:0!important}
 #home .mainkeys{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(3,1fr)!important;grid-auto-flow:column!important}
-#home .singkeys{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#home .singkeys{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+#home .key.ktempo{font:600 12px Mono,monospace!important;background:#fff!important;box-shadow:inset 1px 1px 0 #D5D9DF!important;cursor:default;direction:ltr}
 #home .key{min-height:22px!important;padding:0 4px!important;border-radius:2px!important;background:linear-gradient(180deg,#FFFFFF,#ECEEF1)!important;border:1px solid #9AA1AC!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #C9CDD4!important;color:#1D2330!important;font:500 12px/1.4 Vaz,Int,sans-serif!important;transform:none!important}
 #home .key:active,#home .key.on{background:#D9DDE3!important;box-shadow:inset 1px 1px 2px #0004!important}
 #home .key.on{color:#1565C0!important;font-weight:700!important}
@@ -1677,6 +1727,44 @@ const CSS = `
 #home .key.krec.on .kl{animation:hpulse 1s infinite}
 #home .key.dim{color:#A3A9B3!important}
 #home .key .ki,#home .key .led{display:none!important}
+#home .rbox dd{width:9ch!important;min-width:9ch!important;max-width:9ch!important;overflow:hidden}
+#home .rbox .rnote{width:5.6em;flex:none}
+#home .rbox .rnote .hnt{display:block;text-align:center}
+#home .kgap{display:block}
+#home .stabs{position:sticky;bottom:-16px;z-index:3;margin:10px -14px -16px;display:flex;background:#141A28;border-top:1px solid #2A3248}
+#home .stabs button{flex:1;padding:5px 0 7px!important;font:600 11px/1.4 Vaz,Int,sans-serif!important;color:#7A849A!important;display:flex;flex-direction:column;align-items:center;gap:0}
+#home .stabs button i{font-style:normal;font-size:15px;line-height:1.3}
+#home .stabs button.on{color:#fff!important}
+#home .smini{position:sticky;bottom:28px;z-index:2;display:flex;align-items:center;gap:10px;margin:10px -14px 0;padding:6px 14px;background:#1C2233;border-top:1px solid #2A3248}
+#home .smini div{flex:1;min-width:0}#home .smini b{display:block;font:700 13px/1.5 Vaz,Int,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home .smini small{display:block;font:400 11px/1.5 Vaz,Int,sans-serif;color:#AEB7CA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .smini .sgo{width:36px;height:36px;border-radius:50%;background:#4FB8F5;color:#05050A!important;font:700 15px Int,sans-serif!important;flex:none}
+#home .xb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:28px;border-radius:3px;color:#fff;font:800 9px/1 Int,sans-serif;letter-spacing:.02em;direction:ltr}
+#home .xh{font:800 15px/1.6 Vaz,Int,sans-serif;color:#fff;margin:12px 0 4px}
+#home .xi{display:flex;align-items:center;gap:10px;width:100%;padding:4px 2px!important;text-align:right;border-bottom:1px solid #141A28!important}
+#home .xi div{min-width:0}#home .xi b{display:block;font:700 13px/1.5 Vaz,Int,sans-serif}#home .xi small{display:block;font:400 11.5px/1.6 Vaz,Int,sans-serif;color:#9AA4B8}
+#home .xi.hsel b,#home .xi.hsel small{color:#4FB8F5!important}
+#home .xq{width:100%;box-sizing:border-box;background:#0A0D15;border:1px solid #2A3248;border-radius:18px;padding:7px 14px;color:#EAF2FA;font:400 13px Vaz,Int,sans-serif;margin:4px 0 2px}
+#home .sheet select{background:#0A0D15;color:#EAF2FA;border:1px solid #2A3248;border-radius:10px;padding:6px 10px;font:500 13px Vaz,Int,sans-serif;max-width:100%}
+#home .rg-t,#home .rg-or{text-align:center;margin:4px 0;font:400 12.5px/1.6 Vaz,Int,sans-serif;color:#AEB7CA}
+#home .rg-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0}
+#home .rg-rec{display:block;margin:0;background:#FF3B1F;color:#fff!important;font:800 15px/1.5 Vaz,Int,sans-serif!important;padding:7px 28px!important;border-radius:4px}
+#home .rg-sel{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px Vaz,Int,sans-serif}
+#home .rg-kbw{height:64px;overflow-x:auto;overflow-y:hidden;direction:ltr;border:1px solid #2A3248;border-radius:6px;background:#0A0D15}
+#home .rg-kbw canvas{display:block}
+#home .rg-big{text-align:center;font:900 26px/1.3 Unb,Int,sans-serif;direction:ltr;margin-top:6px}
+#home .sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:start}
+#home .sp-a,#home .sp-b{display:flex;flex-direction:column;gap:9px}
+#home .sp-t{text-align:center}#home .sp-t b{display:block;font:800 17px/1.5 Vaz,Int,sans-serif}#home .sp-t small{display:block;font:400 12px/1.6 Vaz,Int,sans-serif;color:#C9D3E0}#home .sp-t em{display:block;font:600 12px/1.6 Vaz,Int,sans-serif;font-style:normal;color:#4FB8F5;unicode-bidi:plaintext}
+#home .sp-dir{width:100%}
+#home .sp-tm{display:flex;align-items:center;gap:6px;font:400 11px Vaz,Int,sans-serif;color:#8A93A6}#home .sp-tm input{flex:1;min-width:0;accent-color:#4FB8F5}#home .sp-tm b{font:600 13px Mono,monospace;color:#EAF2FA;direction:ltr;white-space:nowrap}
+#home .sp-og .pl{padding:4px 8px!important;font-size:11px!important}
+#home .sp-key{direction:ltr;display:flex;align-items:center;justify-content:center;gap:14px}#home .sp-key b{font:900 22px/1.35 Unb,Int,sans-serif;direction:ltr;white-space:nowrap}#home .sp-key button{font:400 18px Int,sans-serif!important;color:#C9D3E0!important;padding:4px!important}
+#home .sp-loop{display:flex;align-items:center;justify-content:space-between;font:600 13px Vaz,Int,sans-serif}
+#home .tg{width:40px;height:22px;border-radius:11px;background:#2A3248;position:relative;flex:none;padding:0!important}#home .tg i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}#home .tg.on{background:#4FB8F5}#home .tg.on i{left:21px}
+#home .sp-prog{display:flex;align-items:center;gap:8px;font:500 11px Mono,monospace;color:#AEB7CA;direction:ltr}#home .sp-prog div{flex:1;height:4px;background:#2A3248;border-radius:2px;overflow:hidden}#home .sp-prog i{display:block;height:100%;background:#4FB8F5}
+#home .sp-tr{display:flex;align-items:center;justify-content:center;gap:18px;direction:ltr}#home .sp-tr button{font:400 20px Int,sans-serif!important;color:#C9D3E0!important;padding:4px!important;opacity:.85}#home .sp-tr button.on{color:#4FB8F5!important;opacity:1}
+#home .sp-tr .sp-play{width:52px;height:52px;border-radius:50%;background:#4FB8F5;color:#05050A!important;font:700 20px Int,sans-serif!important;opacity:1}
+#home .sheet,#home .sheet b,#home .sheet .stepper b,#home #h-toast{color:#EAF2FA}
 #home .key .kl{display:block;max-width:100%;overflow:hidden!important;white-space:nowrap;text-overflow:clip!important}
 #home .mbar button{flex:none!important}
 @media (max-width:1000px){#home .vlogo{display:none}}
@@ -1691,7 +1779,7 @@ function build() {
   el.innerHTML = `
 <div class="hd">
  <span class="hb-logo">FVT<em>VoxView</em></span>
- <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('تمرین', 'Sing')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="grid" id="h-mbgrid">▦ Grid</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
+ <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('وکالایزر FVT', 'FVT Vocalizer')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
 </div>
 <div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
 <div class="exh"><div class="exn"><b id="h-exn"></b> <span id="h-exs"></span></div><span class="pill" id="h-exr"></span><span class="pill" id="h-ext"></span><button class="pill" data-h="profx" id="h-pfx" style="display:none">✕</button></div>
@@ -1700,7 +1788,6 @@ function build() {
  <span class="recb" id="h-recb">REC</span>
  <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span><button class="rbadge" id="h-rb" data-h="rbsheet" style="display:none"></button></div><div class="side"><canvas id="h-piano"></canvas></div></div>
  <div class="pane p-spec" data-p="spec"><div class="sgrid"><div class="ax-sig">Signal</div><div class="c-sig"><canvas id="h-sig2"></canvas></div><div class="c-pl">${T('طیف توان', 'Power')}</div><div class="c-kbn" id="h-kbn">–</div><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas><div class="bignote" id="h-bn"><b>–</b><span></span></div></div><div class="c-psdv"><canvas id="h-psdv"></canvas></div><div class="c-kb"><canvas id="h-kb2"></canvas></div></div></div>
- <div class="pane p-psd" data-p="psd"><div class="plot"><canvas id="h-psd"></canvas></div></div>
  <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="cmpseg"><button data-h="cmpsingle" id="h-cs1">▭ ${T('تک', 'Single')}</button><button data-h="cmptg" data-v="top" id="h-cs2">▲ ${T('بالا', 'Upper')}</button><button data-h="cmptg" data-v="bot" id="h-cs3">▼ ${T('پایین', 'Lower')}</button></div><div class="plot cp-top" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot cp-bot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div></div>
 </div>
 </div>
@@ -1711,7 +1798,7 @@ function build() {
   <dl><dt>${T('زمان', 'Time')} <small>(ms)</small></dt><dd id="h-tms">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="h-hzv">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="h-db">–</dd><dt>${T('شروع صدا', 'Onset')}</dt><dd><span class="hbadge" id="h-badge">–</span></dd></dl></div>
  <div class="hist" id="h-ohist"></div><div class="mv"><span><i>${T('وضوح', 'clarity')}</i><b id="h-cl">–</b></span><span><i>${T('درخشش', 'ring')}</i><b id="h-ring">–</b></span><span><i>${T('سنت', 'cents')}</i><b id="h-dev">–</b></span></div>
  <span class="brand">FVT VOXVIEW</span></div>
-<div class="keys mainkeys"><button class="key krec" data-h="rec"  id="h-recbtn"><span class="kl">${T('ضبط', 'Record')}</span></button><button class="key " data-h="cmpsingle"  id="h-kcs1"><span class="kl">${T('تک', 'Single')}</span></button><button class="key kv" data-h="view" data-v="spec" ><span class="kl">${T('طیف‌نگار', 'Spectrogram')}</span></button><button class="key " data-h="saveref"  ><span class="kl">${T('ذخیره', 'Store')}</span></button><button class="key " data-h="cmptg" data-v="top" id="h-kcs2"><span class="kl">${T('بالا', 'Upper')}</span></button><button class="key kv" data-h="view" data-v="pitch" ><span class="kl">${T('پیچ / SPL', 'Pitch / SPL')}</span></button><button class="key " data-h="profsheet"  ><span class="kl">${T('بازخوانی', 'Recall')}</span></button><button class="key " data-h="cmptg" data-v="bot" id="h-kcs3"><span class="kl">${T('پایین', 'Lower')}</span></button><button class="key kv" data-h="view" data-v="psd" ><span class="kl">${T('طیف توان', 'Power Spect')}</span></button><button class="key " data-h="grid"  id="h-kgrid"><span class="kl">${T('Grid', 'Grid')}</span></button><button class="key kplay" data-h="play"  id="h-playbtn"><span class="kl">${T('پخش', 'Play')}</span></button><button class="key " data-h="stopall"  id="h-stopbtn"><span class="kl">${T('توقف', 'Stop')}</span></button><button class="key " data-h="hold"  id="h-khold"><span class="kl">${T('Peak Hold', 'Peak Hold')}</span></button><button class="key " data-h="clearv"  ><span class="kl">${T('پاک', 'Clear')}</span></button><button class="key kv" data-h="view" data-v="cmp" ><span class="kl">${T('مقایسه', 'Compare')}</span></button></div><div class="keys singkeys"><button class="key " data-h="singstop"  ><span class="kl">${T('پایان', 'End')}</span></button><button class="key " data-h="sstep" data-v="-1" ><span class="kl">${T('پایین‌تر', 'Down')}</span></button><button class="key " data-h="sstep" data-v="0" ><span class="kl">${T('تکرار', 'Again')}</span></button><button class="key " data-h="sstep" data-v="1" ><span class="kl">${T('بالاتر', 'Up')}</span></button><button class="key krec" data-h="rec"  ><span class="kl">${T('ضبط', 'Record')}</span></button></div></div>
+<div class="keys mainkeys"><button class="key " data-h="grid"  id="h-kgrid"><span class="kl">${T('Grid', 'Grid')}</span></button><button class="key " data-h="cmpsingle"  id="h-kcs1"><span class="kl">${T('تک', 'Single')}</span></button><button class="key kv" data-h="view" data-v="spec" ><span class="kl">${T('طیف‌نگار', 'Spectrogram')}</span></button><button class="key " data-h="saveref"  ><span class="kl">${T('ذخیره', 'Store')}</span></button><button class="key " data-h="cmptg" data-v="top" id="h-kcs2"><span class="kl">${T('بالا', 'Upper')}</span></button><button class="key kv" data-h="view" data-v="pitch" ><span class="kl">${T('پیچ / SPL', 'Pitch / SPL')}</span></button><button class="key " data-h="profsheet"  ><span class="kl">${T('بازخوانی', 'Recall')}</span></button><button class="key " data-h="cmptg" data-v="bot" id="h-kcs3"><span class="kl">${T('پایین', 'Lower')}</span></button><span class="kgap" aria-hidden="true"></span><button class="key krec" data-h="rec"  id="h-recbtn"><span class="kl">${T('ضبط', 'Record')}</span></button><button class="key kplay" data-h="play"  id="h-playbtn"><span class="kl">${T('پخش', 'Play')}</span></button><button class="key " data-h="stopall"  id="h-stopbtn"><span class="kl">${T('توقف', 'Stop')}</span></button><button class="key " data-h="hold"  id="h-khold"><span class="kl">${T('Peak Hold', 'Peak Hold')}</span></button><button class="key " data-h="clearv"  ><span class="kl">${T('پاک', 'Clear')}</span></button><button class="key kv" data-h="view" data-v="cmp" ><span class="kl">${T('مقایسه', 'Compare')}</span></button></div><div class="keys singkeys"><button class="key " data-h="singstop"  ><span class="kl">${T('پایان', 'End')}</span></button><button class="key " data-h="sstep" data-v="-1" ><span class="kl">${T('پایین‌تر', 'Down')}</span></button><button class="key " data-h="sstep" data-v="0" ><span class="kl">${T('تکرار', 'Again')}</span></button><button class="key " data-h="sstep" data-v="1" ><span class="kl">${T('بالاتر', 'Up')}</span></button><button class="key krec" data-h="rec"  ><span class="kl">${T('ضبط', 'Record')}</span></button><button class="key " data-h="tempo" data-v="-10"><span class="kl">${T('آرام‌تر', 'Slower')}</span></button><span class="key ktempo" id="h-ktempo">♩ ${P.tempo}</span><button class="key " data-h="tempo" data-v="10"><span class="kl">${T('سریع‌تر', 'Faster')}</span></button></div></div>
 <input type="file" id="h-file" accept="audio/*,.wav,.m4a,.mp3,.webm,.ogg" style="display:none">
 <div class="toast" id="h-toast"></div>
 <div class="ov" id="h-ovl" data-h="close"></div>
@@ -1720,11 +1807,11 @@ function build() {
   el.addEventListener('click', onClick);
   el.addEventListener('input', onInput);
   $('#h-file').addEventListener('change', onFile);
-  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => ro.observe($(s)));
+  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive'].forEach(s => ro.observe($(s)));
   const ce = $('#h-cents'); for (let i = -50; i <= 50; i += 10) { const k = document.createElement('i'); if (!i) k.className = 'c'; k.style.left = (50 + i * 0.94) + '%'; ce.appendChild(k); }
   // piano interactions: tap a key = play it + set target
-  $('#h-piano').addEventListener('pointerdown', e => { const cv = e.currentTarget, y = e.offsetY, r = { height: cv.clientHeight }, L = viewRange(); const m = Math.round(L.lo + (1 - y / r.height) * (L.hi - L.lo + 1) - 0.5); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); updTop(); drawStatic(); });
-  $('#h-kb2').addEventListener('pointerdown', e => { const cv = e.currentTarget, span = clamp(Math.round(cv.clientHeight / 22), 12, 30), lo = Math.round(H.center - span / 2), m = Math.round(lo + (1 - e.offsetY / cv.clientHeight) * span - 0.5); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); updTop(); drawStatic(); });
+  pianoTouch($('#h-piano'), cv => viewRange());
+  pianoTouch($('#h-kb2'), cv => { const span = clamp(Math.round(cv.clientHeight / 22), 12, 30), lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 }; });
   window.addEventListener('orientationchange', () => setTimeout(() => { sizeAll(); updTop(); }, 300)); window.addEventListener('resize', () => setTimeout(() => { sizeAll(); updTop(); }, 150));
   loop();
 }
@@ -1736,7 +1823,7 @@ function fitKeys() {
   document.querySelectorAll('#home .key').forEach(b => { const k = b.querySelector('.kl'); if (!k || !b.clientWidth) return; k.style.fontSize = ''; let f = parseFloat(getComputedStyle(k).fontSize) || 12; let n = 0; while (k.scrollWidth > k.clientWidth + 1 && f > 7 && n++ < 30) { f -= 0.5; k.style.fontSize = f + 'px'; } });
   document.querySelectorAll('#home .rbox dt, #home .rbox dd').forEach(x => { x.style.fontSize = ''; });
 }
-function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); fitKeys(); }
+function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); fitKeys(); }
 const dprOf = cv => cv.width / Math.max(1, cv.clientWidth);
 function txt(g, s, x, y, col, size, align, font) { g.fillStyle = col; g.font = (font || '500 ') + size + 'px ' + (font ? 'Vaz, Int, sans-serif' : 'Mono, monospace'); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
 
@@ -1882,7 +1969,25 @@ function viewRange() {
   if (H.sing && H.sing.on) { const s = H.sing; return { lo: s.vlo, hi: s.vhi }; }
   const lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 };
 }
+/* piano: drag up/down to scroll the notes (board scrolls with it); tap a key to hear it and set it as target */
+function pianoHit(cv, x, y, L) {
+  const h = cv.clientHeight, w = cv.clientWidth, s = h / (L.hi - L.lo + 1), bnd = (h - y) / s + L.lo - 0.5;
+  if (x < w * 0.62) { const m = Math.round(bnd); if (isB(m)) return m; }
+  const c = 12 * Math.floor((bnd + 0.5) / 12), o = bnd - (c - 0.5), wi = clamp(Math.floor(o / (12 / 7)), 0, 6);
+  return c + [0, 2, 4, 5, 7, 9, 11][wi];
+}
+function pianoTouch(cv, rangeOf) {
+  if (!cv) return; cv.style.touchAction = 'none'; let st = null;
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} const L = rangeOf(cv); st = { y: e.offsetY, x: e.offsetX, c: H.center, s: cv.clientHeight / (L.hi - L.lo + 1), moved: false, L }; });
+  cv.addEventListener('pointermove', e => { if (!st) return; const dy = e.offsetY - st.y; if (Math.abs(dy) > 6) st.moved = true; if (!st.moved) return;
+    H.center = clamp(st.c + dy / st.s, 28, 96); H.manualT = performance.now(); drawStatic(); });
+  const end = e => { if (!st) return; const t = st; st = null; if (t.moved) { H.manualT = performance.now(); return; }
+    const m = pianoHit(cv, t.x, t.y, t.L); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); toast('🎯 ' + mName(m)); updTop(); drawStatic(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', () => { st = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); H.center = clamp(H.center - Math.sign(e.deltaY) * 1, 28, 96); H.manualT = performance.now(); drawStatic(); }, { passive: false });
+}
 function followCenter() {
+  if (H.manualT && performance.now() - H.manualT < 5000) return;
   if (H.sing && H.sing.on) return; const v = []; for (let k = 1; k <= 90; k++) { const x = H.hist[(H.hpos - k + N) % N]; if (Number.isFinite(x)) v.push(x); }
   if (!v.length) return; v.sort((a, b) => a - b); const med = v[v.length >> 1], L = viewRange();
   if (med < L.lo + 2 || med > L.hi - 2) H.center += (med - H.center) * 0.25; else H.center += (med - H.center) * 0.02;
@@ -1900,7 +2005,7 @@ function drawFrame() {
   if (v.includes('cmp')) drawCmp();
 }
 function drawStatic() { if (!H.built) return; drawSignal(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) { drawSpecOv(); drawSig2(); drawPsdV(); drawBigNote(); drawKb2(); } if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); }
-function curViews() { const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 420 && st.clientWidth >= 640); if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
+function curViews() { if (!VIEWS[P.view]) P.view = 'spec'; const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 420 && st.clientWidth >= 640); if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
 
 
 function drawWave(cv, mode) {
@@ -1910,7 +2015,9 @@ function drawWave(cv, mode) {
   g.fillStyle = '#ffffff10'; g.fillRect(0, Math.round(Hh * 0.25), W, 1); g.fillRect(0, Math.round(Hh * 0.75), W, 1);
   let x0 = 0, x1 = W, colW;
   if (mode === 'spec') { const sc = $('#h-spec'); colW = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)) / SUB; }
-  else { x0 = 46 * d; x1 = W * 0.86; colW = (x1 - x0) / (N * SUB); }
+  else { const pc = $('#h-pitch'), pr = pc && pc.clientWidth ? pc.getBoundingClientRect() : null, sr = cv.getBoundingClientRect();
+    if (pr && pr.width > 50) { x0 = (pr.left - sr.left) * d; x1 = x0 + pr.width * 0.86 * d; colW = (x1 - x0) / ((N - 1) * SUB); }
+    else { x0 = 46 * d; x1 = W * 0.86; colW = (x1 - x0) / (N * SUB); } }
   const total = Math.min(N * SUB, Math.ceil((x1 - x0) / colW)), gain = 0.8 / Math.max(0.04, H.wpk);
   const fill = g.createLinearGradient(0, 0, 0, Hh); fill.addColorStop(0, '#9FDCFF'); fill.addColorStop(0.5, '#4FB8F5'); fill.addColorStop(1, '#9FDCFF');
   g.beginPath(); const top = [], bot = [];
@@ -2000,7 +2107,7 @@ function specCol(e, f0) {
     for (let k = 1; k <= nh; k++) { const a0 = A[k - 1], am = k > 1 ? A[k - 2] : 0, ap = k < nh ? A[k] : 0; if (a0 >= th && a0 >= am && a0 >= ap) { const y = Math.round(HH - k * f0 / FMAX * HH); g.fillRect(W - step, y - hh, step, hh * 2); } }
   }
 }
-function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = [1000, 2000, 3000, 4000, 5000].map(f => `<span style="top:${(1 - f / FMAX) * h}px">${f / 1000} <small>kHz</small></span>`).join(''); }
+function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(9, (1 - f / FMAX) * h)}px">${f / 1000} <small>kHz</small></span>`).join(''); }
 function drawSpecOv() {
   const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
   [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff16'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
@@ -2144,13 +2251,9 @@ async function playLast() {
 
 /* ---------- sing-along exercises ---------- */
 function singStart() {
-  const ex = exById(P.ex), rng = P.range || { lo: 45, hi: 64 }, span = Math.max(...ex.p) - Math.min(...ex.p), beat = 60 / P.tempo;
-  const lo = rng.lo, hi = Math.max(lo, rng.hi - span);
-  let roots = []; for (let m = lo; m <= hi; m++) roots.push(m);
-  if (P.dir === 'down') roots.reverse(); else if (P.dir === 'updown') roots = roots.concat(roots.slice(0, -1).reverse());
-  if (!roots.length) roots = [lo];
-  const s = { on: true, ex, roots, ri: 0, notes: [], t0: ac().currentTime + 0.5, beat, ons: [], trace: [], res: [], fails: 0, dq: 0, sched: 0 };
-  H.sing = s; buildRound(s, 0, s.t0); updSingHead(); document.getElementById('home').classList.add('singing'); closeSheet(); resetScore(); updTop();
+  const ex = exById(P.ex), beat = 60 / P.tempo, roots = rootsFor(ex), r0 = clamp(P.sstart || 0, 0, roots.length - 1);
+  const s = { on: true, ex, roots, ri: r0, notes: [], t0: ac().currentTime + 0.5, beat, ons: [], trace: [], res: [], fails: 0, dq: 0, sched: 0 };
+  H.sing = s; { const tb = $('#h-ktempo'); if (tb) tb.textContent = '♩ ' + P.tempo; } buildRound(s, r0, s.t0); updSingHead(); document.getElementById('home').classList.add('singing'); closeSheet(); resetScore(); updTop();
   if (!H.eng) { if (licOK()) needLive().then(e => { if (!e) startEngine('demo'); }); else startEngine('demo'); }
 }
 function buildRound(s, ri, t) {
@@ -2159,7 +2262,7 @@ function buildRound(s, ri, t) {
   // cue: root + fifth chord, one beat, then a beat of rest
   s.cueAt = t; s.cueRoot = root;
   let x = t + 2 * b;
-  ex.p.forEach((iv, i) => { const last = i === ex.p.length - 1, d = (last && !ex.len ? 2 : len) * b; const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
+  ex.p.forEach((iv, i) => { const last = i === ex.p.length - 1, d = (ex.d ? ex.d[i] : (last && !ex.len ? 2 : len)) * b; const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
   s.round.end = x + b * 0.5; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
   s.cueDone = false; s.sched = s.notes.indexOf(s.round.notes[0]);
 }
@@ -2169,7 +2272,8 @@ function singTick(r, midi) {
   while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if (P.guide && n.t >= now - 0.05) piano(n.m, n.t, n.d * 0.9, 0.22); s.sched++; }
   if (H.eng) s.trace.push({ t: now, m: midi }); while (s.trace.length && s.trace[0].t < now - 6) s.trace.shift();
   const cn = s.round.notes.find(n => now >= n.t && now < n.t + n.d) || s.round.notes.find(n => n.t > now); s.curM = cn ? cn.m : null;
-  if (now >= s.round.end) { scoreRound(s); if (!s.on) return; const nri = s.ri + 1; if (nri >= s.roots.length) { singStop(true); return; } s.ri = nri; buildRound(s, nri, now + 0.25); updSingHead(); }
+  { const pb = $('#h-sprog'); if (pb) { const rs = roundSec(s.ex, s.beat), tot = rs * s.roots.length, el = s.ri * rs + Math.max(0, now - s.round.t); pb.style.width = Math.min(100, el / tot * 100) + '%'; const pe = $('#h-spel'); if (pe) pe.textContent = mmss(el); } }
+  if (now >= s.round.end) { scoreRound(s); if (!s.on) return; let nri = P.loop1 ? s.ri : s.ri + 1; if (nri >= s.roots.length) { if (P.loopAll) nri = 0; else { singStop(true); return; } } s.ri = nri; buildRound(s, nri, now + 0.25); updSingHead(); }
 }
 function scoreRound(s) {
   const rd = s.round, errs = [], per = [];
@@ -2251,7 +2355,7 @@ function menuSheet() {
 <div class="grp"><h4>${T('آموزش', 'Training')}</h4>
 ${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
 ${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
-${it('singsheet', '♫', T('تمرین بخوان', 'Sing exercises'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
+${it('singsheet', '♫', T('وکالایزر FVT', 'FVT Vocalizer'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
 ${it('refsheet', '★', T('نمونه‌های مربی', 'Coach reference'), REF ? T('یک نمونه ذخیره شده', 'One reference saved') : T('ذخیره‌ی نمونه‌ی درست برای مقایسه', 'Save a correct take to compare'))}
 ${it('go', '✓', T('آزمون و گزارش', 'Exam & report'), T('معیار قبولی · گزارش PDF با نام هنرجو', 'Pass criteria · PDF report'), 'data-v="exam"')}</div>
 <div class="grp"><h4>${T('ضبط‌ها', 'Takes')}</h4>
@@ -2269,18 +2373,67 @@ function keySheet() {
 <div class="grp"><h4>${T('نوع', 'Scale')}</h4><div class="hrow"><button class="pl ${P.scale === 'major' ? 'on' : ''}" data-h="scale" data-v="major">${T('ماژور', 'Major')}</button><button class="pl ${P.scale === 'minor' ? 'on' : ''}" data-h="scale" data-v="minor">${T('مینور', 'Minor')}</button><button class="pl ${P.scale === 'chrom' ? 'on' : ''}" data-h="scale" data-v="chrom">${T('کروماتیک', 'Chromatic')}</button></div></div>
 <p class="note">${T('خطوط نت‌های گام پررنگ‌تر دیده می‌شوند. برای تعیین نت هدف، روی کلاویه‌ی پیانو بزنید؛ ◎ هدف را پاک می‌کند.', 'Scale notes are drawn brighter. Tap a piano key to set a target note; ◎ clears it.')}</p>`, 'key');
 }
-function singSheet() {
-  const rng = P.range, mods = MODS.map((m, i) => ({ m, i }));
-  openSheet(`<div class="sh"><b>${T('تمرین بخوان', 'Sing exercises')}</b><span>${rng ? mName(rng.lo) + ' – ' + mName(rng.hi) : ''}</span></div>
-${rng ? '' : `<div class="it hi" style="cursor:default"><i>!</i><div><b>${T('اول محدوده‌ی صدایتان را مشخص کنید', 'First find your vocal range')}</b><small>${T('تا تمرین‌ها درست در محدوده‌ی شما پخش شوند.', 'So exercises fit your voice.')}</small></div></div>`}
-<button class="pl" data-h="rangesheet" style="margin-bottom:6px">🎤 ${T('تشخیص محدوده‌ی صدا', 'Find my range')}</button>
-<div class="grp"><h4>${T('تمرین', 'Exercise')}</h4>${allEx().map(e => it('pickex', e.custom ? '✎' : '♪', T(e.fa, e.en) + (e.mod ? ' · ' + e.mod : ''), e.p.map(i => SOL[pc(i)]).join(' '), `data-v="${e.id}"`, P.ex === e.id ? 'hsel' : '')).join('')}
-${it('buildsheet', '+', T('ساختن تمرین جدید', 'Create an exercise'), T('روی کلاویه‌ها بزنید؛ نت‌نویسی لازم نیست', 'Tap the keys — no notation needed'))}</div>
-<div class="grp"><h4>${T('شروع صدای هدف', 'Onset goal')}</h4><div class="hrow">${['any', 'smooth', 'glottal', 'aspirate'].map(k => `<button class="pl ${P.onsetGoal === k ? 'on' : ''}" data-h="og" data-v="${k}">${k === 'any' ? T('هر نوع', 'Any') : T(ONS[k][0], ONS[k][1])}</button>`).join('')}</div></div>
-<div class="grp"><h4>${T('سرعت', 'Tempo')}</h4><div class="stepper"><button data-h="tempo" data-v="-10">−</button><b>♩ ${P.tempo}</b><button data-h="tempo" data-v="10">+</button></div></div>
-<div class="grp"><h4>${T('جهت', 'Direction')}</h4><div class="hrow">${[['up', T('بالا رونده', 'Up')], ['down', T('پایین رونده', 'Down')], ['updown', T('بالا و بعد پایین', 'Up then down')]].map(([k, l]) => `<button class="pl ${P.dir === k ? 'on' : ''}" data-h="dir" data-v="${k}">${l}</button>`).join('')}<button class="pl ${P.guide ? 'on' : ''}" data-h="guide">${T('پیانوی راهنما', 'Piano guide')}</button></div></div>
-<button class="big" data-h="singgo">♫ ${T('شروع تمرین', 'Start')}</button>
-<p class="note">${licOK() ? T('اگر دو دور پشت سر هم خیلی سخت شود، تمرین برای حفظ سلامت صدا متوقف می‌شود.', 'If two rounds in a row are very hard, the exercise stops to protect the voice.') : T('در نسخه‌ی نمایشی، یک صدای نمونه به‌جای شما تمرین را می‌خواند.', 'In the demo, a sample voice sings the exercise for you.')}</p>`, 'sing');
+function rootsFor(ex) {
+  const rng = P.range || { lo: 45, hi: 64 }, span = Math.max(...ex.p) - Math.min(...ex.p), lo = rng.lo, hi = Math.max(lo, rng.hi - span);
+  let roots = []; for (let m = lo; m <= hi; m++) roots.push(m);
+  if (P.dir === 'down') roots.reverse(); else if (P.dir === 'updown') roots = roots.concat(roots.slice(0, -1).reverse());
+  return roots.length ? roots : [lo];
+}
+const exCat = e => e.cat || (e.custom ? 'fvt' : 'fvt');
+const exSol = e => e.s ? solFa(e.s) : e.p.map(i => SOL[pc(i)]).join(' ');
+const roundSec = (ex, beat) => { const len = ex.len || 1; let x = 2; ex.p.forEach((iv, i) => { x += ex.d ? ex.d[i] : (i === ex.p.length - 1 && !ex.len ? 2 : len); }); return (x + 0.5) * beat + 0.25; };
+const mmss = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function badge(cat) { const c = LIBCAT.find(k => k[0] === cat) || LIBCAT[0]; return `<span class="xb" style="background:${c[2]}">${cat === 'ear' ? '◖' : c[1]}</span>`; }
+function singSheet(tab) {
+  if (tab) P.stab = tab; const tb = P.stab || 'sing'; const ex = exById(P.ex), rng = P.range;
+  const tabs = `<nav class="stabs">${[['range', '▥', T('محدوده', 'Range')], ['ex', '♫', T('وکالایزر', 'Vocalizer')], ['sing', '🎤', T('بخوان', 'Sing')]].map(([k, i, l]) => `<button data-h="stab" data-v="${k}" class="${tb === k ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+  const mini = `<div class="smini">${badge(exCat(ex))}<div><b>${T(ex.fa, ex.en)}</b><small>${exSol(ex)}</small></div><button class="sgo" data-h="singgo" aria-label="play">▶</button></div>`;
+  let body = '';
+  if (tb === 'ex') {
+    const groups = LIBCAT.map(c => { const items = c[0] === 'fvt' ? EXS.concat(P.custom || []) : LIB.filter(e => e.cat === c[0]); return `<h4 class="xh">${T(c[3], c[4])}</h4>` + items.map(e => `<button class="xi ${P.ex === e.id ? 'hsel' : ''}" data-h="pickex" data-v="${e.id}" data-q="${(e.fa + ' ' + e.en + ' ' + (e.s || '') + ' ' + exSol(e) + ' ' + c[1]).toLowerCase()}">${badge(c[0])}<div><b>${T(e.fa, e.en)}${e.mod ? ' · ' + e.mod : ''}</b><small>${exSol(e)}</small></div></button>`).join(''); }).join('');
+    body = `<div class="sh"><b>${T('وکالایزر', 'Vocalizer')}</b></div><input class="xq" id="h-xq" type="search" placeholder="${T('جست‌وجو؛ مثلاً «دو ر می» یا «پنتاتونیک»', 'Search, e.g. Do Re Mi or pentatonic')}">
+<div id="h-xl">${groups}${it('buildsheet', '+', T('ساختن تمرین جدید', 'Create an exercise'), T('روی کلاویه‌ها بزنید؛ نت‌نویسی لازم نیست', 'Tap the keys — no notation needed'))}</div>` + mini;
+  } else if (tb === 'range') {
+    const r = rng || { lo: 45, hi: 64 }, vt = VTYPES.find(v => v[2] === r.lo && v[3] === r.hi);
+    body = `<div class="sh"><b>${T('محدوده‌ی صدا', 'Vocal range')}</b></div>
+<div class="rg-row"><button class="rg-rec" data-h="rangesheet" title="${T('با خواندن، محدوده‌تان را پیدا کنید', 'Sing to find your range')}">● ${T('ضبط', 'Record')}</button><span class="rg-or">${T('یا', 'or')}</span><label class="rg-sel">${T('نوع صدا', 'Voice type')} <select id="h-vtsel"><option value="">${vt ? '' : T('— انتخاب —', '— choose —')}</option><optgroup label="${T('آقایان', 'Men')}">${VTYPES.filter(v => v[4] === 'm').map(v => `<option value="${v[2]}:${v[3]}" ${vt === v ? 'selected' : ''}>${T(v[0], v[1])} · ${mName(v[2])}–${mName(v[3])}</option>`).join('')}</optgroup><optgroup label="${T('خانم‌ها', 'Women')}">${VTYPES.filter(v => v[4] === 'f').map(v => `<option value="${v[2]}:${v[3]}" ${vt === v ? 'selected' : ''}>${T(v[0], v[1])} · ${mName(v[2])}–${mName(v[3])}</option>`).join('')}</optgroup></select></label></div>
+<p class="rg-or">${T('یا · پایین‌ترین و بعد بالاترین نت را روی پیانو بزنید', 'or · tap your lowest, then highest note')}</p>
+<div class="rg-kbw" id="h-rkbw"><canvas id="h-rkb"></canvas></div>
+<div class="rg-big">${mName(r.lo)} – ${mName(r.hi)}</div><p class="rg-or" id="h-rhint">${H.rpick === 'hi' ? T('حالا بالاترین نت را بزنید', 'Now tap the highest note') : ''}</p>` + mini;
+  } else {
+    const roots = rootsFor(ex), s = H.sing && H.sing.on ? H.sing : null, si = s ? s.ri : clamp(P.sstart || 0, 0, roots.length - 1), root = s ? s.roots[s.ri] : roots[si];
+    const rs = roundSec(ex, 60 / P.tempo), tot = rs * roots.length, el = s ? s.ri * rs + Math.max(0, ac().currentTime - s.round.t) : si * rs, vt = rng ? VTYPES.find(v => v[2] === rng.lo && v[3] === rng.hi) : null;
+    body = `<div class="sp">
+<div class="sp-a"><div class="sp-t"><b>${T(ex.fa, ex.en)}</b><small>${exSol(ex)}</small><em>${rng ? mName(rng.lo) + ' – ' + mName(rng.hi) + (vt ? ' (' + T(vt[0], vt[1]) + ')' : '') : T('محدوده تعیین نشده', 'No range set')}</em></div>
+<select id="h-dirsel" class="sp-dir">${[['up', T('بالا رونده', 'Ascending')], ['down', T('پایین رونده', 'Descending')], ['updown', T('بالا و بعد پایین', 'Ascending, then descending')]].map(([k, l]) => `<option value="${k}" ${P.dir === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+<div class="sp-tm"><span>${T('آرام', 'Slow')}</span><input type="range" id="h-tmp" min="40" max="200" step="5" value="${P.tempo}"><span>${T('سریع', 'Fast')}</span><b id="h-tmpv">♩ ${P.tempo}</b></div>
+<div class="hrow sp-og">${['any', 'smooth', 'glottal', 'aspirate'].map(k => `<button class="pl ${P.onsetGoal === k ? 'on' : ''}" data-h="og" data-v="${k}">${k === 'any' ? T('هر شروع', 'Any onset') : T(ONS[k][0], ONS[k][1])}</button>`).join('')}<button class="pl ${P.guide ? 'on' : ''}" data-h="guide">${T('پیانوی راهنما', 'Piano guide')}</button></div></div>
+<div class="sp-b"><div class="sp-key"><button data-h="sskip" data-v="-1" aria-label="prev">⏪</button><b>${mName(root + Math.min(...ex.p))} – ${mName(root + Math.max(...ex.p))}</b><button data-h="sskip" data-v="1" aria-label="next">⏩</button></div>
+<label class="sp-loop"><span>${T('تکرار همین دور', 'Loop on phrase')}</span><button class="tg ${P.loop1 ? 'on' : ''}" data-h="loop1"><i></i></button></label>
+<div class="sp-prog"><span id="h-spel">${mmss(el)}</span><div><i id="h-sprog" style="width:${Math.min(100, el / tot * 100)}%"></i></div><span>${mmss(tot)}</span></div>
+<div class="sp-tr"><button class="${P.loopAll ? 'on' : ''}" data-h="loopall" aria-label="repeat" title="${T('تکرار کل تمرین', 'Repeat exercise')}">↻</button><button data-h="sskip" data-v="-1" aria-label="prev">⏮</button><button class="sp-play" data-h="${s ? 'singstop' : 'singgo'}">${s ? '■' : '▶'}</button><button data-h="sskip" data-v="1" aria-label="next">⏭</button></div></div></div>`;
+  }
+  openSheet(body + tabs, 'sing');
+  const q = $('#h-xq'); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); document.querySelectorAll('#h-xl .xi').forEach(b => b.style.display = !v || b.dataset.q.includes(v) ? '' : 'none'); document.querySelectorAll('#h-xl .xh').forEach(h => { let n = h.nextElementSibling, any = false; while (n && n.classList.contains('xi')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } h.style.display = any ? '' : 'none'; }); };
+  if (tb === 'ex') { const sel = document.querySelector('#h-xl .xi.hsel'); if (sel) sel.scrollIntoView({ block: 'center' }); }
+  const ds = $('#h-dirsel'); if (ds) ds.onchange = () => { P.dir = ds.value; P.sstart = 0; saveP(); singSheet(); };
+  const tp = $('#h-tmp'); if (tp) { tp.oninput = () => { $('#h-tmpv').textContent = '♩ ' + tp.value; }; tp.onchange = () => { P.tempo = +tp.value; saveP(); if (H.sing && H.sing.on) { H.sing.beat = 60 / P.tempo; const k = $('#h-ktempo'); if (k) k.textContent = '♩ ' + P.tempo; try { updSingHead(); } catch (x) {} } singSheet(); }; }
+  const vs = $('#h-vtsel'); if (vs) vs.onchange = () => { if (!vs.value) return; const [lo, hi] = vs.value.split(':').map(Number); P.range = { lo, hi }; P.sstart = 0; H.rpick = null; saveP(); try { updRangeBadge(); } catch (x) {} singSheet(); };
+  if (tb === 'range') drawRangeKb();
+}
+const RKB = { lo: 28, hi: 96 }; // E1 .. C7
+function drawRangeKb() {
+  const cv = $('#h-rkb'), w = $('#h-rkbw'); if (!cv || !w) return; const nW = [...Array(RKB.hi - RKB.lo + 1).keys()].filter(i => !isB(RKB.lo + i)).length, kw = 22, Wc = nW * kw, Hc = w.clientHeight || 70, d = window.devicePixelRatio || 1;
+  cv.style.width = Wc + 'px'; cv.style.height = Hc + 'px'; cv.width = Wc * d; cv.height = Hc * d; const g = cv.getContext('2d'); g.scale(d, d); const r = P.range || { lo: 45, hi: 64 }; const xs = {}; let x = 0;
+  for (let m = RKB.lo; m <= RKB.hi; m++) { if (isB(m)) continue; const on = m >= r.lo && m <= r.hi; g.fillStyle = on ? '#4FB8F5' : '#F4F6F9'; g.fillRect(x, 0, kw - 1, Hc); xs[m] = x; if (pc(m) === 0) { g.fillStyle = on ? '#05213A' : '#5B6680'; g.font = '600 10px Int, sans-serif'; g.textAlign = 'center'; g.fillText(mName(m), x + kw / 2, Hc - 6); } x += kw; }
+  for (let m = RKB.lo; m <= RKB.hi; m++) { if (!isB(m) || xs[m - 1] === undefined) continue; const bx = xs[m - 1] + kw - kw * 0.32, on = m >= r.lo && m <= r.hi; g.fillStyle = on ? '#1F5F9E' : '#141821'; g.fillRect(bx, 0, kw * 0.62, Hc * 0.6); }
+  cv.dataset.kw = kw; if (!w.dataset.scrolled) { w.scrollLeft = Math.max(0, (xs[r.lo] || 0) - 40); } w.dataset.scrolled = '';
+  cv.onclick = e => { const X = e.offsetX, Y = e.offsetY; let hit = null, x2 = 0; const wx = {}; for (let m = RKB.lo; m <= RKB.hi; m++) { if (isB(m)) continue; wx[m] = x2; x2 += kw; }
+    if (Y < Hc * 0.6) for (let m = RKB.lo; m <= RKB.hi; m++) { if (!isB(m) || wx[m - 1] === undefined) continue; const bx = wx[m - 1] + kw - kw * 0.32; if (X >= bx && X <= bx + kw * 0.62) hit = m; }
+    if (hit === null) for (const m in wx) if (X >= wx[m] && X < wx[m] + kw) hit = +m; if (hit === null) return;
+    piano(hit, ac().currentTime + 0.01, 0.7, 0.4); const cur = P.range || { lo: 45, hi: 64 };
+    if (H.rpick !== 'hi') { P.range = { lo: hit, hi: Math.max(hit + 5, cur.hi) }; H.rpick = 'hi'; } else { const lo = Math.min(cur.lo, hit), hi = Math.max(cur.lo, hit); P.range = { lo, hi: Math.max(hi, lo + 5) }; H.rpick = null; }
+    P.sstart = 0; saveP(); try { updRangeBadge(); } catch (x) {} const sl = w.scrollLeft; singSheet(); const w2 = $('#h-rkbw'); if (w2) w2.scrollLeft = sl; };
 }
 function rangeSheet(step) {
   H.range = { on: true, step: step || 'lo', v: [], cur: null };
@@ -2355,7 +2508,7 @@ function helpSheet() {
 }
 
 /* ---------- top bar & view state ---------- */
-const VIEWS = { pitch: ['♪', 'پیچ و نت', 'Pitch'], spec: ['▥', 'طیف‌نگار', 'Spectrogram'], psd: ['⫶', 'طیف توان', 'Power'], cmp: ['⇅', 'مقایسه با مربی', 'Coach'] };
+const VIEWS = { pitch: ['♪', 'پیچ و نت', 'Pitch'], spec: ['▥', 'طیف‌نگار', 'Spectrogram'], cmp: ['⇅', 'مقایسه با مربی', 'Coach'] };
 function updTop() {
   if (!H.built) return; const e = H.eng, rec = e && e.rec && e.rec.state === 'recording';
   document.querySelectorAll('#home .key.krec').forEach(b => b.classList.toggle('on', !!rec));
@@ -2474,7 +2627,7 @@ async function onFile(ev) {
   if (r) { pfLink(r); toast(T('فایل ذخیره شد.', 'File saved.')); } else toast(T('این فایل باز نشد.', 'Could not open this file.'));
   if (H.pf) { H.pfSel = H.pf.id; H.pf = null; updTop(); profSheet(); }
 }
-function setView(v) { P.view = v; saveP(); updTop(); }
+function setView(v) { if (!VIEWS[v]) v = 'spec'; P.view = v; saveP(); updTop(); }
 function toast(s, ms) { const t = $('#h-toast'); if (!t) return; t.textContent = s; t.style.display = 'block'; H.toastT = performance.now() + (ms || 3800); }
 async function shot() {
   const st = $('#h-stage'), r0 = st.getBoundingClientRect(), d = 2, c = document.createElement('canvas'); c.width = r0.width * d; c.height = (r0.height + 60) * d; const g = c.getContext('2d');
@@ -2540,13 +2693,17 @@ async function onClick(ev) {
     case 'play': playLast(); break;
     case 'demo': if (H.eng && H.eng.kind === 'demo') { stopSing(); stopEngine(); } else { stopSing(); await startEngine('demo'); } updTop(); break;
     case 'singsheet': singSheet(); break;
-    case 'pickex': P.ex = v; saveP(); singSheet(); break;
+    case 'pickex': P.ex = v; P.sstart = 0; saveP(); if (H.sheet === 'sing' && P.stab === 'ex') { document.querySelectorAll('#h-xl .xi').forEach(b => b.classList.toggle('hsel', b.dataset.v === v)); const ex = exById(v), m = document.querySelector('#home .smini'); if (m) { m.querySelector('b').textContent = T(ex.fa, ex.en); m.querySelector('small').textContent = exSol(ex); m.querySelector('.xb').outerHTML = badge(exCat(ex)); } piano(48, ac().currentTime + 0.01, 0.3, 0.2); } else singSheet(); break;
+    case 'stab': H.rpick = null; singSheet(v); break;
+    case 'loop1': P.loop1 = !P.loop1; saveP(); singSheet(); break;
+    case 'loopall': P.loopAll = !P.loopAll; saveP(); singSheet(); break;
+    case 'sskip': if (H.sing && H.sing.on) { singStep(v); setTimeout(() => { if (H.sheet === 'sing') singSheet(); }, 50); } else { const n = rootsFor(exById(P.ex)).length; P.sstart = clamp((P.sstart || 0) + +v, 0, n - 1); saveP(); singSheet(); } break;
     case 'og': P.onsetGoal = v; saveP(); singSheet(); break;
-    case 'tempo': P.tempo = clamp(P.tempo + +v, 50, 180); saveP(); singSheet(); break;
+    case 'tempo': P.tempo = clamp(P.tempo + +v, 40, 200); saveP(); if (H.sing && H.sing.on) { H.sing.beat = 60 / P.tempo; const tb = $('#h-ktempo'); if (tb) tb.textContent = '♩ ' + P.tempo; try { updSingHead(); } catch (x) {} toast('♩ ' + P.tempo + ' · ' + T('از دور بعد', 'from next round')); } else singSheet(); break;
     case 'dir': P.dir = v; saveP(); singSheet(); break;
     case 'guide': P.guide = !P.guide; saveP(); singSheet(); break;
     case 'singgo': if (!P.range) P.range = { lo: 45, hi: 64 }; singStart(); break;
-    case 'singstop': singStop(true); break;
+    case 'singstop': singStop(true); if (H.sheet === 'sing') singSheet(); break;
     case 'sstep': singStep(v); break;
     case 'rangesheet': rangeSheet('lo'); break;
     case 'rngnext': { const g = H.range; if (v === 'lo') { H.rlo = g && g.cur; rangeSheet('hi'); } else { const lo = H.rlo, hi = g && g.cur; if (Number.isFinite(lo) && Number.isFinite(hi) && hi - lo >= 5) { P.range = { lo, hi }; saveP(); toast(T('محدوده: ', 'Range: ') + mName(lo) + ' – ' + mName(hi) + ' (' + voiceType(lo, hi) + ')', 6000); singSheet(); } else { toast(T('صدا به‌اندازه‌ی کافی شنیده نشد؛ دوباره امتحان کنید یا دستی تنظیم کنید.', 'Not enough voice heard; try again or set it manually.'), 5000); rangeSheet('lo'); } } break; }
@@ -2555,6 +2712,7 @@ async function onClick(ev) {
     case 'rbsave': { const L = H.lr; if (L && L.hi - L.lo >= 5) { P.range = { lo: L.lo, hi: L.hi }; saveP(); toast(T('محدوده ذخیره شد: ', 'Range saved: ') + mName(L.lo) + ' – ' + mName(L.hi), 5000); } else toast(T('محدوده هنوز کوتاه است؛ بیشتر بخوانید.', 'Range still too short; sing more.')); closeSheet(); break; }
     case 'rbreset': H.lr = null; updRangeBadge(); closeSheet(); break;
     case 'rngadj': { const [k, d] = v.split(':'); P.range = P.range || { lo: 45, hi: 64 }; P.range[k] = clamp(P.range[k] + +d, 28, 96); if (P.range.hi - P.range.lo < 5) P.range[k] -= +d; saveP(); rangeManual(); break; }
+    case 'rngsing': { const [lo, hi] = v.split(':').map(Number); P.range = { lo, hi }; saveP(); updRangeBadge && updRangeBadge(); singSheet(); toast(T('محدوده: ', 'Range: ') + mName(lo) + ' → ' + mName(hi)); break; }
     case 'rngset': { const [lo, hi] = v.split(':').map(Number); P.range = { lo, hi }; saveP(); rangeManual(); break; }
     case 'buildsheet': buildSheet(); break;
     case 'bk': { H.build.name = ($('#h-bname') || {}).value || H.build.name; const i = +v; piano(48 + i, ac().currentTime + 0.01, 0.6, 0.35); if (H.build.seq.length < 16) H.build.seq.push(i); buildSheet(); break; }
