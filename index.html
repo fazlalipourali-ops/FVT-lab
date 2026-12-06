@@ -1399,7 +1399,8 @@ const exById = id => allEx().find(e => e.id === id) || EXS[2];
 
 /* ---------- state ---------- */
 const N = 600;
-const H = { eng: null, hold: false, hist: new Float32Array(N).fill(NaN), amp: new Float32Array(N).fill(-90), hpos: 0, center: 52, onsets: [], on: null, m: { cl: 0, db: -90, ring: -30, cents: 0 }, rec: null, sing: null, tg: null, sess: null, toast: null, sheet: null, built: false, range: null };
+const SUB = 4;
+const H = { eng: null, hold: false, hist: new Float32Array(N).fill(NaN), amp: new Float32Array(N).fill(-90), wmin: new Float32Array(N * SUB), wmax: new Float32Array(N * SUB), wpk: 0.05, hpos: 0, center: 52, onsets: [], on: null, m: { cl: 0, db: -90, ring: -30, cents: 0 }, rec: null, sing: null, tg: null, sess: null, toast: null, sheet: null, built: false, range: null };
 let actx = null; const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
 
 /* ---------- palette ---------- */
@@ -1429,7 +1430,7 @@ const CSS = `
 #home.singing .exh,#home.prof .exh{display:flex}
 #home .exn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#home .exn b{font:700 12px Vaz,Int,sans-serif;color:#EAF2FA}#home .exn span{color:#D4AF5A}
 #home .pill{font:600 10px/1.6 Mono,Vaz,sans-serif;padding:0 7px;border:1px solid #1C2233;border-radius:8px;color:#C9D3E0;white-space:nowrap;direction:ltr}
-#home .sig{position:relative;height:26px;flex:none;border-top:1px solid #12172A;border-bottom:1px solid #12172A}
+#home .sig{position:relative;height:34px;flex:none;border-top:1px solid #12172A;border-bottom:1px solid #12172A}
 #home .sig canvas,#home .pane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #home .sig .sl{position:absolute;left:4px;top:50%;transform:translateY(-50%);font:600 9px/1 Int,sans-serif;color:#6B7690;z-index:2;background:#050509;padding:2px 3px}
 #home .stage{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;direction:ltr}
@@ -1524,7 +1525,7 @@ const CSS = `
 
 /* ---- landscape-only layout (phones in portrait are rotated) ---- */
 #home{display:grid;grid-template-columns:minmax(0,1fr) 70px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd bar" "demo bar" "exh bar" "sig bar" "stage bar" "inf bar" "score bar" "fb bar"}
-#home .hd{grid-area:hd;padding:4px 10px 2px}#home .hb-demo{grid-area:demo}#home .exh{grid-area:exh}#home .sig{grid-area:sig;height:20px}#home .stage{grid-area:stage}#home .inf{grid-area:inf;padding:3px 10px}#home .hscore{grid-area:score;padding:3px 10px 1px}#home .fb{grid-area:fb}
+#home .hd{grid-area:hd;padding:4px 10px 2px}#home .hb-demo{grid-area:demo}#home .exh{grid-area:exh}#home .sig{grid-area:sig;height:30px}#home .stage{grid-area:stage}#home .inf{grid-area:inf;padding:3px 10px}#home .hscore{grid-area:score;padding:3px 10px 1px}#home .fb{grid-area:fb}
 #home .hnt{font-size:clamp(20px,5vmin,34px)}#home .hhz{font-size:clamp(12px,3vmin,16px)}
 #home .bar{grid-area:bar;flex-direction:column;justify-content:space-evenly;border-top:0;border-left:1px solid #12172A;padding:4px 3px;gap:2px;min-height:0}
 #home .bb{min-width:0;width:100%}#home .bb .ico{width:clamp(32px,9vmin,44px);height:clamp(32px,9vmin,44px);font-size:16px}#home .bb.hrec .ico{width:clamp(40px,11vmin,56px);height:clamp(40px,11vmin,56px)}
@@ -1563,6 +1564,28 @@ const CSS = `
 #home .fb{grid-area:fb;padding:3px 6px 0}
 #home .sheet{border-radius:18px 0 0 18px}
 #home.board .inf{display:none!important}
+
+#home .p-spec .sgrid{flex:1;display:grid;grid-template-columns:50px minmax(0,1fr) 70px 54px;grid-template-rows:16% minmax(0,1fr);min-height:0}
+#home .p-spec .ax-sig{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font:600 11px Int,sans-serif;color:#AEB7CA;border-right:1px solid #2A3350;border-bottom:1px solid #2A3350}
+#home .p-spec .c-sig{position:relative;border-bottom:1px solid #2A3350}
+#home .p-spec .c-pl{display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font:700 10px Vaz,Int,sans-serif;color:#D4AF5A;border-left:1px solid #2A3350;border-bottom:1px solid #2A3350}
+#home .p-spec .c-psdv{position:relative;border-left:1px solid #2A3350;background:#04060B}
+#home .p-spec .c-sig canvas,#home .p-spec .c-psdv canvas{position:absolute;inset:0;width:100%;height:100%}
+#home .p-spec .axis{width:auto!important;border-left:0!important;border-right:1px solid #2A3350}
+#home .p-spec .axis span{right:6px;font:600 11px Int,sans-serif!important;color:#AEB7CA}#home .p-spec .axis span small{font-size:8px;color:#6B7690;margin-left:2px}
+#home .bignote{position:absolute;top:8px;left:10px;z-index:3;display:flex;align-items:baseline;gap:8px;background:#05050Acc;border:1px solid #2A3350;border-radius:12px;padding:2px 12px;direction:ltr;pointer-events:none}
+#home .bignote b{font:900 clamp(22px,6vmin,40px)/1.2 Unb,Int,sans-serif;color:#4FB8F5;text-shadow:0 0 16px #4FB8F588}
+#home .bignote span{font:500 clamp(11px,2.8vmin,16px) Mono,monospace;color:#EAF2FA}
+#home .bignote.off b{color:#2A3550;text-shadow:none}
+#home.vspec .screen>.sig{display:none}
+
+#home .p-spec .ax-kb{display:flex;align-items:center;justify-content:center;color:#6B7690;border-right:1px solid #2A3350;border-top:1px solid #2A3350;font:600 14px Int,sans-serif}
+#home .p-spec .c-kb{position:relative;border-left:1px solid #2A3350;background:#05050A}#home .p-spec .c-kb canvas{position:absolute;inset:0;width:100%;height:100%}
+#home .p-spec .c-kbn{display:flex;align-items:center;justify-content:center;border-left:1px solid #2A3350;border-bottom:1px solid #2A3350;font:900 clamp(14px,3.6vmin,22px) Unb,Int,sans-serif;color:#4FB8F5;text-shadow:0 0 12px #4FB8F577;direction:ltr}
+
+#home .rbadge{position:absolute;top:8px;left:10px;z-index:3;display:flex;align-items:baseline;gap:8px;background:#05050Acc;border:1px solid #2A3350!important;border-radius:12px;padding:3px 12px!important;direction:rtl;font:400 11px Vaz,Int,sans-serif;color:#8A93A6}
+#home .rbadge b{font:900 14px/1.5 Est,Vaz,Int,sans-serif;color:#D4AF5A}#home .rbadge i{font:500 12px Mono,monospace;font-style:normal;color:#EAF2FA;direction:ltr;unicode-bidi:isolate}#home .rbadge em{font-style:normal;font-size:10px;color:#6B7690}
+#home.singing .rbadge{display:none!important}
 `;
 
 function build() {
@@ -1580,8 +1603,8 @@ function build() {
 <div class="sig"><span class="sl">Signal</span><canvas id="h-sig"></canvas></div>
 <div class="stage" id="h-stage">
  <span class="recb" id="h-recb">REC</span>
- <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span></div><div class="side"><canvas id="h-piano"></canvas></div></div>
- <div class="pane p-spec" data-p="spec"><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas></div></div>
+ <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span><button class="rbadge" id="h-rb" data-h="rbsheet" style="display:none"></button></div><div class="side"><canvas id="h-piano"></canvas></div></div>
+ <div class="pane p-spec" data-p="spec"><div class="sgrid"><div class="ax-sig">Signal</div><div class="c-sig"><canvas id="h-sig2"></canvas></div><div class="c-pl">${T('طیف توان', 'Power')}</div><div class="c-kbn" id="h-kbn">–</div><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas><div class="bignote" id="h-bn"><b>–</b><span></span></div></div><div class="c-psdv"><canvas id="h-psdv"></canvas></div><div class="c-kb"><canvas id="h-kb2"></canvas></div></div></div>
  <div class="pane p-psd" data-p="psd"><div class="plot"><canvas id="h-psd"></canvas></div></div>
  <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="plot" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div></div>
 </div>
@@ -1612,17 +1635,18 @@ function build() {
   el.addEventListener('click', onClick);
   el.addEventListener('input', onInput);
   $('#h-file').addEventListener('change', onFile);
-  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => ro.observe($(s)));
+  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => ro.observe($(s)));
   const ce = $('#h-cents'); for (let i = -50; i <= 50; i += 10) { const k = document.createElement('i'); if (!i) k.className = 'c'; k.style.left = (50 + i * 0.94) + '%'; ce.appendChild(k); }
   // piano interactions: tap a key = play it + set target
   $('#h-piano').addEventListener('pointerdown', e => { const cv = e.currentTarget, y = e.offsetY, r = { height: cv.clientHeight }, L = viewRange(); const m = Math.round(L.lo + (1 - y / r.height) * (L.hi - L.lo + 1) - 0.5); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); updTop(); drawStatic(); });
+  $('#h-kb2').addEventListener('pointerdown', e => { const cv = e.currentTarget, span = clamp(Math.round(cv.clientHeight / 22), 12, 30), lo = Math.round(H.center - span / 2), m = Math.round(lo + (1 - e.offsetY / cv.clientHeight) * span - 0.5); H.tg = m; piano(m, ac().currentTime + 0.01, 0.9, 0.5); updTop(); drawStatic(); });
   window.addEventListener('orientationchange', () => setTimeout(() => { sizeAll(); updTop(); }, 300)); window.addEventListener('resize', () => setTimeout(() => { sizeAll(); updTop(); }, 150));
   loop();
 }
 
 /* ---------- canvas helpers ---------- */
 function sizeCv(cv) { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { const keep = cv.id === 'h-spec' && cv.width > 4 ? (() => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; })() : null; cv.width = w; cv.height = h; const g = cv.getContext('2d'); if (cv.id === 'h-spec') { g.fillStyle = '#05050A'; g.fillRect(0, 0, w, h); if (keep) g.drawImage(keep, 0, 0, w, h); } return true; } return false; }
-function sizeAll() { ['#h-sig', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); }
+function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-psd', '#h-ref', '#h-cmplive'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); }
 const dprOf = cv => cv.width / Math.max(1, cv.clientWidth);
 function txt(g, s, x, y, col, size, align, font) { g.fillStyle = col; g.font = (font || '500 ') + size + 'px ' + (font ? 'Vaz, Int, sans-serif' : 'Mono, monospace'); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
 
@@ -1637,7 +1661,7 @@ async function startEngine(kind) {
   const c = ac(); try { await c.resume(); } catch (e) {}
   const n = makeNodes(c); const e = Object.assign({ kind }, n);
   if (kind === 'mic' || kind === 'tab') {
-    const stream = kind === 'tab' ? await getTab() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const stream = kind === 'tab' ? await getTab() : await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }, P.micId ? { deviceId: { exact: P.micId } } : {}) }).catch(er => { if (P.micId) { P.micId = ''; saveP(); return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } throw er; });
     e.stream = stream; e.src = c.createMediaStreamSource(stream); e.src.connect(e.inp);
     try { e.wake = await navigator.wakeLock.request('screen'); } catch (er) {}
   } else if (kind === 'demo') { demoVoice(e); }
@@ -1705,7 +1729,11 @@ function loop(ts) {
     e.an.getFloatTimeDomainData(e.buf); e.an2.getByteFrequencyData(e.fd);
     const r = D.livePitch(e.buf, ac().sampleRate); let pk = 0; for (let i = 0; i < e.buf.length; i++) pk = Math.max(pk, Math.abs(e.buf[i]));
     const midi = r.f0 ? hz2m(r.f0) : NaN;
-    if (!H.hold) { H.hist[H.hpos] = midi; H.amp[H.hpos] = 20 * Math.log10(pk + 1e-6); H.hpos = (H.hpos + 1) % N; }
+    if (!H.hold) { H.hist[H.hpos] = midi; H.amp[H.hpos] = 20 * Math.log10(pk + 1e-6);
+      const nS = Math.min(e.buf.length, Math.round(ac().sampleRate / 60)), st0 = e.buf.length - nS, seg = nS / SUB;
+      for (let q = 0; q < SUB; q++) { let mn = 0, mx = 0; for (let i = Math.floor(st0 + q * seg); i < Math.floor(st0 + (q + 1) * seg); i++) { const v = e.buf[i]; if (v < mn) mn = v; if (v > mx) mx = v; } H.wmin[H.hpos * SUB + q] = mn; H.wmax[H.hpos * SUB + q] = mx; }
+      H.wpk = Math.max(pk, H.wpk * 0.998, 0.02);
+      H.hpos = (H.hpos + 1) % N; }
     // ring 2–4 kHz vs < 1 kHz
     const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
@@ -1714,6 +1742,7 @@ function loop(ts) {
     if (H.sess) sessTick(e, r, midi, ring);
     if (H.sing && H.sing.on) singTick(r, midi);
     if (H.range && H.range.on) rangeTick(r, midi);
+    liveRange(r, midi);
     if (!H.hold) { updRead(r, midi); specCol(e, r.f0); }
     if (!ts || ts - lastT > 30) { lastT = ts || 0; drawFrame(); }
   } else if (H.sing && H.sing.on) singTick({ f0: 0, db: -90 }, NaN);
@@ -1766,20 +1795,53 @@ function drawFrame() {
   drawSignal();
   const v = curViews();
   if (v.includes('pitch')) { drawPitch(); drawPiano(); }
-  if (v.includes('spec')) drawSpecOv();
+  if (v.includes('spec')) { drawSpecOv(); drawSig2(); drawPsdV(); drawBigNote(); drawKb2(); }
   if (v.includes('psd')) drawPSD();
   if (v.includes('cmp')) drawCmp();
 }
-function drawStatic() { if (!H.built) return; drawSignal(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) drawSpecOv(); if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); }
+function drawStatic() { if (!H.built) return; drawSignal(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) { drawSpecOv(); drawSig2(); drawPsdV(); drawBigNote(); drawKb2(); } if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); }
 function curViews() { const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 420 && st.clientWidth >= 640); if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
-function drawSignal() {
-  const cv = $('#h-sig'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, Hh = cv.height, d = dprOf(cv), mid = Hh / 2, head = W * 0.86;
-  g.clearRect(0, 0, W, Hh); g.fillStyle = '#ffffff12'; g.fillRect(0, mid, W, 1);
-  const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#FF3DAA'); gr.addColorStop(0.5, '#4FB8F5'); gr.addColorStop(1, '#FF3DAA'); g.fillStyle = gr;
-  const bw = Math.max(1, (head - 44 * d) / N);
-  const x0 = 44 * d; for (let i = 0; i < N; i++) { const v = H.amp[(H.hpos + i) % N], a = clamp((v + 50) / 50, 0, 1); if (a <= 0.01) continue; const x = x0 + i / N * (head - x0); g.fillRect(x, mid - a * mid * 0.92, bw + 0.5, a * mid * 1.84); }
-  g.fillStyle = '#fff'; g.fillRect(head, 3 * d, 2 * d, Hh - 6 * d);
+
+
+function drawWave(cv, mode) {
+  // Cubase-style: real min/max peaks per column, filled, centre line; newest at the right
+  if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, Hh = cv.height, mid = Hh / 2, d = dprOf(cv);
+  g.clearRect(0, 0, W, Hh); g.fillStyle = '#0A1020'; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = '#ffffff10'; g.fillRect(0, Math.round(Hh * 0.25), W, 1); g.fillRect(0, Math.round(Hh * 0.75), W, 1);
+  let x0 = 0, x1 = W, colW;
+  if (mode === 'spec') { const sc = $('#h-spec'); colW = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)) / SUB; }
+  else { x0 = 46 * d; x1 = W * 0.86; colW = (x1 - x0) / (N * SUB); }
+  const total = Math.min(N * SUB, Math.ceil((x1 - x0) / colW)), gain = 0.8 / Math.max(0.04, H.wpk);
+  const fill = g.createLinearGradient(0, 0, 0, Hh); fill.addColorStop(0, '#9FDCFF'); fill.addColorStop(0.5, '#4FB8F5'); fill.addColorStop(1, '#9FDCFF');
+  g.beginPath(); const top = [], bot = [];
+  for (let k = 0; k < total; k++) { const fi = (H.hpos - 1 - Math.floor(k / SUB) + N) % N, q = SUB - 1 - (k % SUB), mx = H.wmax[fi * SUB + q], mn = H.wmin[fi * SUB + q], x = x1 - (k + 0.5) * colW; top.push([x, mid - clamp(mx * gain, 0, 1) * mid]); bot.push([x, mid - clamp(mn * gain, -1, 0) * mid]); }
+  if (top.length) { g.moveTo(top[0][0], top[0][1]); top.forEach(p => g.lineTo(p[0], p[1])); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath(); g.fillStyle = fill; g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1; g.strokeStyle = '#D6F0FF'; g.lineWidth = Math.max(1, 0.8 * d); g.stroke(); }
+  g.fillStyle = '#4FB8F555'; g.fillRect(0, mid, W, 1);
+  if (mode !== 'spec') { g.fillStyle = '#fff'; g.fillRect(x1, 2 * d, 2 * d, Hh - 4 * d); }
 }
+function drawSig2() { drawWave($('#h-sig2'), 'spec'); }
+function drawPsdV() {
+  const cv = $('#h-psdv'), e = H.eng; if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv);
+  g.clearRect(0, 0, W, HH); g.fillStyle = 'rgba(212,175,90,.10)'; g.fillRect(0, HH - 4000 / FMAX * HH, W, 2000 / FMAX * HH);
+  [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff14'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
+  if (!e) return; const binHz = ac().sampleRate / 4096, nb = Math.min(e.fd.length, Math.round(FMAX / binHz)), X = v => v / 255 * (W - 4 * d);
+  if (!H.hold) for (let k = 0; k < nb; k++) e.peak[k] = Math.max(e.peak[k] * 0.995, e.fd[k]);
+  g.strokeStyle = '#D4AF5A'; g.lineWidth = 1.2 * d; g.beginPath(); for (let k = 0; k < nb; k++) { const y = HH - k / nb * HH; k ? g.lineTo(X(e.peak[k]), y) : g.moveTo(X(e.peak[k]), y); } g.stroke();
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#4FB8F5'); gr.addColorStop(1, '#FF3DAA');
+  g.beginPath(); g.moveTo(0, HH); for (let k = 0; k < nb; k++) g.lineTo(X(e.fd[k]), HH - k / nb * HH); g.lineTo(0, 0); g.closePath(); g.globalAlpha = 0.85; g.fillStyle = gr; g.fill(); g.globalAlpha = 1;
+}
+
+function kbRange() { const P0 = P.range, c = P0 ? (P0.lo + P0.hi) / 2 : H.center; const lo = 12 * Math.floor((c - 14) / 12); return { lo, hi: lo + 35 }; }
+function drawKb2() {
+  const cv = $('#h-kb2'); if (!cv || !cv.width) return; const span = clamp(Math.round(cv.clientHeight / 22), 12, 30), lo = Math.round(H.center - span / 2);
+  drawPiano(cv, { lo, hi: lo + span - 1 });
+  const n = $('#h-kbn'), cm = H.eng && H.m.f0 ? Math.round(H.m.midi) : null; if (n) n.textContent = cm != null ? mName(cm) : '–';
+}
+function drawBigNote() {
+  const el = $('#h-bn'); if (!el) return; const f = H.eng && H.m.f0;
+  if (f) { el.classList.remove('off'); el.querySelector('b').textContent = D.note(f).name; el.querySelector('span').textContent = Math.round(f) + ' Hz'; } else el.classList.add('off');
+}
+function drawSignal() { drawWave($('#h-sig'), 'main'); }
 function drawPitch() {
   const cv = $('#h-pitch'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv), L = viewRange(), rows = L.hi - L.lo + 1;
   const Y = m => HH - (m - L.lo + 0.5) / rows * HH;
@@ -1798,8 +1860,8 @@ function drawPitch() {
     tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; }
   else tag.style.display = 'none';
 }
-function drawPiano() {
-  const cv = $('#h-piano'); if (!cv || !cv.width) return; const q = cv.getContext('2d'), Wd = cv.width, Hd = cv.height, d = dprOf(cv), L = viewRange(), rows = L.hi - L.lo + 1, s = Hd / rows;
+function drawPiano(cv0, L0) {
+  const cv = cv0 || $('#h-piano'); if (!cv || !cv.width) return; const q = cv.getContext('2d'), Wd = cv.width, Hd = cv.height, d = dprOf(cv), L = L0 || viewRange(), rows = L.hi - L.lo + 1, s = Hd / rows;
   const top = m => Hd - (m - L.lo + 1) * s, bot = m => top(m) + s;
   const cm = H.m.f0 && H.eng ? Math.round(H.m.midi) : (H.sing && H.sing.on ? H.sing.curM : null), tg = H.sing && H.sing.on ? H.sing.curM : H.tg;
   q.fillStyle = '#05050A'; q.fillRect(0, 0, Wd, Hd);
@@ -1822,13 +1884,13 @@ function specCol(e, f0) {
   for (let y = 0; y < HH; y++) { const f = (1 - (y + 0.5) / HH) * FMAX, v = e.fd[Math.min(e.fd.length - 1, Math.round(f / binHz))]; for (let x = 0; x < step; x++) { const k = (y * step + x) * 4; col.data[k] = LUT[v * 3]; col.data[k + 1] = LUT[v * 3 + 1]; col.data[k + 2] = LUT[v * 3 + 2]; col.data[k + 3] = 255; } }
   g.putImageData(col, W - step, 0);
 }
-function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = '<em>kHz</em>' + [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(9, (1 - f / FMAX) * h)}px">${f / 1000}</span>`).join(''); }
+function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = [1000, 2000, 3000, 4000, 5000].map(f => `<span style="top:${(1 - f / FMAX) * h}px">${f / 1000} <small>kHz</small></span>`).join(''); }
 function drawSpecOv() {
   const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
   [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff16'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
   if (P.ov) { const sc = $('#h-spec'), step = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), n = Math.min(N, Math.floor(W / step)); g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false;
     for (let k = 0; k < n; k++) { const v = H.hist[(H.hpos - 1 - k + N) % N], x = W - (k + 0.5) * step; if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
-  const f0 = H.m.f0; if (f0 && H.eng) { const y = HH - f0 / FMAX * HH; txt(g, Math.round(f0) + ' Hz · ' + D.note(f0).name, W - 8 * d, Math.max(14 * d, y - 8 * d), '#EAF2FA', 11 * d, 'right'); }
+  const f0 = H.m.f0; if (f0 && H.eng) { const y = HH - f0 / FMAX * HH, lbl = D.note(f0).name; g.font = '700 ' + 13 * d + 'px Mono, monospace'; const tw = g.measureText(lbl).width + 12 * d; g.fillStyle = '#4FB8F5'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); g.roundRect ? g.roundRect(W - tw - 4 * d, y - 10 * d, tw, 20 * d, 6 * d) : g.rect(W - tw - 4 * d, y - 10 * d, tw, 20 * d); g.fill(); g.shadowBlur = 0; g.fillStyle = '#05050A'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(lbl, W - 10 * d, y + d); g.textBaseline = 'alphabetic'; }
 }
 function drawPSD() {
   const cv = $('#h-psd'), e = H.eng; if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
@@ -2026,7 +2088,8 @@ function rangeTick(r, midi) {
   const sorted = g.v.slice().sort((a, b) => a - b), q = g.step === 'lo' ? sorted[Math.floor(sorted.length * 0.1)] : sorted[Math.floor(sorted.length * 0.9)];
   g.cur = Math.round(q); const el = $('#h-rngv'); if (el) el.textContent = mName(q); const mt = $('#h-rngm'); if (mt) mt.style.width = clamp(g.v.length / 120 * 100, 0, 100) + '%';
 }
-const voiceType = (lo, hi) => { const mid = (lo + hi) / 2; return mid < 50 ? T('باس', 'Bass') : mid < 53 ? T('باریتون', 'Baritone') : mid < 57 ? T('تنور', 'Tenor') : mid < 61 ? T('آلتو', 'Alto') : mid < 64 ? T('مزوسوپرانو', 'Mezzo-soprano') : T('سوپرانو', 'Soprano'); };
+const VTYPES = [['باس', 'Bass', 40, 64, 'm'], ['باریتون', 'Baritone', 45, 69, 'm'], ['تنور', 'Tenor', 48, 72, 'm'], ['کانترتنور', 'Countertenor', 52, 76, 'm'], ['کنترآلتو', 'Contralto', 53, 77, 'f'], ['مزوسوپرانو', 'Mezzo-soprano', 57, 81, 'f'], ['سوپرانو', 'Soprano', 60, 84, 'f']];
+const voiceType = (lo, hi) => { const mid = (lo + hi) / 2; let best = VTYPES[0], bd = 99; VTYPES.forEach(v => { const dd = Math.abs((v[2] + v[3]) / 2 - mid); if (dd < bd) { bd = dd; best = v; } }); return T(best[0], best[1]); };
 
 /* ---------- sheets ---------- */
 function openSheet(html, name) { const sh = $('#h-sheet'); sh.innerHTML = '<div class="grab"></div>' + html; sh.classList.add('on'); $('#h-ovl').classList.add('on'); sh.scrollTop = 0; H.sheet = name; }
@@ -2079,12 +2142,34 @@ function rangeSheet(step) {
 <button class="big gh" data-h="rngman">${T('تنظیم دستی', 'Set manually')}</button>`, 'range');
   if (!H.eng || H.eng.kind === 'play') { if (licOK()) needLive(); else { startEngine('demo'); } }
 }
+
+function liveRange(r, midi) {
+  const L = H.lr || (H.lr = { lo: Infinity, hi: -Infinity, m: null, n: 0, k: 0 });
+  if (!r.f0 || (r.clarity || 0) < 0.85 || !H.eng || H.eng.kind === 'play') { L.n = 0; return; }
+  const m = Math.round(midi); if (m === L.m) L.n++; else { L.m = m; L.n = 1; }
+  if (L.n === 18) { let ch = false; if (m < L.lo) { L.lo = m; ch = true; } if (m > L.hi) { L.hi = m; ch = true; } if (ch) updRangeBadge(); }
+}
+function updRangeBadge() {
+  const b = $('#h-rb'), L = H.lr; if (!b) return; if (!L || !(L.hi - L.lo >= 3)) { b.style.display = 'none'; return; }
+  b.style.display = ''; b.innerHTML = `<span>${T('تشخیص', 'Detected')}</span><b>${L.hi - L.lo >= 12 ? voiceType(L.lo, L.hi) : T('در حال تشخیص…', 'detecting…')}</b><i>${mName(L.lo)} – ${mName(L.hi)}</i><em>${faN(L.hi - L.lo)} ${T('نیم‌پرده', 'st')}</em>`;
+}
+function rbSheet() {
+  const L = H.lr; if (!L || !(L.hi - L.lo >= 3)) return;
+  openSheet(`<div class="sh"><b>${T('تشخیص محدوده', 'Range detection')}</b><span>${mName(L.lo)} – ${mName(L.hi)}</span></div>
+<p class="note">${T('اپ هر نتی را که دست‌کم ۰٫۳ ثانیه پایدار و شفاف خوانده شود ثبت می‌کند و پایین‌ترین و بالاترین آن‌ها را نشان می‌دهد. نوع صدا از روی محدوده <b>حدودی</b> است؛ رنگ صدا و تسیتورا را مربی تعیین می‌کند.', 'The app records every note held steady and clear for at least 0.3 s and shows the lowest and highest. Voice type from range alone is <b>approximate</b>; timbre and tessitura are the coach’s call.')}</p>
+<div class="rng">${mName(L.lo)} – ${mName(L.hi)}${L.hi - L.lo >= 12 ? ' · ' + voiceType(L.lo, L.hi) : ''}</div>${L.hi - L.lo < 12 ? `<p class="note">${T('برای تشخیص نوع صدا، دست‌کم یک اکتاو بخوانید: پایین‌ترین و بالاترین نت راحتتان را چند لحظه نگه دارید.', 'Sing at least an octave for a voice-type guess: hold your lowest and highest comfortable notes.')}</p>` : ''}
+<button class="big" data-h="rbsave">${T('ذخیره به‌عنوان محدوده‌ی من (برای تمرین‌ها)', 'Save as my range (for exercises)')}</button>
+<button class="big gh" data-h="rbreset">${T('شروع دوباره‌ی تشخیص', 'Restart detection')}</button>`, 'rb');
+}
 function rangeManual() {
   const r = P.range || { lo: 45, hi: 64 };
   openSheet(`<div class="sh"><b>${T('محدوده‌ی صدا', 'Vocal range')}</b><span>${voiceType(r.lo, r.hi)}</span></div>
 <div class="grp"><h4>${T('پایین‌ترین نت', 'Lowest')}</h4><div class="stepper"><button data-h="rngadj" data-v="lo:-1">−</button><b>${mName(r.lo)}</b><button data-h="rngadj" data-v="lo:1">+</button></div></div>
 <div class="grp"><h4>${T('بالاترین نت', 'Highest')}</h4><div class="stepper"><button data-h="rngadj" data-v="hi:-1">−</button><b>${mName(r.hi)}</b><button data-h="rngadj" data-v="hi:1">+</button></div></div>
-<div class="hrow" style="margin-top:8px">${[['باس', 'Bass', 40, 60], ['باریتون', 'Baritone', 43, 64], ['تنور', 'Tenor', 48, 67], ['آلتو', 'Alto', 53, 74], ['سوپرانو', 'Soprano', 60, 81]].map(([f, e, a, b]) => `<button class="pl" data-h="rngset" data-v="${a}:${b}">${T(f, e)}</button>`).join('')}</div>
+<div class="grp"><h4>${T('آقایان', 'Men')}</h4><div class="hrow">${VTYPES.filter(v => v[4] === 'm').map(v => `<button class="pl ${r.lo === v[2] && r.hi === v[3] ? 'on' : ''}" data-h="rngset" data-v="${v[2]}:${v[3]}">${T(v[0], v[1])} <small style="direction:ltr;display:inline-block;color:#6B7690">${mName(v[2])}–${mName(v[3])}</small></button>`).join('')}</div></div>
+<div class="grp"><h4>${T('خانم‌ها', 'Women')}</h4><div class="hrow">${VTYPES.filter(v => v[4] === 'f').map(v => `<button class="pl ${r.lo === v[2] && r.hi === v[3] ? 'on' : ''}" data-h="rngset" data-v="${v[2]}:${v[3]}">${T(v[0], v[1])} <small style="direction:ltr;display:inline-block;color:#6B7690">${mName(v[2])}–${mName(v[3])}</small></button>`).join('')}</div></div>
+<p class="note">${T('این محدوده برای «تمرین بخوان» استفاده می‌شود: تمرین از پایین‌ترین نت شروع می‌شود و نیم‌پرده‌به‌نیم‌پرده تا جایی بالا می‌رود که بالاترین نت تمرین از «بالاترین نت» شما رد نشود. بهترین راه: «تشخیص با خواندن»، یا در نمای پیچ آزاد بخوانید تا اپ خودش محدوده را تشخیص دهد.', 'Used by Sing exercises: they start at your lowest note and move up by semitones until the top note reaches your highest note. Best: detect by singing, or sing freely in the Pitch view and the app will detect it.')}</p>
+<button class="pl" data-h="rangesheet">🎤 ${T('تشخیص با خواندن', 'Detect by singing')}</button>
 <button class="big" data-h="close">${T('تأیید', 'Done')}</button>`, 'rangem');
 }
 function buildSheet() {
@@ -2129,6 +2214,7 @@ function updTop() {
   const live = !!e; $('#h-playico').innerHTML = live ? '<span class="sq"></span>' : '<span class="tri"></span>'; $('#h-playlbl').textContent = live ? T('توقف', 'Stop') : T('پخش', 'Play');
   $('#h-playbtn').classList.toggle('on', live);
   const v = curViews(); document.querySelectorAll('#home .pane').forEach(p => p.classList.toggle('on', v.includes(p.dataset.p)));
+  $('#home').classList.toggle('vspec', v.includes('spec'));
   const dm = $('#h-demo'), demo = e && e.kind === 'demo', lic = licOK();
   dm.classList.toggle('show', !lic || demo);
   $('#h-demotx').innerHTML = demo ? T('<b>صدای نمونه</b> · نمایشی', '<b>Sample voice</b> · demo') : T('<b>نسخه‌ی نمایشی</b>', '<b>Demo</b>');
@@ -2142,6 +2228,7 @@ function toolsSheet() {
   const sw = (act, on, t1, t2) => `<button class="tg2" data-h="${act}" style="width:100%;text-align:right"><span>${t1}${t2 ? `<small>${t2}</small>` : ''}</span><span class="sw ${on ? 'on' : ''}"></span></button>`;
   openSheet(`<div class="sh"><b>${T('نوار ابزار', 'Tools')}</b><span>FVT</span></div>
 <div class="grp"><h4>${T('منبع صدا', 'Input')}</h4><div class="seg"><button class="${P.src !== 'tab' ? 'on' : ''}" data-h="srcset" data-v="mic">🎤 ${T('میکروفون', 'Microphone')}</button><button class="${P.src === 'tab' ? 'on' : ''}" data-h="srcset" data-v="tab">🖥 ${T('کلاس گوگل میت', 'Google Meet class')}</button></div></div>
+<div class="grp" id="h-mics"><h4>${T('کدام میکروفون؟', 'Which microphone?')}</h4><p class="note">${T('در حال خواندن فهرست…', 'Loading…')}</p></div>
 <div class="grp"><h4>${T('گام', 'Key')}</h4><button class="pl" data-h="keysheet" style="direction:ltr">${NN[P.root]} ${P.scale === 'major' ? 'Major' : P.scale === 'minor' ? 'Minor' : 'Chromatic'} ›</button></div>
 <div class="grp"><h4>${T('نمایش', 'Display')}</h4>
 ${sw('board', H.board, T('حالت تابلو', 'Board mode'), T('فقط نمودار، با بیشترین اندازه', 'Graph only, largest size'))}
@@ -2152,6 +2239,14 @@ ${sw('sigt', P.sig !== false, T('خط سیگنال', 'Signal strip'))}
 ${sw('split', P.split, T('دو نما در حالت افقی', 'Two views in landscape'))}
 ${Number.isFinite(H.tg) ? `<button class="tg2" data-h="tgclr" style="width:100%;text-align:right"><span>${T('پاک کردن نت هدف', 'Clear target note')} <b style="color:#D4AF5A">${mName(H.tg)}</b></span><span>◎</span></button>` : `<p class="note">${T('برای تعیین نت هدف، روی یک کلاویه‌ی پیانو بزنید.', 'Tap a piano key to set a target note.')}</p>`}</div>
 <div class="grp"><h4>${T('بیشتر', 'More')}</h4><div class="hrow"><button class="pl" data-h="fs">⛶ ${T('تمام‌صفحه', 'Full screen')}</button><button class="pl" data-h="go" data-v="settings">${T('زمان ضبط · رنگ‌ها · نشانگرها', 'Rec time · colours · markers')}</button><button class="pl" data-h="lang">${T('English', 'فارسی')}</button></div></div>`, 'tools');
+  fillMics();
+}
+async function fillMics() {
+  const box = document.getElementById('h-mics'); if (!box) return; let list = [];
+  try { list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch (e) {}
+  const named = list.some(d => d.label);
+  box.innerHTML = `<h4>${T('کدام میکروفون؟', 'Which microphone?')}</h4>` + (list.length ? `<div class="hrow">${[{ deviceId: '', label: T('پیش‌فرض دستگاه', 'Device default') }].concat(list.filter(d => d.deviceId && d.deviceId !== 'default')).map((d, i) => `<button class="pl ${(P.micId || '') === d.deviceId ? 'on' : ''}" data-h="micset" data-v="${esc(d.deviceId)}">🎤 ${esc(d.label || T('میکروفون ', 'Mic ') + i)}</button>`).join('')}</div>` : '') +
+    `<p class="note">${named ? '' : T('برای دیدن اسم میکروفون‌ها، یک بار ● را بزنید و اجازه‌ی میکروفون را بدهید. ', 'Tap ● once and allow the microphone to see device names. ')}${T('روی کامپیوتر می‌توانید میکروفون USB یا کارت صدا را انتخاب کنید؛ دقت جیتر، شیمر و HNR خیلی بهتر می‌شود.', 'On a computer pick a USB mic or audio interface for much better jitter/shimmer/HNR accuracy.')}${H.eng && H.eng.kind === 'mic' ? ' · ' + Math.round(ac().sampleRate / 100) / 10 + ' kHz' : ''}</p>`;
 }
 function viewSheet() {
   openSheet(`<div class="sh"><b>${T('نما', 'View')}</b></div>${Object.keys(VIEWS).map(k => it('view', VIEWS[k][0], T(VIEWS[k][1], VIEWS[k][2]), { pitch: T('خطوط نت، پیانو و هرتز', 'Note lines, piano and Hz'), spec: T('هارمونیک‌ها تا ۵ کیلوهرتز', 'Harmonics up to 5 kHz'), psd: T('قله‌ها و ناحیه‌ی درخشش', 'Peaks and ring zone'), cmp: T('بالا نمونه‌ی مربی، پایین صدای شما', 'Coach above, you below') }[k], `data-v="${k}"`, P.view === k ? 'hi' : '')).join('')}`, 'view');
@@ -2246,6 +2341,7 @@ async function onClick(ev) {
     case 'view': setView(v); closeSheet(); break;
     case 'viewsheet': viewSheet(); break;
     case 'tools': toolsSheet(); break;
+    case 'micset': P.micId = v; P.src = 'mic'; saveP(); if (H.eng && H.eng.kind === 'mic') { stopEngine(); needLive(); } toolsSheet(); toast(T('میکروفون انتخاب شد.', 'Microphone selected.')); break;
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
@@ -2293,6 +2389,9 @@ async function onClick(ev) {
     case 'rangesheet': rangeSheet('lo'); break;
     case 'rngnext': { const g = H.range; if (v === 'lo') { H.rlo = g && g.cur; rangeSheet('hi'); } else { const lo = H.rlo, hi = g && g.cur; if (Number.isFinite(lo) && Number.isFinite(hi) && hi - lo >= 5) { P.range = { lo, hi }; saveP(); toast(T('محدوده: ', 'Range: ') + mName(lo) + ' – ' + mName(hi) + ' (' + voiceType(lo, hi) + ')', 6000); singSheet(); } else { toast(T('صدا به‌اندازه‌ی کافی شنیده نشد؛ دوباره امتحان کنید یا دستی تنظیم کنید.', 'Not enough voice heard; try again or set it manually.'), 5000); rangeSheet('lo'); } } break; }
     case 'rngman': rangeManual(); break;
+    case 'rbsheet': rbSheet(); break;
+    case 'rbsave': { const L = H.lr; if (L && L.hi - L.lo >= 5) { P.range = { lo: L.lo, hi: L.hi }; saveP(); toast(T('محدوده ذخیره شد: ', 'Range saved: ') + mName(L.lo) + ' – ' + mName(L.hi), 5000); } else toast(T('محدوده هنوز کوتاه است؛ بیشتر بخوانید.', 'Range still too short; sing more.')); closeSheet(); break; }
+    case 'rbreset': H.lr = null; updRangeBadge(); closeSheet(); break;
     case 'rngadj': { const [k, d] = v.split(':'); P.range = P.range || { lo: 45, hi: 64 }; P.range[k] = clamp(P.range[k] + +d, 28, 96); if (P.range.hi - P.range.lo < 5) P.range[k] -= +d; saveP(); rangeManual(); break; }
     case 'rngset': { const [lo, hi] = v.split(':').map(Number); P.range = { lo, hi }; saveP(); rangeManual(); break; }
     case 'buildsheet': buildSheet(); break;
@@ -2314,9 +2413,27 @@ async function onClick(ev) {
 function onInput(ev) { if (ev.target.id === 'h-bname' && H.build) H.build.name = ev.target.value; }
 function rebuild() { const el = $('#home'); if (el) el.remove(); H.built = false; build(); updTop(); }
 
+function buildSide() {
+  if (document.getElementById('side')) return; const hd = document.querySelector('header.top'), mv = document.getElementById('view'); if (!hd || !mv) return;
+  const st = document.createElement('style'); st.textContent = `
+#side{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;padding:6px 8px 8px;background:radial-gradient(120% 140% at 30% 0%,#1B2133 0%,#10141F 45%,#0A0D15 100%)}
+body.home #side{display:none}
+#side>header.top{position:static;border:0;background:none;backdrop-filter:none;padding:2px 4px}
+#side>header.top .logo{font:900 18px Unb,Int,sans-serif;background:linear-gradient(180deg,#F3D98A,#B8893A);-webkit-background-clip:text;background-clip:text;color:transparent}
+#side>header.top .homebtn,#side>header.top .lang{background:linear-gradient(180deg,#232A3D,#151A27);border:1px solid #2E3750;border-radius:11px;box-shadow:0 2px 0 #05070C,inset 0 1px 0 #ffffff18;color:#C9D3E0;min-width:40px;height:36px;padding:0 10px}
+#side>header.top .homebtn{font:600 15px Vaz,Int,sans-serif}
+#side>main#view{overflow:auto;-webkit-overflow-scrolling:touch;background:#050509;border:1px solid #2A3350;border-radius:14px;box-shadow:inset 0 8px 24px #000a,0 0 0 3px #0B0E16,0 0 0 4px #ffffff10;padding:14px 16px 24px}
+#side>main#view>*{max-width:1100px;margin-inline:auto}
+@media (orientation:portrait){#side{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left}}
+@media print{#side{position:static;display:block;transform:none;background:#fff;padding:0}#side>main#view{overflow:visible;border:0;box-shadow:none;background:#fff}}
+`; document.head.appendChild(st);
+  const w = document.createElement('div'); w.id = 'side'; hd.parentNode.insertBefore(w, hd); w.appendChild(hd); w.appendChild(mv);
+  const hb = document.getElementById('homebtn'); if (hb) hb.textContent = '‹ ' + T('صفحه‌ی اصلی', 'Home');
+  const _st = window.scrollTo.bind(window); window.scrollTo = function (x, y) { try { _st(x, y); } catch (e) {} const v = document.getElementById('view'); if (v) { if (typeof x === 'object' && x) v.scrollTop = x.top || 0; else if (typeof y === 'number') v.scrollTop = y; } };
+}
 window.FVTHOME = {
-  show() { build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
-  hide() { if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
+  show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
+  hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
 };
 })();
