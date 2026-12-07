@@ -1636,7 +1636,7 @@ const CSS = `
 #home .rbadge b{font:900 14px/1.5 Est,Vaz,Int,sans-serif;color:#D4AF5A}#home .rbadge i{font:500 12px Mono,monospace;font-style:normal;color:#EAF2FA;direction:ltr;unicode-bidi:isolate}#home .rbadge em{font-style:normal;font-size:10px;color:#6B7690}
 #home.singing .rbadge{display:none!important}
 #home .rbadge span,#home .rbadge b{white-space:nowrap}
-@media (max-width:600px){#home .rbadge span,#home .rbadge em{display:none}}
+@media (max-width:600px),(max-height:430px){#home .rbadge span,#home .rbadge em{display:none}#home .rbadge{padding:1px 8px!important;top:4px!important}}
 
 #home .cmpseg{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;border:1px solid #2A3350;border-radius:10px;overflow:hidden;background:#05050Acc;direction:rtl}
 #home .cmpseg button{font:700 11px/1.5 Vaz,Int,sans-serif!important;padding:3px 10px!important;color:#8A93A6}
@@ -1738,8 +1738,10 @@ const CSS = `
 @media (max-width:640px){#home .hb-logo .hb-by{display:none}}
 #home .ovw{height:16px;flex:none;position:relative;border-top:1px solid #2A3350;background:#0A0D15}#home .ovw canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .p-spec .ovs{position:absolute;left:0;right:0;bottom:16px;height:14px;display:none;z-index:2;border-top:0;opacity:.9}
-#home .srlive{position:absolute;top:8px;right:8px;z-index:4;display:none;background:#FF3DAA;color:#fff!important;font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:3px 12px!important;border-radius:10px}
-#home.srev .p-spec .ovs,#home.srev .srlive{display:block}
+#home .srlive{position:absolute;top:8px;right:8px;display:none!important;z-index:4;display:none;background:#FF3DAA;color:#fff!important;font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:3px 12px!important;border-radius:10px}
+#home.srev .p-spec .ovs{display:block}#home.srev .p-spec .srlive{display:block!important}
+#home .p-pitch .ovp{position:absolute;left:0;right:0;bottom:16px;height:14px;display:none;z-index:2;border-top:0;opacity:.9}
+#home.prev .p-pitch .ovp{display:block}#home.prev .p-pitch .prlive{display:block!important}#home.prev .p-pitch .rbadge{display:none!important}
 #home .stabs{position:sticky;bottom:-16px;z-index:3;margin:10px -14px -16px;display:flex;background:#141A28;border-top:1px solid #2A3248}
 #home .stabs button{flex:1;padding:5px 0 7px!important;font:600 11px/1.4 Vaz,Int,sans-serif!important;color:#7A849A!important;display:flex;flex-direction:column;align-items:center;gap:0}
 #home .stabs button i{font-style:normal;font-size:15px;line-height:1.3}
@@ -1795,7 +1797,7 @@ function build() {
 <div class="sig"><span class="sl">Signal</span><canvas id="h-sig"></canvas></div>
 <div class="stage" id="h-stage">
  <span class="recb" id="h-recb">REC</span>
- <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span><button class="rbadge" id="h-rb" data-h="rbsheet" style="display:none"></button></div><div class="side"><canvas id="h-piano"></canvas></div></div>
+ <div class="pane p-pitch" data-p="pitch"><div class="plot"><canvas id="h-pitch"></canvas><span class="tag" id="h-tag"></span><button class="rbadge" id="h-rb" data-h="rbsheet" style="display:none"></button><div class="ovw ovp" id="h-ovp"><canvas id="h-ovpc"></canvas></div><button class="srlive prlive" data-h="prlive">● ${T('زنده', 'Live')}</button></div><div class="side"><canvas id="h-piano"></canvas></div></div>
  <div class="pane p-spec" data-p="spec"><div class="sgrid"><div class="ax-sig">Signal</div><div class="c-sig"><canvas id="h-sig2"></canvas></div><div class="c-pl">${T('طیف توان', 'Power')}</div><div class="c-kbn" id="h-kbn">–</div><div class="side axis" id="h-axis"></div><div class="plot"><canvas id="h-spec"></canvas><canvas id="h-specov"></canvas><div class="bignote" id="h-bn"><b>–</b><span></span></div><div class="ovw ovs" id="h-ovs"><canvas id="h-ovsc"></canvas></div><button class="srlive" data-h="srlive">● ${T('زنده', 'Live')}</button></div><div class="c-psdv"><canvas id="h-psdv"></canvas></div><div class="c-kb"><canvas id="h-kb2"></canvas></div></div></div>
  <div class="pane p-cmp" data-p="cmp" style="flex-direction:column"><div class="cmpseg"><button data-h="cmpsingle" id="h-cs1">▭ ${T('تک', 'Single')}</button><button data-h="cmptg" data-v="top" id="h-cs2">▲ ${T('بالا', 'Upper')}</button><button data-h="cmptg" data-v="bot" id="h-cs3">▼ ${T('پایین', 'Lower')}</button></div><div class="plot cp-top" style="border-bottom:2px solid #D4AF5A"><canvas id="h-ref"></canvas><span class="lab" style="top:6px" id="h-reflab"></span><div class="msg" id="h-refmsg"></div></div><div class="plot cp-bot"><canvas id="h-cmplive"></canvas><span class="lab" style="top:6px;border-color:#4FB8F5" id="h-cmplab"></span></div><div class="ovw" id="h-ovc"><canvas id="h-ovcc"></canvas></div></div>
 </div>
@@ -1816,12 +1818,15 @@ function build() {
   el.addEventListener('click', onClick);
   el.addEventListener('input', onInput);
   $('#h-file').addEventListener('change', onFile);
-  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive', '#h-ovcc', '#h-ovsc'].forEach(s => ro.observe($(s)));
+  const ro = new ResizeObserver(() => sizeAll()); ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive', '#h-ovcc', '#h-ovsc', '#h-ovpc'].forEach(s => ro.observe($(s)));
   const ce = $('#h-cents'); for (let i = -50; i <= 50; i += 10) { const k = document.createElement('i'); if (!i) k.className = 'c'; k.style.left = (50 + i * 0.94) + '%'; ce.appendChild(k); }
   // piano interactions: tap a key = play it + set target
   pianoTouch($('#h-piano'), cv => viewRange());
   zoomPan($('#h-ref'), 'cmp', cmpFull, () => !H.sess); zoomPan($('#h-cmplive'), 'cmp', cmpFull, () => !H.sess && !!H.cmpBot); ovwTouch($('#h-ovcc'), 'cmp', cmpFull, () => !H.sess);
-  zoomPan($('#h-specov'), 'spec', specFull, () => !!H.srev); ovwTouch($('#h-ovsc'), 'spec', specFull, () => !!H.srev);
+  $('#h-specov').addEventListener('pointerdown', () => { if (!H.srev && H.specTake && !H.sess) { setSrev(true); drawStatic(); toast(T('مرور آخرین ضبط · برای برگشت «● زنده» را بزنید', 'Reviewing the last take · tap ● Live to go back')); } }, true);
+  zoomPan($('#h-specov'), 'spec', specFull, () => !!H.srev);
+  $('#h-pitch').addEventListener('pointerdown', () => { if (!H.prev && H.ptake && !H.sess && !(H.sing && H.sing.on)) { setPrev(true); drawStatic(); toast(T('مرور آخرین ضبط · برای برگشت «● زنده» را بزنید', 'Reviewing the last take · tap ● Live to go back')); } }, true);
+  zoomPan($('#h-pitch'), 'pitch', pitchFull, () => !!H.prev && !(H.sing && H.sing.on)); ovwTouch($('#h-ovpc'), 'pitch', pitchFull, () => !!H.prev); ovwTouch($('#h-ovsc'), 'spec', specFull, () => !!H.srev);
   pianoTouch($('#h-kb2'), cv => { const span = clamp(Math.round(cv.clientHeight / 22), 12, 30), lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 }; });
   window.addEventListener('orientationchange', () => setTimeout(() => { sizeAll(); updTop(); }, 300)); window.addEventListener('resize', () => setTimeout(() => { sizeAll(); updTop(); }, 150));
   loop();
@@ -1834,7 +1839,7 @@ function fitKeys() {
   document.querySelectorAll('#home .key').forEach(b => { const k = b.querySelector('.kl'); if (!k || !b.clientWidth) return; k.style.fontSize = ''; let f = parseFloat(getComputedStyle(k).fontSize) || 12; let n = 0; while (k.scrollWidth > k.clientWidth + 1 && f > 7 && n++ < 30) { f -= 0.5; k.style.fontSize = f + 'px'; } });
   document.querySelectorAll('#home .rbox dt, #home .rbox dd').forEach(x => { x.style.fontSize = ''; });
 }
-function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive', '#h-ovcc', '#h-ovsc'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); fitKeys(); }
+function sizeAll() { ['#h-sig', '#h-sig2', '#h-psdv', '#h-kb2', '#h-pitch', '#h-piano', '#h-spec', '#h-specov', '#h-ref', '#h-cmplive', '#h-ovcc', '#h-ovsc', '#h-ovpc'].forEach(s => { const c = $(s); c && sizeCv(c); }); drawAxis(); drawStatic(); fitKeys(); }
 const dprOf = cv => cv.width / Math.max(1, cv.clientWidth);
 function txt(g, s, x, y, col, size, align, font) { g.fillStyle = col; g.font = (font || '500 ') + size + 'px ' + (font ? 'Vaz, Int, sans-serif' : 'Mono, monospace'); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
 
@@ -1922,7 +1927,7 @@ function loop(ts) {
       const nS = Math.min(e.buf.length, Math.round(ac().sampleRate / 60)), st0 = e.buf.length - nS, seg = nS / SUB;
       for (let q = 0; q < SUB; q++) { let mn = 0, mx = 0; for (let i = Math.floor(st0 + q * seg); i < Math.floor(st0 + (q + 1) * seg); i++) { const v = e.buf[i]; if (v < mn) mn = v; if (v > mx) mx = v; } H.wmin[H.hpos * SUB + q] = mn; H.wmax[H.hpos * SUB + q] = mx; }
       H.wpk = Math.max(pk, H.wpk * 0.998, 0.02);
-      H.hpos = (H.hpos + 1) % N; }
+      H.hpos = (H.hpos + 1) % N; H.fc = (H.fc || 0) + 1; }
     // ring 2–4 kHz vs < 1 kHz
     const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
@@ -2016,7 +2021,7 @@ function drawFrame() {
   if (v.includes('cmp')) drawCmp();
 }
 function drawStatic() { if (!H.built) return; drawSignal(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) { drawSpecOv(); drawSig2(); drawPsdV(); drawBigNote(); drawKb2(); } if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); }
-function curViews() { if (!VIEWS[P.view]) P.view = 'spec'; const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 420 && st.clientWidth >= 640); if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
+function curViews() { if (!VIEWS[P.view]) P.view = 'spec'; const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 200 && st.clientWidth >= 480); /* two views also on phones (Ali, 2026-12-07) */ if (H.sing && H.sing.on) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; return [P.view]; }
 
 
 function drawWave(cv, mode) {
@@ -2024,18 +2029,22 @@ function drawWave(cv, mode) {
   if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, Hh = cv.height, mid = Hh / 2, d = dprOf(cv);
   g.clearRect(0, 0, W, Hh); g.fillStyle = '#0A1020'; g.fillRect(0, 0, W, Hh);
   g.fillStyle = '#ffffff10'; g.fillRect(0, Math.round(Hh * 0.25), W, 1); g.fillRect(0, Math.round(Hh * 0.75), W, 1);
-  let x0 = 0, x1 = W, colW;
-  if (mode === 'spec') { const sc = $('#h-spec'); colW = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)) / SUB; }
-  else { const pc = $('#h-pitch'), pr = pc && pc.clientWidth ? pc.getBoundingClientRect() : null, sr = cv.getBoundingClientRect();
-    if (pr && pr.width > 50) { x0 = (pr.left - sr.left) * d; x1 = x0 + pr.width * 0.86 * d; colW = (x1 - x0) / ((N - 1) * SUB); }
-    else { x0 = 46 * d; x1 = W * 0.86; colW = (x1 - x0) / (N * SUB); } }
-  const total = Math.min(N * SUB, Math.ceil((x1 - x0) / colW)), gain = 0.8 / Math.max(0.04, H.wpk);
-  const fill = g.createLinearGradient(0, 0, 0, Hh); fill.addColorStop(0, '#9FDCFF'); fill.addColorStop(0.5, '#4FB8F5'); fill.addColorStop(1, '#9FDCFF');
-  g.beginPath(); const top = [], bot = [];
-  for (let k = 0; k < total; k++) { const fi = (H.hpos - 1 - Math.floor(k / SUB) + N) % N, q = SUB - 1 - (k % SUB), mx = H.wmax[fi * SUB + q], mn = H.wmin[fi * SUB + q], x = x1 - (k + 0.5) * colW; top.push([x, mid - clamp(mx * gain, 0, 1) * mid]); bot.push([x, mid - clamp(mn * gain, -1, 0) * mid]); }
-  if (top.length) { g.moveTo(top[0][0], top[0][1]); top.forEach(p => g.lineTo(p[0], p[1])); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath(); g.fillStyle = fill; g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1; g.strokeStyle = '#D6F0FF'; g.lineWidth = Math.max(1, 0.8 * d); g.stroke(); }
+  let x0 = 0, colW, slots, gap, slotOf;
+  if (mode === 'spec') { slots = N; colW = W / N / SUB; gap = Math.round(N * 0.03); slotOf = a => (H.hpos - 1 - a + 2 * N) % N; }
+  else { const pc = $('#h-pitch'), pr = pc && pc.clientWidth ? pc.getBoundingClientRect() : null, sr = cv.getBoundingClientRect(); let wid = W;
+    if (pr && pr.width > 50) { x0 = (pr.left - sr.left) * d; wid = pr.width * d; } slots = N; colW = wid / (N * SUB); gap = Math.round(N * 0.03); slotOf = a => (H.hpos - 1 - a + 2 * N) % N; }
+  const gain = 0.8 / Math.max(0.04, H.wpk); g.fillStyle = '#7FCBF7';
+  if (mode !== 'spec' && H.prev && H.ptake && H.ptake.amp) { const o = H.ptake, [a, b] = vzRange('pitch', pitchFull()), span = b - a, wid = colW * N * SUB, i0 = Math.max(0, tIdx(o, a)), i1 = tIdx(o, b), cw = Math.max(1, wid / span / 30);
+    for (let i = i0; i <= i1; i++) { const am = clamp(((o.amp[i] == null ? -90 : o.amp[i]) + 60) / 60, 0, 1); if (am > 0.02) g.fillRect(x0 + (tsOf(o, i) - a) / span * wid, mid - am * mid * 0.9, cw, am * mid * 1.8); }
+    g.fillStyle = '#4FB8F555'; g.fillRect(0, mid, W, 1); return; }
+  if (mode !== 'spec' && H.sing && H.sing.on) { // follow the exercise sweep (6 s window) so the signal lines up with the notes
+    const sg = H.sing, now = ac().currentTime, fps = H.fps || 60, wid = colW * N * SUB, CX = t => ((((t - sg.t0) % 6) + 6) % 6) / 6 * wid, cw = wid / (6 * fps * SUB);
+    for (let a = 0; a < Math.min(N, 2.4 * fps); a++) { const fi = (H.hpos - 1 - a + 2 * N) % N, xb = x0 + CX(now - a / fps); for (let q = 0; q < SUB; q++) { const mx = H.wmax[fi * SUB + q], mn = H.wmin[fi * SUB + q], x = xb - (SUB - q) * cw, yt = mid - clamp(mx * gain, 0, 1) * mid, yb = mid - clamp(mn * gain, -1, 0) * mid; g.fillRect(x, yt, Math.max(1, cw), Math.max(1, yb - yt)); } }
+    g.fillStyle = '#4FB8F555'; g.fillRect(0, mid, W, 1); g.fillStyle = '#fff'; g.fillRect(x0 + CX(now), 2 * d, 2 * d, Hh - 4 * d); return; }
+  for (let a = 0; a < slots - gap && a < N; a++) { const fi = (H.hpos - 1 - a + 2 * N) % N, sl = slotOf(a);
+    for (let q = 0; q < SUB; q++) { const mx = H.wmax[fi * SUB + q], mn = H.wmin[fi * SUB + q], x = x0 + (sl * SUB + q) * colW, yt = mid - clamp(mx * gain, 0, 1) * mid, yb = mid - clamp(mn * gain, -1, 0) * mid; g.fillRect(x, yt, Math.max(1, colW), Math.max(1, yb - yt)); } }
   g.fillStyle = '#4FB8F555'; g.fillRect(0, mid, W, 1);
-  if (mode !== 'spec') { g.fillStyle = '#fff'; g.fillRect(x1, 2 * d, 2 * d, Hh - 4 * d); }
+  { const x1 = x0 + (slotOf(0) + 1) * SUB * colW; g.fillStyle = '#fff'; g.fillRect(x1, 2 * d, 2 * d, Hh - 4 * d); }
 }
 function drawSig2() { if (H.srev) return; drawWave($('#h-sig2'), 'spec'); }
 function drawPsdV() {
@@ -2068,20 +2077,20 @@ function drawPitch() {
   for (let m = L.lo; m <= L.hi; m++) { const y = Y(m), isC = pc(m) === 0; g.fillStyle = isC ? 'rgba(234,242,250,.5)' : inScale(m) ? 'rgba(234,242,250,.2)' : 'rgba(234,242,250,.07)'; g.fillRect(0, y - (isC ? d : d / 2), W, isC ? 2 * d : d); }
   const tg = H.tg; if (Number.isFinite(tg) && !(H.sing && H.sing.on)) { g.fillStyle = 'rgba(212,175,90,.14)'; g.fillRect(0, Y(tg) - HH / rows / 2, W, HH / rows); g.fillStyle = '#D4AF5A'; g.fillRect(0, Y(tg) - d, W, 2 * d); }
   if (H.sing && H.sing.on) return drawSingPitch(g, W, HH, d, Y, rows);
-  const head = W * 0.86, tag = $('#h-tag');
-  if (P.grid) { const pxs = head / (N / (H.fps || 60)); for (let k = 1; k * pxs < head; k++) { const x = head - k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.07)' : 'rgba(234,242,250,.22)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, '-' + k + ' s', x + 3 * d, HH - 18 * d, '#8A93A6', 9 * d); } }
-  const cur = H.hist[(H.hpos - 1 + N) % N];
+  if (H.prev && H.ptake) return drawPitchReview(g, W, HH, d, Y);
+  // sweep display: newest sample at the cursor, which runs left -> right and starts again at the left (like an ECG / Voiceprint)
+  const tag = $('#h-tag'), GAP = Math.round(N * 0.03), X = i => (i + 0.5) / N * W, cs = (H.hpos - 1 + N) % N, head = X(cs);
+  if (P.grid) { const pxs = W / (N / (H.fps || 60)); for (let k = 1; k * pxs < W; k++) { const x = k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.07)' : 'rgba(234,242,250,.22)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, k + ' s', x + 3 * d, HH - 18 * d, '#8A93A6', 9 * d); } }
+  const cur = H.hist[cs];
   if (Number.isFinite(cur)) { g.fillStyle = 'rgba(79,184,245,.10)'; g.fillRect(0, Y(Math.round(cur)) - HH / rows / 2, W, HH / rows); }
-  g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
-  for (let i = 0; i < N; i++) { const v = H.hist[(H.hpos + i) % N], x = i / (N - 1) * head; if (!Number.isFinite(v) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; }
-  g.stroke(); g.shadowBlur = 0;
+  const sweep = (arr, yf, jump) => { g.beginPath(); let pen = false, prev = NaN, pi = -1; for (let a = N - 1 - GAP; a >= 0; a--) { const i = (H.hpos - 1 - a + 2 * N) % N, v = arr[i]; if (i < pi) pen = false; pi = i; if (!Number.isFinite(v) || (jump && Number.isFinite(prev) && Math.abs(v - prev) > jump)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const x = X(i), y = yf(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); };
+  g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; sweep(H.hist, Y, 5); g.shadowBlur = 0;
   if (P.lvl !== false) { // loudness (dB) line, own scale on the left: -60..0 dB
     const Yd = v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d);
     [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
-    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; g.beginPath(); let pn = false;
-    for (let i = 0; i < N; i++) { const v = H.lvl[(H.hpos + i) % N], x = i / (N - 1) * head; if (!Number.isFinite(v)) { pn = false; continue; } const y = Yd(v); pn ? g.lineTo(x, y) : g.moveTo(x, y); pn = true; }
-    g.stroke(); g.shadowBlur = 0;
+    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; sweep(H.lvl, Yd, 0); g.shadowBlur = 0;
   }
+  g.fillStyle = 'rgba(234,242,250,.25)'; g.fillRect(head, 0, Math.max(1, d), HH);
   if (Number.isFinite(cur) && cur >= L.lo - 1 && cur <= L.hi + 1) { const y = Y(cur); g.fillStyle = '#fff'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 16 * d; g.beginPath(); g.arc(head, y, 5 * d, 0, 7); g.fill(); g.shadowBlur = 0;
     tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; }
   else tag.style.display = 'none';
@@ -2107,26 +2116,28 @@ function drawPiano(cv0, L0) {
 }
 const FMAX = 6000;
 function specCol(e, f0) {
-  const cv = $('#h-spec'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, step = Math.max(1, Math.round(W / 480)), binHz = ac().sampleRate / 4096;
-  g.drawImage(cv, -step, 0); const col = g.createImageData(step, HH);
+  const cv = $('#h-spec'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, binHz = ac().sampleRate / 4096;
+  const sl = (H.hpos - 1 + N) % N, sx = Math.floor(sl * W / N), step = Math.max(1, Math.floor((sl + 1) * W / N) - sx), gp = Math.round(N * 0.03); g.fillStyle = '#05050A'; for (let k = 1; k <= gp; k++) { const j = (sl + k) % N, gx = Math.floor(j * W / N); g.fillRect(gx, 0, Math.ceil(W / N) + 1, HH); } const col = g.createImageData(step, HH);
   for (let y = 0; y < HH; y++) { const f = (1 - (y + 0.5) / HH) * FMAX, v = e.fd[Math.min(e.fd.length - 1, Math.round(f / binHz))]; for (let x = 0; x < step; x++) { const k = (y * step + x) * 4; col.data[k] = LUT[v * 3]; col.data[k + 1] = LUT[v * 3 + 1]; col.data[k + 2] = LUT[v * 3 + 2]; col.data[k + 3] = 255; } }
-  g.putImageData(col, W - step, 0);
+  g.putImageData(col, sx, 0);
   if (P.res && f0) { // resonance analysis: mark the harmonics reinforced by resonances (local peaks of the harmonic envelope) in green
     const nh = Math.floor(FMAX / f0), A = []; for (let k = 1; k <= nh; k++) { const b = Math.round(k * f0 / binHz); let m = 0; for (let j = b - 1; j <= b + 1; j++) m = Math.max(m, e.fd[Math.max(0, Math.min(e.fd.length - 1, j))]); A.push(m); }
     const top = Math.max(...A), th = Math.max(top - 70, 70), hh = Math.max(2, Math.round(HH / 160));
     g.fillStyle = '#7CFF4F';
-    for (let k = 1; k <= nh; k++) { const a0 = A[k - 1], am = k > 1 ? A[k - 2] : 0, ap = k < nh ? A[k] : 0; if (a0 >= th && a0 >= am && a0 >= ap) { const y = Math.round(HH - k * f0 / FMAX * HH); g.fillRect(W - step, y - hh, step, hh * 2); } }
+    for (let k = 1; k <= nh; k++) { const a0 = A[k - 1], am = k > 1 ? A[k - 2] : 0, ap = k < nh ? A[k] : 0; if (a0 >= th && a0 >= am && a0 >= ap) { const y = Math.round(HH - k * f0 / FMAX * HH); g.fillRect(sx, y - hh, step, hh * 2); } }
   }
 }
-function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; ax.innerHTML = [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(9, (1 - f / FMAX) * h)}px">${f / 1000} <small>kHz</small></span>`).join(''); }
+function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; const gap = h / 6, fs = Math.round(Math.min(13, Math.max(8, gap * 0.55))), sm = gap < 24; ax.innerHTML = [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(fs * 0.6, (1 - f / FMAX) * h)}px;font-size:${fs}px">${f / 1000}${sm ? '' : ' <small>kHz</small>'}</span>`).join(''); }
 function drawSpecOv() {
   if (H.srev) { drawSpecReview(); return; }
   const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
   [1000, 2000, 3000, 4000, 5000].forEach(f => { g.fillStyle = '#ffffff16'; g.fillRect(0, HH - f / FMAX * HH, W, 1); });
-  if (P.grid) { const sc = $('#h-spec'), stepPx = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), pxs = stepPx * (H.fps || 60); for (let k = 1; k * pxs < W; k++) { const x = W - k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.10)' : 'rgba(234,242,250,.35)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, '-' + k + ' s', x + 3 * d, 12 * d, '#AEB7CA', 9 * d); } }
-  if (P.ov) { const sc = $('#h-spec'), step = Math.max(1, Math.round(sc.width / 480)) * (W / Math.max(1, sc.width)), n = Math.min(N, Math.floor(W / step)); g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false;
-    for (let k = 0; k < n; k++) { const v = H.hist[(H.hpos - 1 - k + N) % N], x = W - (k + 0.5) * step; if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
-  const f0 = H.m.f0; if (f0 && H.eng) { const y = HH - f0 / FMAX * HH, lbl = D.note(f0).name; g.font = '700 ' + 13 * d + 'px Mono, monospace'; const tw = g.measureText(lbl).width + 12 * d; g.fillStyle = '#4FB8F5'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); g.roundRect ? g.roundRect(W - tw - 4 * d, y - 10 * d, tw, 20 * d, 6 * d) : g.rect(W - tw - 4 * d, y - 10 * d, tw, 20 * d); g.fill(); g.shadowBlur = 0; g.fillStyle = '#05050A'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(lbl, W - 10 * d, y + d); g.textBaseline = 'alphabetic'; }
+  { const nS = N, step = W / N, gp = Math.round(N * 0.03), xs = a => (((H.hpos - 1 - a) % N + N) % N + 0.5) * step;
+    if (P.grid) { const pxs = step * (H.fps || 60); for (let k = 1; k * pxs < W; k++) { const x = k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.10)' : 'rgba(234,242,250,.35)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, k + ' s', x + 3 * d, HH - 6 * d, '#AEB7CA', 9 * d); } }
+    if (P.ov) { g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false, px = -1;
+      for (let a = Math.min(N, nS) - 1 - gp; a >= 0; a--) { const v = H.hist[(H.hpos - 1 - a + 2 * N) % N], x = xs(a); if (x < px) pen = false; px = x; if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
+    if (H.eng) { g.fillStyle = 'rgba(234,242,250,.35)'; g.fillRect(xs(0) + step / 2, 0, Math.max(1, d), HH); } }
+  const f0 = H.m.f0; if (f0 && H.eng) { const y = clamp(HH - f0 / FMAX * HH, 12 * d, HH - 12 * d), lbl = D.note(f0).name; g.font = '700 ' + 13 * d + 'px Mono, monospace'; const tw = g.measureText(lbl).width + 12 * d, cx = (((H.hpos - 1 + N) % N) + 1) * W / N, lx = clamp(cx + 8 * d, 4 * d, W - tw - 4 * d); g.fillStyle = '#4FB8F5'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); g.roundRect ? g.roundRect(lx, y - 10 * d, tw, 20 * d, 6 * d) : g.rect(lx, y - 10 * d, tw, 20 * d); g.fill(); g.shadowBlur = 0; g.fillStyle = '#05050A'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(lbl, lx + tw - 6 * d, y + d); g.textBaseline = 'alphabetic'; }
 }
 function drawPSD() {
   const cv = $('#h-psd'), e = H.eng; if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
@@ -2245,6 +2256,19 @@ function drawSpecReview() {
   const s2 = $('#h-sig2'); if (s2 && s2.width) { const g2 = s2.getContext('2d'), W2 = s2.width, H2 = s2.height, mid = H2 / 2, span = b - a; g2.fillStyle = '#0A1020'; g2.fillRect(0, 0, W2, H2); g2.fillStyle = '#4FB8F5'; if (o.amp) { const i0 = Math.max(0, tIdx(o, a)), i1 = tIdx(o, b), cw = Math.max(1, W2 / span / 30); for (let i = i0; i <= i1; i++) { const x = (tsOf(o, i) - a) / span * W2, am = clamp(((o.amp[i] == null ? -90 : o.amp[i]) + 60) / 60, 0, 1); if (am > 0.02) g2.fillRect(x, mid - am * mid * 0.9, cw, am * mid * 1.8); } } }
   ovwDraw($('#h-ovsc'), [o], 'spec', full, pt);
 }
+function setPrev(v) { H.prev = !!v; const h = document.getElementById('home'); if (h) h.classList.toggle('prev', !!v); }
+function pitchFull() { return Math.max(1, durOf(H.ptake)); }
+function drawPitchReview(g, W, HH, d, Y) {
+  const o = H.ptake, full = pitchFull(), pt = playT(o); follow('pitch', full, pt); const [a, b] = vzRange('pitch', full), span = b - a, X = t => (t - a) / span * W, axH = Math.round(16 * d), tag = $('#h-tag'); if (tag) tag.style.display = 'none';
+  const i0 = Math.max(0, tIdx(o, a) - 1), i1 = Math.min(nCols(o) - 1, tIdx(o, b) + 1);
+  if (o.f0) { g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
+    for (let i = i0; i <= i1; i++) { const v = o.f0[i]; if (!(v > 0) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v > 0 ? v : NaN; if (!(v > 0)) continue; } const x = X(tsOf(o, i)), y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); g.shadowBlur = 0; }
+  if (P.lvl !== false && o.amp) { const Yd = v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d); [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
+    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; g.beginPath(); let pen = false;
+    for (let i = i0; i <= i1; i++) { const v = o.amp[i], on = o.f0 ? o.f0[i] > 0 || v > -50 : v > -50; if (!on || !Number.isFinite(v)) { pen = false; continue; } const x = X(tsOf(o, i)), y = Yd(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
+  g.globalAlpha = 0.85; tAxis(g, HH - axH, W, axH, a, b, d); g.globalAlpha = 1; marks(g, a, b, W, 0, HH - axH, d, vzOf('pitch').cur, pt);
+  ovwDraw($('#h-ovpc'), [o], 'pitch', full, pt);
+}
 function setSrev(v) { H.srev = !!v; const h = document.getElementById('home'); if (h) h.classList.toggle('srev', !!v); if (!v) { const sc = $('#h-spec'); if (sc && sc.width) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } }
 function drawCmp() {
   const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
@@ -2277,7 +2301,8 @@ async function recallTo(pane, src) {
     const nb = 128, BIN = res.bins, nf = res.frames, u = new Uint8Array(nf * nb);
     for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const f = (b + 0.5) / nb * FMAX, k = Math.min(BIN - 1, Math.round(f / 8000 * (BIN - 1))); u[i * nb + b] = res.spec[i * BIN + k]; }
     const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
-    const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null };
+    const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
+    if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = { t0: 0, span: 0, cur: null }; setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
     if (P.view === 'spec') { H.specTake = o; H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; setSrev(true); drawStatic(); toast('▥ ' + label); closeSheet(); return; }
     if (pane === 'top') H.cmpTop = o; else H.cmpBot = o; if (H.vz) H.vz.cmp = { t0: 0, span: 0, cur: null };
     setView('cmp'); toast((pane === 'top' ? '▲ ' : '▼ ') + label);
@@ -2304,11 +2329,12 @@ async function recToggle() {
   try {
     e.chunks = []; e.rec = new MediaRecorder(e.stream); e.recAt = performance.now();
     e.rec.ondataavailable = ev => ev.data.size && e.chunks.push(ev.data);
-    H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], ts: [], amp: [], t0: performance.now(), k: 0 }; setSrev(false); if (H.vz) H.vz.cmp = { t0: 0, span: 0, cur: null };
+    H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], ts: [], amp: [], t0: performance.now(), k: 0 }; setSrev(false); setPrev(false); if (H.vz) H.vz.cmp = { t0: 0, span: 0, cur: null };
     e.rec.onstop = async () => { const sess = H.sess; H.sess = null; finishSess(sess); const b = new Blob(e.chunks, { type: e.rec.mimeType }); const bytes = await b.arrayBuffer(); updTop();
       const n = (APP().takes ? APP().takes().length : 0) + 1, nm = (P.src === 'tab' ? T('کلاس ', 'Class ') : T('ضبط ', 'Take ')) + faN(n) + (H.sing && H.sing.ex ? ' · ' + T(H.sing.ex.fa, H.sing.ex.en) : '');
       H._pendO = null; if (P.view === 'cmp' && H.last) { const o = Object.assign({ label: nm }, H.last); if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = o; else H.cmpBot = o; H._pendO = o; }
-      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; setSrev(true); H._pendO = H.specTake; drawStatic(); }
+      else if (P.view === 'pitch' && H.last) { H.ptake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.pitch = { t0: 0, span: 0, cur: null }; H._pendO = H.ptake; }
+      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; H._pendO = H.specTake; } // spectrogram stays live; touching it opens the last take for review
       toast(T('در حال ذخیره و تحلیل…', 'Saving and analysing…'), 9000);
       const pit = H.pf && PF_ITEMS.find(x => x.id === H.pf.id); const nm2 = pit ? faN(pit.n) + ' · ' + T(pit.fa, pit.en) + ' · ' + H.pf.inv : nm;
       const r = APP().importBytes ? await APP().importBytes(bytes, nm2, { mime: e.rec.mimeType, stay: true }) : null;
@@ -2351,6 +2377,7 @@ async function playLast() {
 
 /* ---------- sing-along exercises ---------- */
 function singStart() {
+  setPrev(false);
   if (P.view !== 'pitch') { P.view = 'pitch'; saveP(); } // the exercise runs on Pitch view and stays there after it stops
   const ex = exById(P.ex), beat = 60 / P.tempo, roots = rootsFor(ex), r0 = clamp(P.sstart || 0, 0, roots.length - 1);
   const s = { on: true, ex, roots, ri: r0, notes: [], t0: ac().currentTime + 0.5, beat, ons: [], trace: [], res: [], fails: 0, dq: 0, sched: 0 };
@@ -2416,16 +2443,16 @@ function singStop(done) {
 }
 function stopSing() { if (H.sing) singStop(false); }
 function drawSingPitch(g, W, HH, d, Y, rows) {
-  const s = H.sing, now = ac().currentTime, ph = W * 0.4, past = 2.6, fut = 3.4, X = t => ph + (t - now) / (t > now ? fut : past) * (t > now ? W - ph : ph), bh = HH / rows * 0.78;
+  const s = H.sing, now = ac().currentTime, past = 2.4, fut = 3.4, Ws = 6, CX = t => ((((t - s.t0) % Ws) + Ws) % Ws) / Ws * W, X = CX, ph = CX(now), bh = HH / rows * 0.78; // sweep: the cursor runs left -> right
   const ns = s.notes.filter(n => n.t + n.d > now - past && n.t < now + fut);
   g.font = '700 ' + 11 * d + 'px Vaz, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   ns.forEach(n => { const x1 = X(n.t), x2 = X(n.t + n.d * 0.94), y = Y(n.m), cur = now >= n.t && now < n.t + n.d, col = n.done ? (n.hit ? '#46D19A' : '#FF3DAA') : '#D4AF5A';
     g.fillStyle = n.done ? (n.hit ? 'rgba(70,209,154,.22)' : 'rgba(255,61,170,.18)') : cur ? 'rgba(212,175,90,.45)' : 'rgba(212,175,90,.16)'; g.strokeStyle = col; g.lineWidth = (cur ? 2.5 : 1.2) * d;
-    g.beginPath(); g.roundRect ? g.roundRect(x1, y - bh / 2, Math.max(4, x2 - x1), bh, 6 * d) : g.rect(x1, y - bh / 2, Math.max(4, x2 - x1), bh); g.fill(); g.stroke();
+    const wN = Math.max(4, (n.d * 0.94) / Ws * W); [x1, x1 - W].forEach(xx => { if (xx + wN < 0 || xx > W) return; g.beginPath(); g.roundRect ? g.roundRect(xx, y - bh / 2, wN, bh, 6 * d) : g.rect(xx, y - bh / 2, wN, bh); g.fill(); g.stroke(); });
     const lbl = SOL[pc(n.m)], tw = g.measureText(lbl).width; g.fillStyle = '#05050Acc'; g.fillRect(x1, y - bh / 2 - 15 * d, tw + 6 * d, 13 * d); g.fillStyle = n.t > now ? 'rgba(234,242,250,.7)' : '#EAF2FA'; g.fillText(lbl, x1 + 3 * d, y - bh / 2 - 5 * d); });
   if (s.cueAt > now - past && s.cueAt < now + fut) { const x = X(s.cueAt); g.fillStyle = 'rgba(79,184,245,.5)'; g.fillRect(x, 0, 2 * d, HH); txt(g, '♪ ' + mName(s.cueRoot), x + 5 * d, 16 * d, '#4FB8F5', 11 * d); }
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
-  s.trace.forEach(p => { if (!Number.isFinite(p.m) || (Number.isFinite(prev) && Math.abs(p.m - prev) > 5)) { pen = false; prev = p.m; if (!Number.isFinite(p.m)) return; } const x = X(p.t), y = Y(p.m); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = p.m; });
+  let px = -1; s.trace.forEach(p => { if (p.t < now - past) return; const x = X(p.t); if (x < px) pen = false; px = x; if (!Number.isFinite(p.m) || (Number.isFinite(prev) && Math.abs(p.m - prev) > 5)) { pen = false; prev = p.m; if (!Number.isFinite(p.m)) return; } const y = Y(p.m); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = p.m; });
   g.stroke(); g.shadowBlur = 0;
   g.fillStyle = 'rgba(234,242,250,.85)'; g.fillRect(ph, 0, 2 * d, HH);
   const last = s.trace[s.trace.length - 1], tag = $('#h-tag');
@@ -2646,7 +2673,7 @@ ${sw('lvlt', P.lvl !== false, T('خط بلندی (dB) در نمای پیچ', 'Lo
 ${sw('res', !!P.res, T('تحلیل رزونانس', 'Resonance analysis'), T('هارمونیک‌هایی که با رزونانس تقویت شده‌اند، سبز روی طیف‌نگار', 'Harmonics reinforced by resonance, green on the spectrogram'))}
 ${sw('ov', P.ov, T('خط پیچ روی طیف‌نگار', 'Pitch line on spectrogram'))}
 ${sw('sigt', P.sig !== false, T('خط سیگنال', 'Signal strip'))}
-${sw('split', P.split, T('دو نما در حالت افقی', 'Two views in landscape'))}
+${sw('split', P.split, T('دو نما (پیچ + طیف‌نگار)', 'Two views (pitch + spectrogram)'))}
 ${Number.isFinite(H.tg) ? `<button class="tg2" data-h="tgclr" style="width:100%;text-align:right"><span>${T('پاک کردن نت هدف', 'Clear target note')} <b style="color:#D4AF5A">${mName(H.tg)}</b></span><span>◎</span></button>` : `<p class="note">${T('برای تعیین نت هدف، روی یک کلاویه‌ی پیانو بزنید.', 'Tap a piano key to set a target note.')}</p>`}</div>
 <div class="grp"><h4>${T('بیشتر', 'More')}</h4><div class="hrow"><button class="pl" data-h="fs">⛶ ${T('تمام‌صفحه', 'Full screen')}</button><button class="pl" data-h="go" data-v="settings">${T('زمان ضبط · رنگ‌ها · نشانگرها', 'Rec time · colours · markers')}</button><button class="pl" data-h="lang">${T('English', 'فارسی')}</button></div></div>`, 'tools');
   fillMics();
@@ -2755,14 +2782,15 @@ async function onClick(ev) {
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'res': P.res = !P.res; saveP(); toolsSheet(); toast(P.res ? T('تحلیل رزونانس روشن شد', 'Resonance analysis on') : T('تحلیل رزونانس خاموش شد', 'Resonance analysis off')); break;
-    case 'clearv': H.live = null; setSrev(false); if (H.vz) H.vz = {}; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
+    case 'clearv': H.live = null; setSrev(false); setPrev(false); if (H.vz) H.vz = {}; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
     case 'grid': P.grid = !P.grid; saveP(); updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'lvlt': P.lvl = P.lvl === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
-    case 'play': { let o = null, key = null; if (P.view === 'cmp') { const tg = H.cmpTarget || 'bot'; o = (tg === 'top' ? [H.cmpTop, H.cmpBot] : [H.cmpBot, H.cmpTop]).find(x => x && x.take); key = 'cmp'; } else if (P.view === 'spec' && H.srev && H.specTake && H.specTake.take) { o = H.specTake; key = 'spec'; }
+    case 'play': { let o = null, key = null; if (P.view === 'cmp') { const tg = H.cmpTarget || 'bot'; o = (tg === 'top' ? [H.cmpTop, H.cmpBot] : [H.cmpBot, H.cmpTop]).find(x => x && x.take); key = 'cmp'; } else if (P.view === 'spec' && H.srev && H.specTake && H.specTake.take) { o = H.specTake; key = 'spec'; } else if (H.prev && H.ptake && H.ptake.take && curViews().includes('pitch')) { o = H.ptake; key = 'pitch'; }
       if (H.eng) { stopSing(); stopEngine(); }
       if (o) { const v = vzOf(key); playTake(o.take, v.cur != null ? v.cur : (v.span ? v.t0 : 0)); } else if (P.view === 'cmp' && H.lastRecall) playTake(H.lastRecall); else playLast(); } break;
     case 'srlive': setSrev(false); drawStatic(); break;
+    case 'prlive': setPrev(false); drawStatic(); break;
     case 'stopall': { const e = H.eng; if (e && e.rec && e.rec.state === 'recording') { e.rec.stop(); setTimeout(() => { stopSing(); stopEngine(); updTop(); }, 200); } else { stopSing(); stopEngine(); } updTop(); } break;
     case 'playstop': if (H.eng) { stopSing(); stopEngine(); } else if (P.view === 'cmp' && H.lastRecall) playTake(H.lastRecall); else playLast(); break;
     case 'profsheet': profSheet(); break;
