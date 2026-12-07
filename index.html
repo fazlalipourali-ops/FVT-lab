@@ -1584,7 +1584,7 @@ const CSS = `
 #home .toast{bottom:auto;top:46px;left:calc(50% - 35px)}
 #home .pane .side{width:66px}
 @media (max-height:420px) and (orientation:landscape),(max-width:420px) and (orientation:portrait){#home .bb small{display:none}#home .sig{height:16px}}
-@media (orientation:portrait){#home{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left;padding:0}}
+@media (orientation:portrait) and (pointer:coarse){#home{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left;padding:0}}
 
 /* ---- instrument frame (bezel) ---- */
 #home{background:radial-gradient(120% 140% at 30% 0%,#1B2133 0%,#10141F 45%,#0A0D15 100%);padding:6px 6px 6px 8px;grid-template-columns:minmax(0,1fr) 78px;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"hd hd" "screen bar" "inf bar" "score bar" "fb bar";column-gap:6px}
@@ -1635,6 +1635,8 @@ const CSS = `
 #home .rbadge{position:absolute;top:8px;left:72px;z-index:3;display:flex;align-items:baseline;gap:8px;background:#05050Acc;border:1px solid #2A3350!important;border-radius:12px;padding:3px 12px!important;direction:rtl;font:400 11px Vaz,Int,sans-serif;color:#8A93A6}
 #home .rbadge b{font:900 14px/1.5 Est,Vaz,Int,sans-serif;color:#D4AF5A}#home .rbadge i{font:500 12px Mono,monospace;font-style:normal;color:#EAF2FA;direction:ltr;unicode-bidi:isolate}#home .rbadge em{font-style:normal;font-size:10px;color:#6B7690}
 #home.singing .rbadge{display:none!important}
+#home .rbadge span,#home .rbadge b{white-space:nowrap}
+@media (max-width:600px){#home .rbadge span,#home .rbadge em{display:none}}
 
 #home .cmpseg{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:4;display:flex;border:1px solid #2A3350;border-radius:10px;overflow:hidden;background:#05050Acc;direction:rtl}
 #home .cmpseg button{font:700 11px/1.5 Vaz,Int,sans-serif!important;padding:3px 10px!important;color:#8A93A6}
@@ -1732,6 +1734,8 @@ const CSS = `
 #home .rbox .rnote{width:5.6em;flex:none}
 #home .rbox .rnote .hnt{display:block;text-align:center}
 #home .kgap{display:block}
+#home .hb-logo .hb-by{font:600 9.5px/1 Int,sans-serif;letter-spacing:.18em;-webkit-text-fill-color:#5A6478;color:#5A6478;margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid #B9BEC7;white-space:nowrap;direction:ltr}
+@media (max-width:640px){#home .hb-logo .hb-by{display:none}}
 #home .ovw{height:16px;flex:none;position:relative;border-top:1px solid #2A3350;background:#0A0D15}#home .ovw canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .p-spec .ovs{position:absolute;left:0;right:0;bottom:16px;height:14px;display:none;z-index:2;border-top:0;opacity:.9}
 #home .srlive{position:absolute;top:8px;right:8px;z-index:4;display:none;background:#FF3DAA;color:#fff!important;font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:3px 12px!important;border-radius:10px}
@@ -1783,7 +1787,7 @@ function build() {
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
 <div class="hd">
- <span class="hb-logo"><b class="fvtg">FVT</b><em>VOXVIEW</em></span>
+ <span class="hb-logo"><b class="fvtg">FVT</b><em>VOXVIEW</em><small class="hb-by">ALI FAZLALIPOUR</small></span>
  <nav class="mbar"><button data-h="menu">☰ ${T('منو', 'Menu')}</button><button data-h="viewsheet">▦ ${T('نما', 'View')}: <b id="h-mbview"></b></button><button data-h="tools">⚙ ${T('ابزار', 'Tools')}</button><button data-h="singsheet">♫ ${T('وکالایزر', 'Vocalizer')}</button><button data-h="profsheet">◆ ${T('مهارت فیگورها', 'Figures')}</button><button data-h="help">? ${T('راهنما', 'Help')}</button></nav>
 </div>
 <div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
@@ -2846,7 +2850,7 @@ body.home #side{display:none}
 #side>header.top .homebtn{font:600 15px Vaz,Int,sans-serif}
 #side>main#view{overflow:auto;-webkit-overflow-scrolling:touch;background:#050509;border:1px solid #2A3350;border-radius:14px;box-shadow:inset 0 8px 24px #000a,0 0 0 3px #0B0E16,0 0 0 4px #ffffff10;padding:14px 16px 24px}
 #side>main#view>*{max-width:1100px;margin-inline:auto}
-@media (orientation:portrait){#side{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left}}
+@media (orientation:portrait) and (pointer:coarse){#side{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:top left}}
 @media print{#side{position:static;display:block;transform:none;background:#fff;padding:0}#side>main#view{overflow:visible;border:0;box-shadow:none;background:#fff}}
 `; document.head.appendChild(st);
   const w = document.createElement('div'); w.id = 'side'; hd.parentNode.insertBefore(w, hd); w.appendChild(hd); w.appendChild(mv);
