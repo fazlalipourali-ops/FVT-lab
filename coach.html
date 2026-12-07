@@ -138,7 +138,7 @@ $('#make').onclick = async () => {
   const price = +String($('#price').value).replace(/[^\d]/g, '') || 0;
   const h = ls.get('fvtc-hist', []); h.unshift({ at: Date.now(), name, months, iss, exp, price }); ls.set('fvtc-hist', h);
   const plan = (PLANS.find(p => p[0] === months) || [0, months + ' ماهه'])[1];
-  last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT Voice Lab فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی (فقط یک بار باز کن):\n${link}\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
+  last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT VoxView فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
   $('#out').hidden = false; $('#sum').innerHTML = `<b>${name}</b> · ${plan}<br>از ${dDate(iss)} تا ${dDate(exp)} · ${fa(price)} تومان`; $('#link').textContent = link; hist();
 };
 const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'کپی شد ✓'; setTimeout(() => btn.textContent = o, 1500); } catch (e) { btn.textContent = 'کپی نشد'; } };
