@@ -161,5 +161,6 @@ $('#chpw').onclick = async () => {
 };
 }
 </script>
+<script>/* coach page: allow free rotation even inside the installed app (the app manifest locks landscape) */try{screen.orientation.lock('any').catch(function(){})}catch(e){}</script>
 </body>
 </html>
