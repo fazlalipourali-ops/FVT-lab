@@ -2143,9 +2143,12 @@ const ingOf = () => { if (P.view === 'cmp') { const k = (H.cmpTarget || 'bot') =
 function applyIng() { const v = ingOf(); ['#h-ing', '#h-ing2'].forEach(q => { const i = $(q); if (i) i.value = v; }); ['#h-ingv', '#h-ingv2'].forEach(q => { const b = $(q); if (b) b.textContent = (v > 0 ? '+' : '') + v; }); if (H.eng && H.eng.inp) H.eng.inp.gain.setTargetAtTime(Math.pow(10, v / 20), ac().currentTime, 0.02); }
 function lvlBadge() { const k = !H.eng || H.eng.kind === 'play' || H.eng.kind === 'demo' ? '' : H.pkS > 0.97 ? 'hi' : H.pkS >= 0.25 ? 'ok' : H.pkS > 0.004 ? 'lo' : ''; ['#h-ingv', '#h-ingv2'].forEach(q => { const b = $(q); if (b && b.dataset.k !== k) { b.dataset.k = k; b.className = k; b.title = k === 'ok' ? T('اندازه‌ی خوب', 'Good level') : k === 'lo' ? T('صدا کم است؛ اهرم را بالا ببرید', 'Too quiet · raise the lever') : k === 'hi' ? T('صدا زیاد است؛ اهرم را پایین بیاورید', 'Too loud · lower the lever') : ''; } }); }
 /* ---------- views: ranges ---------- */
+const PFIX = () => P.pfix !== false && !((H.sing && H.sing.on) || H.singFrozen); /* Pitch/SPL like Voiceprint (Ali 2026-12-09) */
+const PLO = 33, PHI = 92, splM = v => PLO + (v + 100 - 20) / 20 * 12; /* dBFS → SPL-style dB (+100); 20 dB at A1 … 100 dB at A5 */
 function viewRange() {
   const cv = $('#h-pitch'), hpx = cv.clientHeight || 400, span = clamp(Math.round(hpx / 11), 14, 60); /* ~11 px per semitone: narrow standard piano, more keys (Ali, 2026-12-08) */
   if ((H.sing && H.sing.on) || H.singFrozen) { const s = H.sing && H.sing.on ? H.sing : H.singFrozen; return { lo: s.vlo, hi: s.vhi }; }
+  if (PFIX()) return { lo: PLO, hi: PHI };
   const lo = Math.round(H.center - span / 2); return { lo, hi: lo + span - 1 };
 }
 /* piano: drag up/down to scroll the notes (board scrolls with it); tap a key to hear it and set it as target */
@@ -2166,6 +2169,7 @@ function pianoTouch(cv, rangeOf) {
   cv.addEventListener('wheel', e => { e.preventDefault(); H.center = clamp(H.center - Math.sign(e.deltaY) * 1, 28, 96); H.manualT = performance.now(); drawStatic(); }, { passive: false });
 }
 function followCenter() {
+  if (PFIX()) return;
   if (H.manualT && performance.now() - H.manualT < 5000) return;
   if (H.sing && H.sing.on) return; const v = []; for (let k = 1; k <= 90; k++) { const x = H.hist[(H.hpos - k + N) % N]; if (Number.isFinite(x)) v.push(x); }
   if (!v.length) return; v.sort((a, b) => a - b); const med = v[v.length >> 1], L = viewRange();
@@ -2237,7 +2241,8 @@ function drawPitch() {
   const Y = m => HH - (m - L.lo + 0.5) / rows * HH;
   g.clearRect(0, 0, W, HH);
   // semitone lines
-  for (let m = L.lo; m <= L.hi; m++) { const y = Y(m), isC = pc(m) === 0; g.fillStyle = isC ? 'rgba(234,242,250,.5)' : inScale(m) ? 'rgba(234,242,250,.2)' : 'rgba(234,242,250,.07)'; g.fillRect(0, y - (isC ? d : d / 2), W, isC ? 2 * d : d); }
+  if (PFIX()) { txt(g, 'SPL dB', 4 * d, 12 * d, '#F2E8C9', 9 * d, 'left', '700 '); txt(g, 'Pitch Hz', 4 * d, 23 * d, '#4FB8F5', 9 * d, 'left', '700 '); for (let m = 33; m <= 81; m += 12) { const y = Y(m), spl = 20 + (m - 33) / 12 * 20; g.fillStyle = 'rgba(234,242,250,.28)'; g.fillRect(0, y - d / 2, W, d); txt(g, String(spl), 4 * d, y - 13 * d, '#F2E8C9', 10 * d, 'left', '700 '); txt(g, (m > 33 ? mName(m) + ' ' : '') + Math.round(m2hz(m)), 4 * d, y - 3 * d, '#4FB8F5', 10 * d, 'left', '700 '); } }
+  else for (let m = L.lo; m <= L.hi; m++) { const y = Y(m), isC = pc(m) === 0; g.fillStyle = isC ? 'rgba(234,242,250,.5)' : inScale(m) ? 'rgba(234,242,250,.2)' : 'rgba(234,242,250,.07)'; g.fillRect(0, y - (isC ? d : d / 2), W, isC ? 2 * d : d); }
   const tg = H.tg; if (Number.isFinite(tg) && !(H.sing && H.sing.on)) { g.fillStyle = 'rgba(212,175,90,.14)'; g.fillRect(0, Y(tg) - HH / rows / 2, W, HH / rows); g.fillStyle = '#D4AF5A'; g.fillRect(0, Y(tg) - d, W, 2 * d); }
   fmDraw(g, W, f => Y(hz2m(f)), d);
   if ((H.sing && H.sing.on) || H.singFrozen) return drawSingPitch(g, W, HH, d, Y, rows);
@@ -2249,14 +2254,15 @@ function drawPitch() {
   if (Number.isFinite(cur)) { g.fillStyle = 'rgba(79,184,245,.10)'; g.fillRect(0, Y(Math.round(cur)) - HH / rows / 2, W, HH / rows); }
   const sweep = (arr, yf, jump) => { g.beginPath(); let pen = false, prev = NaN; for (let a = NV - 1; a >= 0; a--) { const i = (H.hpos - 1 - a + 2 * N) % N, v = arr[i]; if (!Number.isFinite(v) || (jump && Number.isFinite(prev) && Math.abs(v - prev) > jump)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const x = X(a), y = yf(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); };
   g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; sweep(H.hist, Y, 5); g.shadowBlur = 0;
-  if (P.lvl !== false) { // loudness (dB) line, own scale on the left: -60..0 dB
-    const Yd = v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d);
-    [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
-    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; sweep(H.lvl, Yd, 0); g.shadowBlur = 0;
+  if (PFIX()) { g.fillStyle = '#4FB8F5'; for (let a = NV - 1; a >= 0; a--) { const v = H.hist[(H.hpos - 1 - a + 2 * N) % N]; if (Number.isFinite(v)) g.fillRect(X(a) - d, Y(v) - 1.5 * d, 2.5 * d, 3 * d); } } /* Voiceprint draws pitch as dots: short sounds stay visible */
+  if (P.lvl !== false) { // loudness (dB) line, own scale on the left: -60..0 dB (fixed Voiceprint axis: shared SPL scale)
+    const fx = PFIX(), Yd = fx ? v => Y(splM(v)) : v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d);
+    if (!fx) [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
+    const lc = fx ? '#F2E8C9' : '#FF3DAA'; g.strokeStyle = lc; g.lineWidth = 2 * d; g.shadowColor = lc; g.shadowBlur = 6 * d; sweep(H.lvl, Yd, 0); g.shadowBlur = 0;
   }
   g.fillStyle = 'rgba(234,242,250,.25)'; g.fillRect(head, 0, Math.max(1, d), HH);
   if (Number.isFinite(cur) && cur >= L.lo - 1 && cur <= L.hi + 1) { const y = Y(cur); g.fillStyle = '#fff'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 16 * d; g.beginPath(); g.arc(head, y, 5 * d, 0, 7); g.fill(); g.shadowBlur = 0;
-    tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; }
+    tag.style.display = 'block'; tag.textContent = P.hz ? Math.round(m2hz(cur)) + ' Hz · ' + mName(cur) : mName(cur); if (PFIX()) { tag.textContent = Math.round(m2hz(cur)) + ' Hz  ' + mName(cur); tag.style.left = (W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = '6px'; } else { tag.style.left = clamp(head / d - tag.offsetWidth / 2, 4, W / d - tag.offsetWidth - 8) + 'px'; tag.style.top = (y / d - 40 < 2 ? y / d + 14 : y / d - 40) + 'px'; } }
   else tag.style.display = 'none';
 }
 function drawPiano(cv0, L0) {
@@ -2384,6 +2390,7 @@ function paintRange(cv, o, t0, t1, ex) {
   if (ex && ex.reveal && ex.play != null) { const px = Math.max(0, (ex.play - t0) / span * W); g.fillStyle = '#05050A'; g.fillRect(px, sigH, W - px, spH); }
   fmDraw(g, W, f => sigH + spH - f / FMAX * spH, d, sigH, sigH + spH); tAxis(g, HH - axH, W, axH, t0, t1, d); if (ex) marks(g, t0, t1, W, 0, HH - axH, d, ex.cur, ex.play);
 }
+const vzWin = (o, end) => { const d = durOf(o), w = P.win || 15; return d > w + 0.05 ? { t0: end ? d - w : 0, span: w, cur: null } : { t0: 0, span: 0, cur: null }; }; /* a finished take keeps the live scale (window seconds) instead of being squeezed (Ali 2026-12-09) */
 function vzOf(key) { const z = H.vz || (H.vz = {}); return z[key] || (z[key] = { t0: 0, span: 0, cur: null }); }
 function vzRange(key, full) { const v = vzOf(key); if (!v.span || v.span >= full) return [0, full]; v.t0 = clamp(v.t0, 0, full - v.span); return [v.t0, v.t0 + v.span]; }
 function playT(o) { const p = H.playAt; if (!p || !H.eng || H.eng.kind !== 'play' || (o && o.take !== p.take)) return null; return p.off + ac().currentTime - p.at; }
@@ -2431,9 +2438,9 @@ function drawPitchReview(g, W, HH, d, Y) {
   const o = H.ptake, full = pitchFull(), pt = playT(o); follow('pitch', full, pt); const [a, b] = vzRange('pitch', full), span = b - a, X = t => (t - a) / span * W, axH = Math.round(16 * d), tag = $('#h-tag'); if (tag) tag.style.display = 'none';
   const i0 = Math.max(0, tIdx(o, a) - 1), i1 = Math.min(nCols(o) - 1, tIdx(o, b) + 1), clipR = pt != null && H.reveal; if (clipR) { g.save(); g.beginPath(); g.rect(0, 0, Math.max(0, X(pt)), HH); g.clip(); }
   if (o.f0) { g.strokeStyle = '#4FB8F5'; g.lineWidth = 3 * d; g.lineJoin = 'round'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); let pen = false, prev = NaN;
-    for (let i = i0; i <= i1; i++) { const v = o.f0[i]; if (!(v > 0) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v > 0 ? v : NaN; if (!(v > 0)) continue; } const x = X(tsOf(o, i)), y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); g.shadowBlur = 0; }
-  if (P.lvl !== false && o.amp) { const Yd = v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d); [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
-    g.strokeStyle = '#FF3DAA'; g.lineWidth = 2 * d; g.shadowColor = '#FF3DAA'; g.shadowBlur = 6 * d; g.beginPath(); let pen = false;
+    for (let i = i0; i <= i1; i++) { const v = o.f0[i]; if (!(v > 0) || (Number.isFinite(prev) && Math.abs(v - prev) > 5)) { pen = false; prev = v > 0 ? v : NaN; if (!(v > 0)) continue; } const x = X(tsOf(o, i)), y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); g.shadowBlur = 0;  if (PFIX()) { g.fillStyle = '#4FB8F5'; for (let i = i0; i <= i1; i++) { const v = o.f0[i]; if (v > 0) g.fillRect(X(tsOf(o, i)) - d, Y(v) - 1.5 * d, 2.5 * d, 3 * d); } } }
+  if (P.lvl !== false && o.amp) { const fx = PFIX(), Yd = fx ? v => Y(splM(v)) : v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d); if (!fx) [-60, -40, -20, 0].forEach(v => { const y = Yd(v); g.fillStyle = 'rgba(255,61,170,.18)'; g.fillRect(0, y, 26 * d, 1); txt(g, v + ' dB', 4 * d, v === 0 ? y + 11 * d : y - 3 * d, '#FF7CC4', 9 * d); });
+    const lc = fx ? '#F2E8C9' : '#FF3DAA'; g.strokeStyle = lc; g.lineWidth = 2 * d; g.shadowColor = lc; g.shadowBlur = 6 * d; g.beginPath(); let pen = false;
     for (let i = i0; i <= i1; i++) { const v = o.amp[i], on = o.f0 ? o.f0[i] > 0 || v > -50 : v > -50; if (!on || !Number.isFinite(v)) { pen = false; continue; } const x = X(tsOf(o, i)), y = Yd(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
   if (clipR) g.restore(); g.globalAlpha = 0.85; tAxis(g, HH - axH, W, axH, a, b, d); g.globalAlpha = 1; marks(g, a, b, W, 0, HH - axH, d, vzOf('pitch').cur, pt);
   ovwDraw($('#h-ovpc'), [o], 'pitch', full, pt);
@@ -2471,9 +2478,9 @@ async function recallTo(pane, src) {
     for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const f = (b + 0.5) / nb * FMAX, k = Math.min(BIN - 1, Math.round(f / 8000 * (BIN - 1))); u[i * nb + b] = res.spec[i * BIN + k]; }
     const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
     const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
-    if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = { t0: 0, span: 0, cur: null }; setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
-    if (P.view === 'spec') { H.specTake = o; H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; setSrev(true); drawStatic(); toast('▥ ' + label); closeSheet(); return; }
-    if (pane === 'top') H.cmpTop = o; else H.cmpBot = o; if (H.vz) H.vz.cmp = { t0: 0, span: 0, cur: null };
+    if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = vzWin(o, false); setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
+    if (P.view === 'spec') { H.specTake = o; H.vz = H.vz || {}; H.vz.spec = vzWin(o, false); setSrev(true); drawStatic(); toast('▥ ' + label); closeSheet(); return; }
+    if (pane === 'top') H.cmpTop = o; else H.cmpBot = o; H.vz = H.vz || {}; H.vz.cmp = vzWin(o, false);
     setView('cmp'); toast((pane === 'top' ? '▲ ' : '▼ ') + label);
   } catch (e) { toast(T('بازخوانی ممکن نشد.', 'Could not recall.')); }
 }
@@ -2501,9 +2508,9 @@ async function recToggle() {
     H.sess = { cols: [], f0: [], ring: [], cl: [], ons: [], ts: [], amp: [], t0: performance.now(), k: 0 }; setSrev(false); setPrev(false); clearLive(); H.hold = false; if (H.vz) H.vz.cmp = { t0: 0, span: 0, cur: null };
     e.rec.onstop = async () => { const sess = H.sess; H.sess = null; finishSess(sess); const b = new Blob(e.chunks, { type: e.rec.mimeType }); const bytes = await b.arrayBuffer(); updTop();
       const n = (APP().takes ? APP().takes().length : 0) + 1, nm = (P.src === 'tab' ? T('کلاس ', 'Class ') : T('ضبط ', 'Take ')) + faN(n) + (H.sing && H.sing.ex ? ' · ' + T(H.sing.ex.fa, H.sing.ex.en) : '');
-      H._pendO = null; if (P.view === 'cmp' && H.last) { const o = Object.assign({ label: nm }, H.last); if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = o; else H.cmpBot = o; H._pendO = o; }
-      else if (P.view === 'pitch' && H.last) { H.ptake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.pitch = { t0: 0, span: 0, cur: null }; H._pendO = H.ptake; }
-      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; H._pendO = H.specTake; } // spectrogram stays live; touching it opens the last take for review
+      H._pendO = null; if (P.view === 'cmp' && H.last) { const o = Object.assign({ label: nm }, H.last); if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = o; else H.cmpBot = o; H._pendO = o; H.vz = H.vz || {}; H.vz.cmp = vzWin(o, true); }
+      else if (P.view === 'pitch' && H.last) { H.ptake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.pitch = vzWin(H.ptake, true); H._pendO = H.ptake; }
+      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = vzWin(H.specTake, true); H._pendO = H.specTake; } // spectrogram stays live; touching it opens the last take for review
       toast(T('در حال ذخیره و تحلیل…', 'Saving and analysing…'), 9000);
       const pit = H.pf && PF_ITEMS.find(x => x.id === H.pf.id); const nm2 = pit ? faN(pit.n) + ' · ' + T(pit.fa, pit.en) + ' · ' + H.pf.inv : nm;
       const r = APP().importBytes ? await APP().importBytes(bytes, nm2, { mime: e.rec.mimeType, stay: true }) : null;
@@ -2807,7 +2814,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.0 · 2026-12-09</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.2 · 2026-12-09</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -2853,6 +2860,7 @@ ${sw('hold', H.hold, 'HOLD', T('ثابت نگه داشتن نمودار', 'Freez
 ${sw('hz', P.hz, T('نمایش هرتز روی برچسب', 'Show Hz on the label'))}
 ${sw('kbd', kbdOn(), T('پیانوی پایین صفحه', 'Bottom keyboard'), T('فقط صدا؛ با کشیدن به چپ و راست اکتاو عوض می‌شود', 'Sound only; drag sideways to change octave'))}
 ${sw('grid', !!P.grid, 'Grid', T('خطوط عمودی هر ثانیه روی تابلو', 'Vertical second lines on the board'))}
+${sw('pfix', P.pfix !== false, T('محور ثابت پیچ مثل Voiceprint', 'Fixed pitch axis like Voiceprint'), T('۵۵ تا ۱۷۶۰ هرتز، هر اکتاو = ۲۰ دسی‌بل؛ خاموش: محور با صدا جابه‌جا می‌شود', '55–1760 Hz, each octave = 20 dB; off: the axis follows the voice'))}
 ${sw('lvlt', P.lvl !== false, T('خط بلندی (dB) در نمای پیچ', 'Loudness (dB) line in Pitch view'), T('صورتی؛ مقیاس جدا در سمت چپ', 'Pink; own scale on the left'))}
 ${sw('res', !!P.res, T('تحلیل رزونانس', 'Resonance analysis'), T('هارمونیک‌هایی که با رزونانس تقویت شده‌اند، سبز روی طیف‌نگار', 'Harmonics reinforced by resonance, green on the spectrogram'))}
 ${sw('ov', P.ov, T('خط پیچ روی طیف‌نگار', 'Pitch line on spectrogram'))}
@@ -2975,12 +2983,13 @@ async function onClick(ev) {
     case 'res': P.res = !P.res; saveP(); toolsSheet(); toast(P.res ? T('تحلیل رزونانس روشن شد', 'Resonance analysis on') : T('تحلیل رزونانس خاموش شد', 'Resonance analysis off')); break;
     case 'clearv': H.singFrozen = null; H.live = null; setSrev(false); setPrev(false); if (H.vz) H.vz = {}; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.fill = 0; H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
     case 'grid': P.grid = !P.grid; saveP(); updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
+    case 'pfix': P.pfix = P.pfix === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'lvlt': P.lvl = P.lvl === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'sigt': P.sig = P.sig === false; saveP(); $('#home .sig').style.display = P.sig === false ? 'none' : ''; sizeAll(); toolsSheet(); break;
     case 'play': { let o = null, key = null; if (P.view === 'cmp') { const tg = H.cmpTarget || 'bot'; o = (tg === 'top' ? [H.cmpTop, H.cmpBot] : [H.cmpBot, H.cmpTop]).find(x => x && x.take); key = 'cmp'; } else if (P.view === 'spec' && H.srev && H.specTake && H.specTake.take) { o = H.specTake; key = 'spec'; } else if (H.prev && H.ptake && H.ptake.take && curViews().includes('pitch')) { o = H.ptake; key = 'pitch'; }
       if (!o && !(H.sing && H.sing.on)) { const tk0 = (APP().takes ? APP().takes() : [])[0], cv = curViews(); /* Play shows the whole last take with a moving playhead instead of the 10 s live sweep (Ali, 2026-12-07) */
         if (tk0 && cv.includes('pitch') && H.ptake && H.ptake.take === tk0.id) { setPrev(true); o = H.ptake; key = 'pitch'; }
-        if (tk0 && cv.includes('spec') && !(H.specTake && H.specTake.take === tk0.id)) { const src = [H.ptake].find(x => x && x.take === tk0.id && x.cols); if (src) { H.specTake = Object.assign({}, src); H.vz = H.vz || {}; H.vz.spec = { t0: 0, span: 0, cur: null }; } }
+        if (tk0 && cv.includes('spec') && !(H.specTake && H.specTake.take === tk0.id)) { const src = [H.ptake].find(x => x && x.take === tk0.id && x.cols); if (src) { H.specTake = Object.assign({}, src); H.vz = H.vz || {}; H.vz.spec = vzWin(H.specTake, true); } }
         if (tk0 && cv.includes('spec') && H.specTake && H.specTake.take === tk0.id) { setSrev(true); if (!o) { o = H.specTake; key = 'spec'; } }
         if (o) drawStatic(); }
       if (H.eng) { stopSing(); stopEngine(); }
