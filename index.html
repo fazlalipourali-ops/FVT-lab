@@ -1775,7 +1775,13 @@ const CSS = `
 /* exercises keep the main keys (like Voiceprint); exercise controls live in the thin bar above the board */
 #home.singing .singkeys{display:none!important}#home.singing .mainkeys{display:grid!important}
 #home .p-staff{display:none}#home.vocmode .p-staff{display:block;order:9;flex:1.25 1 0;min-height:0;position:relative;background:#FFFDF8;border-top:1px solid #C9CFDA}#home.vocmode .p-staff canvas{position:absolute;inset:0;width:100%;height:100%}#home.vocmode .pane:not(.p-pitch):not(.p-staff){display:none!important}#home.vocmode .p-pitch{flex:1 1 0!important;min-height:0}
-#home.vocmode .singkeys{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important}#home.vocmode .mainkeys{display:none!important}#home.vocmode .singkeys .key{font:700 13px Vaz,Int,sans-serif;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden}#home.vocmode .singkeys .key.on{background:#4E5BFF;color:#fff}#home.vocmode .singkeys .vk-play{background:#2F6BFF;color:#fff}#home.vocmode .singkeys .vk-play.on{background:#D63A3A}#home.vocmode .singkeys .vk-x{color:#D63A3A}#home.vocmode .singkeys .key.dim{opacity:.45}@media (max-width:760px),(max-height:430px){#home.vocmode .singkeys .key{font-size:10.5px;gap:3px;padding:0 2px;white-space:normal;line-height:1.05;text-align:center}}
+#home.vocmode .hscore,#home.vocmode .fb,#home.vocmode .exh,#home.vocmode .vlogo{display:none!important}
+@media (orientation:landscape){#home.vocmode{grid-template-columns:minmax(0,1fr) clamp(250px,27vw,380px)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"hd hd" "screen foot" "kb kb"!important;column-gap:6px}
+#home.vocmode .foot{flex-direction:column!important;padding:0!important;gap:5px!important;min-height:0}#home.vocmode .rboxw{flex:none}#home.vocmode .rboxw .rbox{flex:1}
+#home.vocmode .singkeys{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;flex:1;min-height:0}#home.vocmode .singkeys .key{grid-area:auto!important;white-space:normal!important;line-height:1.1!important;text-align:center}}
+@media (orientation:portrait) and (pointer:coarse){#home.vocmode{transform:none!important;width:100vw!important;height:100vh!important;width:100dvw!important;height:100dvh!important;padding:4px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;grid-template-areas:"hd" "screen" "foot" "kb"!important}
+#home.vocmode .rboxw{display:none!important}#home.vocmode .singkeys .key{grid-area:auto!important;white-space:normal!important;line-height:1.1!important;text-align:center;min-height:38px!important}#home.vocmode .p-pitch{flex:.8 1 0!important}}
+#home.vocmode .singkeys{display:grid!important}@media (orientation:portrait){#home.vocmode .singkeys{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important}}#home.vocmode .mainkeys{display:none!important}#home.vocmode .singkeys .key{font:700 13px Vaz,Int,sans-serif;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden}#home.vocmode .singkeys .key.on{background:#4E5BFF;color:#fff}#home.vocmode .singkeys .vk-play{background:#2F6BFF;color:#fff}#home.vocmode .singkeys .vk-play.on{background:#D63A3A}#home.vocmode .singkeys .vk-x{color:#D63A3A}#home.vocmode .singkeys .key.dim{opacity:.45}@media (max-width:760px),(max-height:430px){#home.vocmode .singkeys .key{font-size:10.5px;gap:3px;padding:0 2px;white-space:normal;line-height:1.05;text-align:center}}
 #home .exctl{display:none;margin-inline-start:auto;gap:4px;align-items:center;flex:none}#home.singing .exctl{display:flex}#home.singing #h-ext{display:none}#home .exctl .w{display:inline}
 #home .exctl .pill{padding:1px 8px!important;font:600 11px/1.6 Vaz,Int,sans-serif!important;cursor:pointer}
 #home .exctl .ktempo{font:600 11px/1.6 Mono,monospace!important;direction:ltr;cursor:default}
@@ -1809,7 +1815,7 @@ const CSS = `
 @media (max-height:430px),(max-width:700px){#home .kbdw{height:46px;margin-top:4px}}
 
 #home .hb-logo .hb-by{font:600 9.5px/1 Int,sans-serif;letter-spacing:.18em;-webkit-text-fill-color:#5A6478;color:#5A6478;margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid #B9BEC7;white-space:nowrap;direction:ltr}
-@media (max-width:640px){#home .hb-logo .hb-by{display:none}}
+@media (max-width:1180px){#home .hb-logo .hb-by{display:none!important}}
 #home .ovw{height:16px;flex:none;position:relative;border-top:1px solid #2A3350;background:#0A0D15}#home .ovw canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .p-spec .ovs{position:absolute;left:0;right:0;bottom:16px;height:14px;display:none;z-index:2;border-top:0;opacity:.9}
 #home .srlive{position:absolute;top:8px;right:8px;display:none!important;z-index:4;display:none;background:#FF3DAA;color:#fff!important;font:700 12px/1.5 Vaz,Int,sans-serif!important;padding:3px 12px!important;border-radius:10px}
@@ -1895,7 +1901,7 @@ function build() {
 <button class="key" style="grid-area:2/1/3/2" data-h="vocsheet" data-v="ex">♫ ${T('تمرین', 'Exercise')}</button>
 <button class="key" style="grid-area:2/2/3/3" data-h="vpmode" id="h-vpmode">🎹 ${T('هم‌زمان', 'Together')}</button>
 <button class="key" style="grid-area:2/3/3/4" data-h="tempo" data-v="-5" id="h-vtm">− ♩</button>
-<button class="key" style="grid-area:2/4/3/5" data-h="vplen" id="h-vplen">${T('۳ نت', '3 notes')}</button>
+<button class="key" style="grid-area:2/4/3/5" data-h="vmet" id="h-vmet">${T('مترونوم', 'Metronome')}</button>
 <button class="key" style="grid-area:2/5/3/6" data-h="tempo" data-v="5" id="h-vtp">+ ♩</button>
 <button class="key" style="grid-area:3/1/4/2" data-h="vvow" id="h-vvow">${T('واکه', 'Vowels')}</button>
 <button class="key" style="grid-area:3/2/4/3" data-h="vcue" id="h-vcue">${T('نت شروع', 'Start note')}</button>
@@ -2611,6 +2617,7 @@ function drawStaff() {
   let cur = -1, pianoTurn = false; if (s && s.on) notes.forEach((n, i) => { if (now >= n.t && now < n.t + n.d) { cur = i; pianoTurn = false; } else if (n.pt != null && now >= n.pt && now < n.pt + n.d) { cur = i; pianoTurn = true; } });
   H.kbHint = cur >= 0 ? notes[cur].m : null;
   if (cur >= 0) { const n = notes[cur], x = xs[cur], fr = clamp((now - (pianoTurn ? n.pt : n.t)) / n.d, 0, 1); g.fillStyle = pianoTurn ? 'rgba(120,128,148,.16)' : 'rgba(78,91,255,.14)'; g.fillRect(x - 0.9 * sp, yT - sp, 2.8 * sp, yBb - yT + 2 * sp); g.fillStyle = pianoTurn ? '#8A93A6' : '#4E5BFF'; g.fillRect(x - 0.9 * sp + fr * 2.8 * sp, yT - 1.6 * sp, 2 * d, yBb - yT + 3.2 * sp); }
+  { const ex = exById(P.ex), rr = s && s.roots ? faN((s.ri || 0) + 1) + '/' + faN(s.roots.length) : ''; txt(g, (ex ? T(ex.fa, ex.en) : '') + (rr ? '  ·  ' + rr : '') + (s && s.round ? '  ·  ' + mName(s.round.root) : ''), x0, sp * 1.9, '#5F6B80', clamp(sp * 1.05, 11 * d, 16 * d), 'left', '700 '); }
   if (s && s.on) { const vw = P.vow !== false && s.vowel ? s.vowel : '', lbl = pianoTurn ? T('🎹 پیانو · گوش کنید', '🎹 Piano · listen') : P.pmode === 'call' ? T('نوبت شما', 'Your turn') + (vw ? ': ' + vw : '') : (vw ? T('واکه: ', 'Vowel: ') + vw : ''); if (lbl) txt(g, lbl, W - 1.2 * sp, sp * 2, pianoTurn ? '#5F6B80' : '#4E5BFF', clamp(sp * 1.4, 13 * d, 24 * d), 'right', '800 '); }
   notes.forEach((n, i) => {
     const st = stepOf(n.m), treble = n.m >= 60, y = yOf(treble ? Math.max(st, 28) : Math.min(st, 27)), x = xs[i], bt = n.d / beat, nh = bt >= 3.5 ? 'noteheadWhole' : bt >= 1.5 ? 'noteheadHalf' : 'noteheadBlack';
@@ -2632,8 +2639,8 @@ function updVoc() {
   const run = !!(H.sing && H.sing.on), b = $('#h-vplay'); if (b) { b.classList.toggle('on', run); b.textContent = run ? '■ ' + T('توقف', 'Stop') : '▶ ' + T('شروع', 'Start'); }
   const tg = (q, v) => { const e = $(q); if (e) e.classList.toggle('on', !!v); };
   tg('#h-vloop', P.loop1); tg('#h-vhp', P.hphone); tg('#h-vcue', P.cue !== false); tg('#h-vvow', P.vow !== false);
-  const pmn = P.pmode || 'with', pml = { with: T('🎹 هم‌زمان', '🎹 Together'), call: T('🎹⇄ پرسش و پاسخ', '🎹⇄ Q & A'), off: T('🔇 پیانو خاموش', '🔇 Piano off') }; { const e = $('#h-vpmode'); if (e) { e.textContent = pml[pmn] || pml.with; e.classList.toggle('on', pmn !== 'with'); } }
-  { const e = $('#h-vplen'); if (e) { const pl = P.plen == null ? 3 : P.plen; e.textContent = !(pl > 0) ? T('کل جمله', 'Whole phrase') : faN(pl) + T(' نت', ' notes'); e.classList.toggle('dim', pmn !== 'call'); } }
+  const pmn = P.pmode || 'with', pml = { with: T('🎹 هم‌زمان', '🎹 Together'), call: P.qgap === 2 ? T('🎹⇄ پرسش و پاسخ · ۲ ضرب', '🎹⇄ Q & A · 2 beats') : T('🎹⇄ پرسش و پاسخ · ۱ ضرب', '🎹⇄ Q & A · 1 beat'), off: T('🔇 پیانو خاموش', '🔇 Piano off') }; { const e = $('#h-vpmode'); if (e) { e.textContent = pml[pmn] || pml.with; e.classList.toggle('on', pmn !== 'with'); } }
+  { const e = $('#h-vmet'); if (e) { e.textContent = P.met !== false ? T('♩ مترونوم روشن', '♩ Metronome on') : T('مترونوم خاموش', 'Metronome off'); e.classList.toggle('on', P.met !== false); } }
   { const e = $('#h-vvow'); if (e) e.textContent = P.vow === false ? T('واکه: خاموش', 'Vowels: off') : T('واکه: ', 'Vowels: ') + ((P.vowels || VOWELS).length > 1 ? (P.vowels || VOWELS)[0] + '…' + (P.vowels || VOWELS).slice(-1)[0] : (P.vowels || VOWELS)[0]); }
   { const a = $('#h-vtm'), b2 = $('#h-vtp'); if (a) a.textContent = '− ♩' + P.tempo; if (b2) b2.textContent = '+ ♩' + P.tempo; }
   const dr = $('#h-vdir'); if (dr) dr.textContent = P.dir === 'down' ? '↓ ' + T('پایین رونده', 'Descending') : P.dir === 'updown' ? '↕ ' + T('بالا و پایین', 'Up & down') : '↑ ' + T('بالا رونده', 'Ascending');
@@ -2652,22 +2659,23 @@ function singStart() {
 }
 function buildRound(s, ri, t) {
   const ex = s.ex, root = s.roots[ri], b = s.beat, len = ex.len || 1;
-  s.round = { ri, root, t, notes: [] }; s.blPrev = s.bl != null ? s.bl : s.blPrev; s.bl = null;
+  s.round = { ri, root, t, notes: [] }; s.metK = 0; s.metT = null; s.blPrev = s.bl != null ? s.bl : s.blPrev; s.bl = null;
   // cue: root + fifth chord, one beat, then a beat of rest
   s.cueAt = t; s.cueRoot = root;
   let x = t + 2 * b;
   const dur = i => { const last = i === ex.p.length - 1; return (ex.d ? ex.d[i] : (last && !ex.len ? 2 : len)) * b; };
   s.vowel = P.vow !== false ? (P.vowels || VOWELS)[(s.vi || 0) % (P.vowels || VOWELS).length] : '';
   if (P.pmode === 'call') { /* question & answer: the piano plays k notes alone, then the student sings them; repeat */
-    const k = P.plen == null ? 3 : P.plen > 0 ? P.plen : ex.p.length; s.round.calls = [];
-    for (let a = 0; a < ex.p.length; a += k) { const idx = ex.p.map((_, i) => i).slice(a, a + k), pre = x; idx.forEach(i => { piano(root + ex.p[i], x, dur(i) * 0.9, 0.24); x += dur(i); }); x += b * 0.5; s.round.calls.push([pre, x - b * 0.4]); let px = pre;
-      idx.forEach(i => { const n = { m: root + ex.p[i], t: x, d: dur(i) * (ex.gap ? 0.75 : 1), i, ri, pt: px }; px += dur(i); s.round.notes.push(n); s.notes.push(n); x += dur(i); }); x += b * 0.5; }
+    const k = ex.p.length, gap = (P.qgap === 2 ? 2 : 1) * b; s.round.calls = []; /* the exercise is one phrase: never split it (Ali 2026-12-11) */
+    for (let a = 0; a < ex.p.length; a += k) { const idx = ex.p.map((_, i) => i).slice(a, a + k), pre = x; idx.forEach(i => { piano(root + ex.p[i], x, dur(i) * 0.9, 0.24); x += dur(i); }); x += gap; s.round.calls.push([pre, x - b * 0.3]); let px = pre;
+      idx.forEach(i => { const n = { m: root + ex.p[i], t: x, d: dur(i) * (ex.gap ? 0.75 : 1), i, ri, pt: px }; px += dur(i); s.round.notes.push(n); s.notes.push(n); x += dur(i); }); x += gap; }
   } else ex.p.forEach((iv, i) => { const d = dur(i); const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
   s.round.end = x + b * 0.5; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
   s.cueDone = false; s.sched = s.notes.indexOf(s.round.notes[0]);
 }
 function singTick(r, midi) {
   const s = H.sing, c = ac(), now = c.currentTime; if (!s || !s.on) return;
+  if (P.met !== false) { if (s.metT == null) s.metT = s.cueAt; while (s.metT < now + 0.25 && s.metT < s.round.end + 0.01) { if (s.metT >= now - 0.02) metClick(s.metT, s.metK % 4 === 0); s.metT += s.beat; s.metK++; } } /* metronome all through the exercise (Ali 2026-12-11) */
   if (!s.cueDone && now > s.cueAt - 0.15) { s.cueDone = true; if (P.pmode !== 'off') { piano(s.cueRoot, s.cueAt, s.beat * 0.9, 0.3); piano(s.cueRoot + 7, s.cueAt, s.beat * 0.9, 0.18); piano(s.cueRoot + 12, s.cueAt, s.beat * 0.9, 0.12); } else if (P.cue !== false) piano(s.round.notes[0].m, s.cueAt, s.beat * 0.9, 0.3); }
   while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if ((P.pmode === 'with' || P.pmode == null) && P.guide !== false && n.t >= now - 0.05) piano(n.m, n.t, n.d * 0.9, 0.22); s.sched++; }
   { const inCue = now >= s.cueAt - 0.02 && now <= s.cueAt + s.beat * 1.3 && P.pmode !== 'off', pre = (s.round.calls || []).some(c => now >= c[0] && now < c[1]); /* while only the piano sounds, learn how loud it reaches the mic */
@@ -2724,6 +2732,7 @@ function drawSingPitch(g, W, HH, d, Y, rows) {
   const s = H.sing && H.sing.on ? H.sing : H.singFrozen, now = s.on ? ac().currentTime : s.frozenAt, past = 2.4, fut = 3.4, Ws = 6, CX = t => ((((t - s.t0) % Ws) + Ws) % Ws) / Ws * W, X = CX, ph = CX(now), bh = HH / rows * 0.78; // sweep: the cursor runs left -> right
   const ns = s.notes.filter(n => n.t + n.d > now - past && n.t < now + fut);
   g.font = '700 ' + 11 * d + 'px Vaz, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  s.notes.filter(n => n.pt != null && n.pt + n.d > now - past && n.pt < now + fut).forEach(n => { const y = Y(n.m), wN = Math.max(4, (n.d * 0.94) / Ws * W); [X(n.pt), X(n.pt) - W].forEach(xx => { if (xx + wN < 0 || xx > W) return; g.fillStyle = 'rgba(160,168,186,.10)'; g.strokeStyle = 'rgba(160,168,186,.45)'; g.lineWidth = d; g.setLineDash([4 * d, 3 * d]); g.beginPath(); g.rect(xx, y - bh / 2, wN, bh); g.fill(); g.stroke(); g.setLineDash([]); }); }); /* piano's turn: faint, dashed */
   ns.forEach(n => { const x1 = X(n.t), x2 = X(n.t + n.d * 0.94), y = Y(n.m), cur = now >= n.t && now < n.t + n.d, col = n.done ? (n.hit ? '#46D19A' : '#FF3DAA') : '#D4AF5A';
     g.fillStyle = n.done ? (n.hit ? 'rgba(70,209,154,.22)' : 'rgba(255,61,170,.18)') : cur ? 'rgba(212,175,90,.45)' : 'rgba(212,175,90,.16)'; g.strokeStyle = col; g.lineWidth = (cur ? 2.5 : 1.2) * d;
     const wN = Math.max(4, (n.d * 0.94) / Ws * W); [x1, x1 - W].forEach(xx => { if (xx + wN < 0 || xx > W) return; g.beginPath(); g.roundRect ? g.roundRect(xx, y - bh / 2, wN, bh, 6 * d) : g.rect(xx, y - bh / 2, wN, bh); g.fill(); g.stroke(); });
@@ -2915,7 +2924,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.4.1 · 2026-12-11</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.5 · 2026-12-11</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3069,7 +3078,7 @@ async function shot() {
 /* ---------- events ---------- */
 function lockLand() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
 const isRec = () => !!(H.eng && H.eng.rec && H.eng.rec.state !== 'inactive');
-const RECOK = ['vocplay', 'vocexit', 'rec', 'stopall', 'hold', 'ing0', 'close', 'kbsh', 'kbped', 'profx', 'singstop', 'sstep', 'tempo', 'help', 'fs'];
+const RECOK = ['vocplay', 'vocexit', 'vmet', 'rec', 'stopall', 'hold', 'ing0', 'close', 'kbsh', 'kbped', 'profx', 'singstop', 'sstep', 'tempo', 'help', 'fs'];
 async function onClick(ev) {
   const el = ev.target.closest('[data-h]'); if (!el) return; const a = el.dataset.h, v = el.dataset.v;
   if (isRec() && el.closest && el.closest('.mainkeys') && !RECOK.includes(a)) { toast(T('در حال ضبط؛ برای توقف ■ یا ● را بزنید.', 'Recording · press ■ or ● to stop.')); return; } /* row 4 */
@@ -3152,10 +3161,10 @@ async function onClick(ev) {
     case 'vocplay': if (H.sing && H.sing.on) singStop(true); else { if (!P.range) P.range = { lo: 45, hi: 64 }; singStart(); } updVoc(); break;
     case 'vloop1': P.loop1 = !P.loop1; saveP(); updVoc(); break;
     case 'vguide': P.guide = !P.guide; saveP(); updVoc(); toast(P.guide ? T('پیانوی راهنما روشن', 'Piano guide on') : T('پیانوی راهنما خاموش', 'Piano guide off')); break;
-    case 'vplen': { const L = [3, 5, 1, 0], i = L.indexOf(P.plen == null ? 3 : P.plen); P.plen = L[(i + 1) % L.length]; saveP(); updVoc(); break; }
+    case 'vmet': P.met = P.met === false; saveP(); updVoc(); break;
     case 'vcue': P.cue = P.cue === false; saveP(); updVoc(); toast(P.cue !== false ? T('نت شروع روشن · وقتی پیانو خاموش است، اول هر دور فقط نت اول زده می‌شود', 'Start note on · with the piano off, only the first note is played') : T('نت شروع خاموش', 'Start note off')); break;
     case 'vvow': { const opts = [VOWELS, ['آ'], null], cur = P.vow === false ? 2 : (P.vowels || VOWELS).length === 1 ? 1 : 0, nx = (cur + 1) % 3; if (opts[nx]) { P.vow = true; P.vowels = opts[nx]; } else P.vow = false; saveP(); updVoc(); break; }
-    case 'vpmode': P.pmode = P.pmode === 'call' ? 'off' : P.pmode === 'off' ? 'with' : 'call'; saveP(); updVoc(); toast(P.pmode === 'call' ? T('پرسش و پاسخ: پیانو چند نت می‌زند، بعد شما همان را می‌خوانید · از دور بعد', 'Question & answer: the piano plays a few notes, then you sing them · from the next round') : P.pmode === 'off' ? T('پیانو خاموش: از روی نت بخوانید', 'Piano off: read and sing from the staff') : T('هم‌زمان با پیانو', 'Together with the piano')); break;
+    case 'vpmode': if (P.pmode === 'call' && P.qgap !== 2) P.qgap = 2; else if (P.pmode === 'call') { P.pmode = 'off'; P.qgap = 1; } else if (P.pmode === 'off') P.pmode = 'with'; else { P.pmode = 'call'; P.qgap = 1; } saveP(); updVoc(); toast(P.pmode === 'call' ? T('پرسش و پاسخ: پیانو چند نت می‌زند، بعد شما همان را می‌خوانید · از دور بعد', 'Question & answer: the piano plays a few notes, then you sing them · from the next round') : P.pmode === 'off' ? T('پیانو خاموش: از روی نت بخوانید', 'Piano off: read and sing from the staff') : T('هم‌زمان با پیانو', 'Together with the piano')); break;
     case 'vhphone': P.hphone = !P.hphone; saveP(); updVoc(); toast(P.hphone ? T('هدفون: صدای پیانو به میکروفون نمی‌رسد، فیلتر خاموش', 'Headphones: piano can\'t reach the mic, filter off') : T('بدون هدفون: صدای پیانو فیلتر می‌شود', 'No headphones: piano bleed is filtered')); break;
     case 'vdir': P.dir = P.dir === 'up' || !P.dir ? 'down' : P.dir === 'down' ? 'updown' : 'up'; P.sstart = 0; saveP(); updVoc(); break;
     case 'pickex': P.ex = v; P.sstart = 0; saveP(); if (H.sheet === 'sing' && P.stab === 'ex') { document.querySelectorAll('#h-xl .xi').forEach(b => b.classList.toggle('hsel', b.dataset.v === v)); const ex = exById(v), m = document.querySelector('#home .smini'); if (m) { m.querySelector('b').textContent = T(ex.fa, ex.en); m.querySelector('small').textContent = exSol(ex); m.querySelector('.xb').outerHTML = badge(exCat(ex)); } piano(48, ac().currentTime + 0.01, 0.3, 0.2); } else singSheet(); break;
@@ -3206,6 +3215,8 @@ async function cropTake() {
     const nr = await APP().importBytes(D.wav(m, sr), (r.name || '') + ' ✂ ' + a.toFixed(1) + '–' + b.toFixed(1) + 's', { mime: 'audio/wav', stay: true });
     toast(nr ? T('بخش بریده ذخیره شد در «ضبط‌های من».', 'Cropped part saved to My takes.') : T('برش ذخیره نشد.', 'Could not save the crop.')); return nr; } catch (e) { toast(T('برش ممکن نشد.', 'Could not crop.')); return null; }
 }
+function metClick(t, acc) { const c = ac(), len = Math.floor(c.sampleRate * 0.025); if (!H.metBuf) { const bf = c.createBuffer(1, len, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5)); H.metBuf = bf; }
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = H.metBuf; f.type = 'bandpass'; f.frequency.value = acc ? 3300 : 2500; f.Q.value = 1.2; g.gain.value = acc ? 0.55 : 0.32; src.connect(f); f.connect(g); g.connect(c.destination); src.start(Math.max(t, c.currentTime)); } /* unpitched tick: the pitch tracker cannot take it for a voice */
 function pauseToggle() {
   const e = H.eng, r = e && e.rec; H.hold = !H.hold;
   if (r && (r.state === 'recording' || r.state === 'paused')) { try { if (H.hold) { r.pause(); if (H.sess) H.sess.pAt = performance.now(); } else { r.resume(); if (H.sess && H.sess.pAt) { H.sess.t0 += performance.now() - H.sess.pAt; H.sess.pAt = 0; } } } catch (x) {} }
@@ -3239,7 +3250,7 @@ body.home #side{display:none}
   const hb = document.getElementById('homebtn'); if (hb) hb.textContent = '‹ ' + T('صفحه‌ی اصلی', 'Home');
   const _st = window.scrollTo.bind(window); window.scrollTo = function (x, y) { try { _st(x, y); } catch (e) {} const v = document.getElementById('view'); if (v) { if (typeof x === 'object' && x) v.scrollTop = x.top || 0; else if (typeof y === 'number') v.scrollTop = y; } };
 }
-window.FVTHOME = { _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
+window.FVTHOME = { _EX: EXS, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
