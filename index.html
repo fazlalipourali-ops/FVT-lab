@@ -1501,7 +1501,7 @@ const CSS = `
 #home .sig canvas,#home .pane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #home .sig .sl{position:absolute;left:4px;top:50%;transform:translateY(-50%);font:600 9px/1 Int,sans-serif;color:#6B7690;z-index:2;background:#050509;padding:2px 3px}
 #home .stage{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;direction:ltr}
-#home.vall .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,25%,380px);grid-template-rows:minmax(0,2fr) minmax(0,3fr);gap:3px}#home.vall .p-pitch{grid-area:1/1/2/2}#home.vall .p-spec{grid-area:2/1/3/2}#home.vall .p-side{grid-area:1/2/3/3}#home .p-side{position:relative;min-height:0;background:#05050A}
+#home.vall .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,25%,380px);grid-template-rows:minmax(0,2fr) minmax(0,3fr);gap:3px}#home.vall .p-pitch{grid-area:1/1/2/2}#home.vall .p-spec{grid-area:2/1/3/2}#home.vall .p-side{grid-area:1/2/3/3}#home.vall.vcmp .stage{grid-template-columns:minmax(0,1fr) clamp(300px,44%,400px);grid-template-rows:minmax(0,1fr)}#home.vall.vcmp .p-spec{grid-area:1/1/2/2}#home.vall.vcmp .p-side{grid-area:1/2/2/3}#home .p-side{position:relative;min-height:0;background:#05050A}
 #home .pane{flex:1;position:relative;display:none;min-height:0}
 #home .pane.on{display:flex}
 #home .pane .plot{flex:1;position:relative;overflow:hidden}
@@ -2293,8 +2293,8 @@ function drawSide() {
   g.fillStyle = '#05050A'; g.fillRect(0, 0, W, Hh); const pad = 6 * d, gap = 5 * d, live = !!(H.eng && H.m && H.m.f0), m = H.m || {};
   const box = (y, h, title) => { g.fillStyle = '#0B0F1E'; g.fillRect(pad, y, W - 2 * pad, h); g.strokeStyle = '#1C2338'; g.lineWidth = d; g.strokeRect(pad + d / 2, y + d / 2, W - 2 * pad - d, h - d); g.fillStyle = '#D4AF5A'; g.font = '700 ' + 11 * d + 'px Vaz, Int, sans-serif'; g.textAlign = fa ? 'right' : 'left'; g.textBaseline = 'alphabetic'; g.fillText(title, fa ? W - pad - 8 * d : pad + 8 * d, y + 15 * d); };
   const T1 = (s, x, y, col, px, al, w) => { g.fillStyle = col; g.font = (w || '800 ') + px * d + 'px Int, Vaz, sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
-  const hs = [0.18, 0.11, 0.12, 0.48, 0.11], tot = Hh - pad * 2 - gap * 4; H.sideOn = true; let y = pad; const Hs = hs.map(f => Math.round(tot * f)), cx = W / 2;
-  /* 1 · note + tuner */
+  const cmp = $('#home').classList.contains('vcmp'), hs = cmp ? [0, 0, 0, 1, 0] : [0.18, 0.11, 0.12, 0.48, 0.11], tot = Hh - pad * 2 - (cmp ? 0 : gap * 4); H.sideOn = true; /* cmp = phone: only the vowel box */ let y = pad; const Hs = hs.map(f => Math.round(tot * f)), cx = W / 2;
+  if (!cmp) { /* 1 · note + tuner */
   box(y, Hs[0], T('نت', 'Note')); { const h = Hs[0], lh = []; for (let k = 1; k <= 15; k++) { const x = H.hist[(H.hpos - k + N) % N]; if (Number.isFinite(x)) lh.push(x); } lh.sort((a, b) => a - b); const mm = lh.length > 4 ? lh[lh.length >> 1] : m.midi; /* 0.25 s median = steady note, no flicker */ const ok = live && Number.isFinite(mm), c = ok ? Math.round((mm - Math.round(mm)) * 100) : 0, fs = Math.min(64, h / d * 0.5);
     const ny = y + 18 * d + fs * d * 0.9; T1(ok ? mName(Math.round(mm)) : '–', cx - 34 * d, ny, ok ? '#EAF2FA' : '#5B6680', fs, 'center');
     if (ok) { const col = Math.abs(c) <= 10 ? '#7CFF4F' : Math.abs(c) <= 25 ? '#4FB8F5' : '#FF6B6B'; T1((Math.abs(c) <= 10 ? '✓ ' : c < 0 ? '↑ ' : '↓ ') + (c > 0 ? '+' : '') + c + '¢', cx + 58 * d, ny - fs * d * 0.42, col, 17, 'center', '700 '); T1(m.f0.toFixed(1) + ' Hz', cx + 58 * d, ny - fs * d * 0.42 + 18 * d, '#8A93A6', 12, 'center', '600 ');
@@ -2313,6 +2313,7 @@ function drawSide() {
       const n = vv.sm.length, y0 = y + h - 14 * d, sc = 9 * d / Math.max(0.3, Math.max(...vv.sm.map(Math.abs))); g.strokeStyle = '#4FB8F5'; g.lineWidth = 1.6 * d; g.beginPath(); vv.sm.forEach((q, i) => { const x = pad + 10 * d + i / (n - 1) * (W - 2 * pad - 20 * d); i ? g.lineTo(x, y0 - q * sc) : g.moveTo(x, y0 - q * sc); }); g.stroke(); }
     else T1(T('یک نت را بکشید', 'Hold a note'), cx, y + h * 0.6, '#5B6680', 12, 'center', '600 '); }
   y += Hs[2] + gap;
+  } /* end !cmp */
   /* 4 · vowel / articulation */
   box(y, Hs[3], T('واکه · آرتیکولاسیون', 'Vowel · articulation')); { const h = Hs[3], V = H.vow, now = performance.now(), on = !!(V && V.pc && live && V.at && now - V.at < 400 && V.dmin < 3.2), C = V && V.cal && V.cal.on ? V.cal : null;
     H.vowRect = [y / d, (y + h) / d]; const HS = Math.min(h - 24 * d, (W - 2 * pad) * 0.6), hx = fa ? pad + 2 * d : W - pad - 2 * d - HS, tk = C ? VOW[Math.min(C.i, 5)][0] : P.vowT, tv = tk ? VOW.find(v => v[0] === tk) : null; /* during calibration the prompted vowel is the target */
@@ -2328,14 +2329,15 @@ function drawSide() {
       const ord = VOW.map((v, i) => [i, on ? V.pc[i] : 0]).sort((a, b) => b[1] - a[1]).slice(0, 4); let by = y + 108 * d; const rowH = (y + h - 8 * d - by) / 4;
       ord.forEach(([i, v], n) => { const col = n === 0 && on ? '#7CFF4F' : '#4FB8F5', bx = rx0 + 30 * d, bw = Math.max(10, rx1 - 18 * d - bx); T1(on ? vL(i) : '', rx1, by + rowH * 0.66, '#EAF2FA', 12, 'right', '700 ');
         g.fillStyle = '#1C2338'; g.fillRect(bx, by + rowH * 0.35, bw, 7 * d); if (on) { g.fillStyle = col; g.fillRect(bx + bw * (1 - v), by + rowH * 0.35, bw * v, 7 * d); T1(Math.round(v * 100) + '%', rx0, by + rowH * 0.66, col, 11, 'left', '700 '); } by += rowH; }); } }
-  y += Hs[3] + gap;
-  /* 5 · ring + onset */
+  y += Hs[3] + (cmp ? 0 : gap);
+  if (!cmp) { /* 5 · ring + onset */
   box(y, Hs[4], T('درخشش · شروع صدا', 'Ring · onset')); { const h = Hs[4], r = Number.isFinite(m.ring) ? m.ring : NaN, o = H.onsets && H.onsets[0], by = y + h * 0.68, bx = pad + 66 * d, bw = (W - 2 * pad) * 0.38;
     T1(Number.isFinite(r) && live ? Math.round(r) + ' dB' : '–', pad + 10 * d, by + 5 * d, '#EAF2FA', 14, 'left', '700 '); g.fillStyle = '#1C2338'; g.fillRect(bx, by - 3 * d, bw, 6 * d); if (Number.isFinite(r) && live) { g.fillStyle = '#4FB8F5'; g.fillRect(bx, by - 3 * d, bw * clamp((r + 40) / 40, 0, 1), 6 * d); }
     T1(o ? T(ONS[o.type][0], ONS[o.type][1]) : '–', W - pad - 12 * d, by + 5 * d, o ? (o.type === 'glottal' ? '#FF6B6B' : o.type === 'aspirate' ? '#4FB8F5' : '#7CFF4F') : '#5B6680', 14, 'right', '700 '); }
+  }
 }
 function drawStatic() { if (!H.built) return; drawSignal(); if (H.voc) drawStaff(); const v = curViews(); if (v.includes('pitch')) { drawPitch(); drawPiano(); } if (v.includes('spec')) { drawSpecOv(); drawSig2(); drawPsdV(); drawBigNote(); drawKb2(); } if (v.includes('psd')) drawPSD(); if (v.includes('cmp')) drawCmp(); if (v.includes('side')) drawSide(); }
-function curViews() { if (!VIEWS[P.view]) P.view = 'spec'; const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 200 && st.clientWidth >= 480); /* two views also on phones (Ali, 2026-12-07) */ if ((H.sing && H.sing.on) || H.singFrozen) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; if (P.view === 'all') return land ? (st.clientWidth >= 820 && st.clientHeight >= 400 ? ['pitch', 'spec', 'side'] : ['pitch', 'spec']) : ['spec']; return [P.view]; } /* «نمای کامل» (Ali 2026-12-13): pitch+SPL above, spectrogram+power below, side panel on wide screens */
+function curViews() { if (!VIEWS[P.view]) P.view = 'spec'; const st = document.getElementById('h-stage'), land = !!(st && st.clientHeight >= 200 && st.clientWidth >= 480); /* two views also on phones (Ali, 2026-12-07) */ if ((H.sing && H.sing.on) || H.singFrozen) return ['pitch']; if (land && P.split && (P.view === 'pitch' || P.view === 'spec')) return ['pitch', 'spec']; if (P.view === 'all') return land ? (st.clientWidth >= 820 && st.clientHeight >= 400 ? ['pitch', 'spec', 'side'] : st.clientWidth >= 600 ? ['spec', 'side'] : ['pitch', 'spec']) : ['spec']; /* phones (v2.13): spectrogram + vowel panel */ return [P.view]; } /* «نمای کامل» (Ali 2026-12-13): pitch+SPL above, spectrogram+power below, side panel on wide screens */
 
 
 function drawWave(cv, mode) {
@@ -3082,7 +3084,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.12 · 2026-12-13</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.13 · 2026-12-13</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3099,7 +3101,7 @@ function updTop() {
   const kg = $('#h-kgrid'); if (kg) kg.classList.toggle('on', !!P.grid); const kh = $('#h-khold'); if (kh) kh.classList.toggle('on', !!H.hold); const tgc = H.cmpTarget || 'bot'; [['#h-kcs1', !!H.cmpSingle && P.view === 'cmp'], ['#h-kcs2', P.view === 'cmp' && tgc === 'top'], ['#h-kcs3', P.view === 'cmp' && tgc === 'bot']].forEach(([q, on]) => { const k = $(q); if (k) k.classList.toggle('on', on); });
   $('#h-playbtn').classList.toggle('on', !!(e && e.kind === 'play')); const sb = $('#h-stopbtn'); if (sb) sb.classList.toggle('dim', !live);
   const v = curViews(); document.querySelectorAll('#home .pane').forEach(p => p.classList.toggle('on', v.includes(p.dataset.p))); { const hm = document.getElementById('home'); if (hm) hm.classList.toggle('dual', v.length === 2); }
-  $('#home').classList.toggle('vspec', v.includes('spec') || v.includes('cmp')); $('#home').classList.toggle('vall', v.includes('side'));
+  $('#home').classList.toggle('vspec', v.includes('spec') || v.includes('cmp')); $('#home').classList.toggle('vall', v.includes('side')); $('#home').classList.toggle('vcmp', v.includes('side') && !v.includes('pitch'));
   const dm = $('#h-demo'), demo = e && e.kind === 'demo', lic = licOK();
   dm.classList.toggle('show', !lic || demo);
   $('#h-demotx').innerHTML = demo ? T('<b>صدای نمونه</b> · نمایشی', '<b>Sample voice</b> · demo') : T('<b>نسخه‌ی نمایشی</b>', '<b>Demo</b>');
