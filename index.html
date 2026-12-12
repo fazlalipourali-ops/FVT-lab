@@ -2670,18 +2670,20 @@ function singStart() {
 }
 const exMinor = ex => ex.cat === 'min' || (ex.p.includes(3) && !ex.p.includes(4));
 const ACC = () => P.acc || 'pad';
-function introPlan(ex, r, b, full) { /* events relative to the round start: chords/notes to set the key, then the start note, then a breath */
-  const ev = [], mi = exMinor(ex), th = mi ? 3 : 4, first = r + ex.p[0]; let x = 0;
-  if (P.pmode === 'off') { if (P.cue !== false) { ev.push({ ms: [first], t: 0, d: b, v: 0.3 }); } return { ev, len: 2 * b }; }
-  const ty = full ? (P.intro || 'cad') : 'chord';
-  if (ty === 'cad') { [[r - 12, r, r + th, r + 7], [r - 7, r + 5, r + (mi ? 8 : 9), r + 12], [r - 5, r - 1, r + 2, r + 7], [r - 12, r, r + th, r + 7]].forEach((c, i) => { ev.push({ ms: c, t: x, d: (i === 3 ? 1.5 : 1) * b, v: 0.16 }); x += (i === 3 ? 1.5 : 1) * b; }); }
-  else if (ty === 'arp') { [0, th, 7, 12, 7, th, 0].forEach(iv => { ev.push({ ms: [r + iv], t: x, d: 0.5 * b, v: 0.24 }); x += 0.5 * b; }); x += 0.5 * b; }
-  else if (ty === 'scale') { (mi ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12]).forEach(iv => { ev.push({ ms: [r + iv], t: x, d: 0.5 * b, v: 0.24 }); x += 0.5 * b; }); x += 0.5 * b; }
-  else { ev.push(P.chord === false ? { ms: [first], t: 0, d: b * 0.9, v: 0.3 } : { ms: [r, r + 7, r + 12], t: 0, d: b * 0.9, v: 0.2 }); return { ev, len: 2 * b }; }
-  ev.push({ ms: [first], t: x, d: b, v: 0.3 }); x += b; /* the start note, alone */
-  return { ev, len: x + b }; /* + one beat to breathe */
+function keyChord(ex, r) { /* the key chord with the start note on top, so the ear hears where to begin (Ali 2026-12-12) */
+  const th = exMinor(ex) ? 3 : 4, f = r + ex.p[0], out = [f]; [7, th, 0].forEach(iv => { let m = f - 1; while (((m - r) % 12 + 12) % 12 !== iv) m--; out.push(m); });
+  let bs = Math.min(...out) - 1; while (((bs - r) % 12 + 12) % 12 !== 0) bs--; if (bs > Math.min(...out) - 5) bs -= 12; if (bs >= 28) out.push(bs); return out;
 }
-const introExtra = (ex, b) => { if (P.pmode === 'off') return 0; const f = introPlan(ex, 48, b, true).len - 2 * b; return Math.max(0, f); };
+function introPlan(ex, r, b, full) { /* every phrase begins with one beat of the key chord; the first key also gets a cadence before it. No silence anywhere (Ali 2026-12-12) */
+  const ev = [], mi = exMinor(ex), th = mi ? 3 : 4; let x = 0;
+  const ty = full ? (P.intro || 'cad') : 'chord';
+  if (ty === 'cad') [[r - 12, r, r + th, r + 7], [r - 7, r + 5, r + (mi ? 8 : 9), r + 12], [r - 5, r - 1, r + 2, r + 7], [r - 12, r, r + th, r + 7]].forEach(c => { ev.push({ ms: c, t: x, d: b, v: 0.16 }); x += b; });
+  else if (ty === 'arp') [0, th, 7, 12, 7, th, 0, 0].forEach(iv => { ev.push({ ms: [r + iv], t: x, d: 0.5 * b, v: 0.24 }); x += 0.5 * b; });
+  else if (ty === 'scale') (mi ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12]).forEach(iv => { ev.push({ ms: [r + iv], t: x, d: 0.5 * b, v: 0.24 }); x += 0.5 * b; });
+  ev.push({ ms: keyChord(ex, r), t: x, d: b, v: 0.15, top: true }); x += b; /* beat 1: the key chord */
+  return { ev, len: x };
+}
+const introExtra = (ex, b) => Math.max(0, introPlan(ex, 48, b, true).len - introPlan(ex, 48, b, false).len);
 function accomp(ex, root, ns, t0, t1) { /* the student's turn in Q&A: the instrument stays with them (Ali 2026-12-12) */
   const a = ACC(); if (a === 'off' || !ns.length) return; const th = exMinor(ex) ? 3 : 4;
   if (a === 'pad') [root - 12, root, root + th, root + 7].forEach((m, k) => tone(m, t0, Math.max(0.4, t1 - t0), k ? 0.07 : 0.08));
@@ -2697,18 +2699,18 @@ function buildRound(s, ri, t) {
   const dur = i => { const last = i === ex.p.length - 1; return (ex.d ? ex.d[i] : (last && !ex.len ? 2 : len)) * b; };
   s.vowel = P.vow !== false ? (P.vowels || VOWELS)[(s.vi || 0) % (P.vowels || VOWELS).length] : '';
   if (P.pmode === 'call') { /* question & answer: the piano plays k notes alone, then the student sings them; repeat */
-    const k = ex.p.length, gap = (P.qgap === 2 ? 2 : 1) * b; s.round.calls = []; /* the exercise is one phrase: never split it (Ali 2026-12-11) */
-    for (let a = 0; a < ex.p.length; a += k) { const idx = ex.p.map((_, i) => i).slice(a, a + k), pre = x; idx.forEach(i => { tone(root + ex.p[i], x, dur(i) * 0.9, 0.24); x += dur(i); }); x += gap; s.round.calls.push([pre, x - b * 0.3]); let px = pre;
+    const k = ex.p.length; s.round.calls = []; /* the exercise is one phrase: never split it (Ali 2026-12-11) */
+    for (let a = 0; a < ex.p.length; a += k) { const idx = ex.p.map((_, i) => i).slice(a, a + k), pre = x; idx.forEach(i => { tone(root + ex.p[i], x, dur(i) * 0.9, 0.24); x += dur(i); }); keyChord(ex, root).forEach((m, q) => tone(m, x, b * 0.92, q ? 0.15 : 0.26)); x += b; s.round.calls.push([pre - pl.len, x - b * 0.3]); let px = pre;
       const st0 = x; idx.forEach(i => { const n = { m: root + ex.p[i], t: x, d: dur(i) * (ex.gap ? 0.75 : 1), i, ri, pt: px }; px += dur(i); s.round.notes.push(n); s.notes.push(n); x += dur(i); });
-      accomp(ex, root, s.round.notes.slice(-idx.length), st0, x); x += gap; }
+      accomp(ex, root, s.round.notes.slice(-idx.length), st0, x); }
   } else ex.p.forEach((iv, i) => { const d = dur(i); const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
-  s.round.end = x + b * 0.5; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
+  s.round.end = x; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
   s.cueDone = false; s.sched = s.notes.indexOf(s.round.notes[0]);
 }
 function singTick(r, midi) {
   const s = H.sing, c = ac(), now = c.currentTime; if (!s || !s.on) return;
   if (P.met !== false) { if (s.metT == null) s.metT = s.cueAt; while (s.metT < now + 0.25 && s.metT < s.round.end + 0.01) { if (s.metT >= now - 0.02) metClick(s.metT, s.metK % 4 === 0); s.metT += s.beat; s.metK++; } } /* metronome all through the exercise (Ali 2026-12-11) */
-  (s.round.intro || []).forEach(e => { if (!e.done && now > e.t - 0.2) { e.done = true; e.ms.forEach((m, k) => tone(m, e.t, e.d * 0.92, (e.v || 0.2) * (k === 0 && e.ms.length > 2 ? 0.9 : 1))); } }); s.cueDone = true;
+  (s.round.intro || []).forEach(e => { if (!e.done && now > e.t - 0.2) { e.done = true; e.ms.forEach((m, k) => tone(m, e.t, e.d * 0.92, e.top && k === 0 ? 0.26 : (e.v || 0.2))); } }); s.cueDone = true;
   while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if ((P.pmode === 'with' || P.pmode == null) && P.guide !== false && n.t >= now - 0.05) tone(n.m, n.t, n.d * (INST() === 'piano' ? 0.9 : 1), 0.22); s.sched++; }
   { const inCue = now >= s.cueAt - 0.02 && now <= (s.introEnd || s.cueAt + s.beat * 2) - s.beat * 0.6 && (P.pmode !== 'off' || P.cue !== false), pre = (s.round.calls || []).some(c => now >= c[0] && now < c[1]); /* while only the piano sounds, learn how loud it reaches the mic */
     if ((inCue || pre) && Number.isFinite(r.db) && r.db < -22) s.bl = Math.max(s.bl == null ? -90 : s.bl, r.db); /* re-learned every round; a very loud sound here is a person, not bleed */
@@ -2831,7 +2833,7 @@ function rootsFor(ex) {
 }
 const exCat = e => e.cat || (e.custom ? 'fvt' : 'fvt');
 const exSol = e => e.s ? solFa(e.s) : e.p.map(i => SOL[pc(i)]).join(' ');
-const roundSec = (ex, beat) => { const len = ex.len || 1; let x = 2; ex.p.forEach((iv, i) => { x += ex.d ? ex.d[i] : (i === ex.p.length - 1 && !ex.len ? 2 : len); }); return (x + 0.5) * beat + 0.25; };
+const roundSec = (ex, beat) => { const len = ex.len || 1; let ph = 0; ex.p.forEach((iv, i) => { ph += ex.d ? ex.d[i] : (i === ex.p.length - 1 && !ex.len ? 2 : len); }); return (P.pmode === 'call' ? 2 + 2 * ph : 1 + ph) * beat + 0.25; };
 const mmss = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function badge(cat) { const c = LIBCAT.find(k => k[0] === cat) || LIBCAT[0]; return `<span class="xb" style="background:${c[2]}">${cat === 'ear' ? '◖' : c[1]}</span>`; }
 function singSheet(tab) {
@@ -2957,7 +2959,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.8 · 2026-12-12</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.8.1 · 2026-12-12</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3669,7 +3671,6 @@ ${row(T('معرفی کامل قبل از هر پرده', 'Full intro before ever
 ${row(T('آکورد کوتاه بین پرده‌ها', 'Short chord between keys'), tg('chord', true))}
 ${row(T('نوبت پیانو', 'Piano turn'), seg('pmode', [['with', T('همراه', 'Together')], ['call', T('اول پیانو، بعد شاگرد', 'Piano first')], ['off', T('خاموش', 'Off')]], 'with'))}
 ${P.pmode === 'call' ? row(T('ساز در نوبت هنرجو', 'Instrument in the student\'s turn'), seg('acc', [['pad', T('پایه‌ی کشیده', 'Held tonic')], ['full', T('همراهی کامل', 'Full')], ['first', T('فقط نت اول', 'First note')], ['off', T('خاموش', 'Off')]], 'pad')) : ''}
-${P.pmode === 'call' ? row(T('فاصله بعد از پیانو', 'Gap after piano'), seg('qgap', [[1, T('۱ ضرب', '1 beat')], [2, T('۲ ضرب', '2 beats')]], 1)) : ''}
 ${row(T('جهت', 'Direction'), seg('dir', [['up', T('فقط بالا', 'Up')], ['down', T('فقط پایین', 'Down')], ['updown', T('بالا و پایین', 'Up & down')]], 'updown'))}
 ${row(T('نما', 'View'), seg('vview', [['staff', T('حامل', 'Staff')], ['piano', T('پیانو', 'Piano roll')]], 'staff'))}
 ${row(T('بلندی صدا', 'Volume') + ` <b id="vz-vlv" style="font-family:Int">${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}%</b>`, `<input type="range" id="vz-vl" min="0" max="200" step="10" value="${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}">`)}
