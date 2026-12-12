@@ -1,5 +1,5 @@
-// FVT VoiceGraph service worker (v0.6): its own cache, only for files of /voicegraph/ — never touches FVT VoxView
-const CACHE = 'fvt-voicegraph-v0.6';
+// FVT VoiceGraph service worker (v0.7.1): its own cache, only for files of /voicegraph/ — never touches FVT VoxView
+const CACHE = 'fvt-voicegraph-v0.7.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {

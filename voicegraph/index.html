@@ -369,12 +369,15 @@ G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, f
 /* FVT VoiceGraph v0.1 · Ali Fazlalipour — narrow-band spectrogram, piano & staff, instant spectrum, overview, pitch, vibrato, formants */
 (() => {
 'use strict';
-const VER = 'FVT VoiceGraph v0.6 · 2026-12-12';
+const VER = 'FVT VoiceGraph v0.7.1 · 2026-12-12';
 const $ = s => document.querySelector(s);
 let L = 'fa'; try { L = localStorage.getItem('fvt-lang') || 'fa'; } catch (e) {}
 const T = (fa, en) => L === 'fa' ? fa : en;
-const P = { fhi: 5000, range: 70, auto: true, win: 4, harm: false, form: false, staff: true };
+const P = { fhi: 5000, range: 70, auto: true, win: 4, harm: false, form: false, staff: true, spl: true };
 try { Object.assign(P, JSON.parse(localStorage.getItem('fvt-vg') || '{}')); } catch (e) {}
+/* SPL exactly like FVT VoxView: dBFS (RMS) + 100 + calibration; calibration defaults to VoxView's own (+18 = Voiceprint on Ali's mic) */
+const voxCal = () => { try { const h = JSON.parse(localStorage.getItem('fvt-home') || '{}'); return h.dbcal != null ? +h.dbcal : 18; } catch (e) { return 18; } };
+const CAL = () => P.dbcal != null ? P.dbcal : voxCal(), SPL = lv => Number.isFinite(lv) && lv > -80 ? lv + 100 + CAL() : NaN;
 const saveP = () => { try { localStorage.setItem('fvt-vg', JSON.stringify(P)); } catch (e) {} };
 const FLO = 70, ROWS = 288, COLS = 100, DBQ = 255 / 120; /* stored columns: absolute level −120…0 dB */ /* rows: log-frequency bins; columns per second */
 const NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -507,15 +510,20 @@ function dispMap(c0, nC) { /* auto brightness: the loudest part of what is on sc
 const cv = $('#cv'), g = cv.getContext('2d'), ovc = $('#ovc'), og = ovc.getContext('2d'), off = document.createElement('canvas'), offg = off.getContext('2d');
 let W = 0, H = 0, DPR = 1, LY = {};
 function size() { DPR = Math.min(2, window.devicePixelRatio || 1); [[cv, g], [ovc, og]].forEach(([c, x]) => { const r = c.getBoundingClientRect(); c.width = Math.round(r.width * DPR); c.height = Math.round(r.height * DPR); x.setTransform(DPR, 0, 0, DPR, 0, 0); });
-  const r = cv.getBoundingClientRect(); W = r.width; H = r.height; const narrow = W < 760; const PW = narrow ? 70 : 112, RW = narrow ? 120 : Math.min(240, W * 0.2);
-  LY = { PW, kx: PW * 0.48, SX: PW + 4, SY: 6, SW: W - PW - 4 - RW - 8, SH: H - 26, RX: W - RW - 4, RW }; }
+  const r = cv.getBoundingClientRect(); W = r.width; H = r.height; LY = mkLY(W, H); }
+function mkLY(w, h) { const narrow = w < 760, PW = narrow ? 70 : 112, RW = narrow ? 120 : Math.min(240, w * 0.2); return { PW, kx: PW * 0.48, SX: PW + 4, SY: 6, SW: w - PW - 4 - RW - 8, SH: h - 26, RX: w - RW - 4, RW }; }
 const Yf = f => LY.SY + LY.SH - Math.log(f / FLO) / Math.log(P.fhi / FLO) * LY.SH;
 const nowT = () => S.mode === 'play' && ac ? ac.currentTime - S.playT0 : S.cols.length / COLS;
 function viewRange() { const span = P.win, tEnd = S.hold ? (S.view != null ? S.view + span : S.cols.length / COLS) : Math.max(span, nowT()); return [tEnd - span, tEnd]; }
 function draw() {
   if (!W) return; g.clearRect(0, 0, W, H); g.fillStyle = '#0B1030'; g.fillRect(0, 0, W, H);
-  const { SX, SY, SW, SH, RX, RW, PW, kx } = LY, [t0, t1] = viewRange(), c0 = Math.floor(t0 * COLS), nC = Math.max(1, Math.round((t1 - t0) * COLS));
+  if (PAGE === 'all') { drawAll(); return; }
+  const [t0, t1] = viewRange();
   if (PAGE !== 'spec') { const ct0 = S.hold ? S.cur : S.mode === 'play' ? nowT() : null, cc = clamp(Math.floor((ct0 != null ? ct0 : S.hold ? t1 - 0.01 : nowT() - 0.01) * COLS), 0, Math.max(0, S.cols.length - 1)); S.curC = cc; drawPage(t0, t1, cc); readout(cc); drawOv(t0, t1); return; }
+  drawSpec(true);
+}
+function drawSpec(final) {
+  const { SX, SY, SW, SH, RX, RW, PW, kx } = LY, [t0, t1] = viewRange(), c0 = Math.floor(t0 * COLS), nC = Math.max(1, Math.round((t1 - t0) * COLS));
   /* spectrogram from stored columns */
   if (off.width !== nC || off.height !== ROWS) { off.width = nC; off.height = ROWS; }
   const MAP = dispMap(c0, nC), id = offg.createImageData(nC, ROWS), d = id.data;
@@ -558,7 +566,7 @@ function draw() {
   g.fillStyle = '#8E96C8'; g.font = '11px Int'; g.textAlign = 'center'; [-60, -40, -20, 0].forEach(v => { const x = RX + (v + P.range) / P.range * RW * 0.96; if (x > RX + 44) g.fillText(v, Math.min(x, RX + RW - 8), SY + SH + 15); }); g.fillText('dB', RX + 12, SY + SH + 15);
   /* empty state */
   if (!S.cols.length) { g.fillStyle = 'rgba(232,234,244,.85)'; g.font = '15px Vaz,Int'; g.textAlign = 'center'; g.direction = L === 'fa' ? 'rtl' : 'ltr'; g.fillText(T('● ضبط را بزنید و بخوانید — یا یک فایل صدا باز کنید', 'Press ● Record and sing — or open an audio file'), SX + SW / 2, SY + SH / 2); g.direction = 'ltr'; }
-  readout(curC); drawOv(t0, t1);
+  if (final) { readout(curC); drawOv(t0, t1); } return curC;
 }
 const CM = {}; function clef(ch, top, h, maxW) { /* fit a clef glyph between two heights, measured once */
   if (!CM[ch]) { g.font = '100px serif'; const m = g.measureText(ch); CM[ch] = { a: m.actualBoundingBoxAscent || 70, d: m.actualBoundingBoxDescent || 30, w: m.width || 40 }; }
@@ -576,7 +584,7 @@ function readout(c) {
   const m = S.pitch[c], set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
   if (Number.isFinite(m)) { const n = Math.round(m), cents = Math.round((m - n) * 100); set('#r-n', nName(n)); set('#r-c', (Math.abs(cents) <= 10 ? '✓ ' : cents < 0 ? '↑ ' : '↓ ') + (cents > 0 ? '+' : '') + cents + '¢'); $('#r-c').className = 'c ' + (Math.abs(cents) <= 10 ? 'ok' : 'off'); set('#r-hz', m2f(m).toFixed(1) + ' Hz'); }
   else { set('#r-n', '–'); set('#r-c', ''); set('#r-hz', '–'); }
-  set('#r-db', Number.isFinite(S.lvl[c]) && S.lvl[c] > -80 ? S.lvl[c].toFixed(1) + ' dB' : '–'); set('#r-tm', (c / COLS).toFixed(2) + ' s'); set('#r-vb', vibrato(c));
+  { const v = SPL(S.lvl[c]); set('#r-db', Number.isFinite(v) ? Math.round(v) + ' dB' : '–'); } set('#r-tm', (c / COLS).toFixed(2) + ' s'); set('#r-vb', vibrato(c));
 }
 function vibrato(c) { /* same calculation as the vibrato page: the held note up to this moment (last 1.4 s) */
   const sg = stableSeg(c); if (!sg) return '–'; const v = vibStats(Math.max(sg[0], c - 140), Math.min(sg[1], c)); if (v.cyc.length < 3 || !(v.ext >= 8) || !Number.isFinite(v.rate)) return '–';
@@ -585,7 +593,7 @@ function vibrato(c) { /* same calculation as the vibrato page: the held note up 
 
 
 /* ---------- pages: vibrato · 3D · vowels · stats (v0.6) ---------- */
-let PAGE = 'spec';
+let PAGE = (window.innerWidth || 0) >= 1100 ? 'all' : 'spec'; /* big screens open on the full overview */
 const GOLD = '#E2B95B', OK = '#3FD27A', BAD = '#FF7A6B', INK = '#E8EAF4', MUTE = '#8E96C8', PANEL = '#121946', EDGE = '#262E66';
 const tx = (s, x, y, col, font, al) => { g.font = font; g.fillStyle = col; g.textAlign = al || 'left'; g.direction = /[؀-ۿ]/.test(s) ? 'rtl' : 'ltr'; g.fillText(s, x, y); g.direction = 'ltr'; };
 const panel = (x, y, w, h, title) => { g.fillStyle = PANEL; g.fillRect(x, y, w, h); g.strokeStyle = EDGE; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); if (title) tx(title, L === 'fa' ? x + w - 10 : x + 10, y + 18, GOLD, '700 13px Vaz,Int', L === 'fa' ? 'right' : 'left'); };
@@ -675,12 +683,12 @@ const vref = k => { const R = (P.vref || {})[k]; if (R) return R; const v = VOW.
 const vDist = (F1, F2, R) => Math.hypot(Math.log(F1 / R[0]) / 0.17, Math.log(F2 / R[1]) / 0.13);
 function formMed(c) { const a1 = [], a2 = [], a3 = []; for (let k = -5; k <= 5; k++) { const F = S.form[c + k]; if (F) { a1.push(F[0]); a2.push(F[1]); if (F[2]) a3.push(F[2]); } } if (a1.length < 5) return null; const m1 = pct(a1, 0.5), m2 = pct(a2, 0.5); if (a2.filter(v => Math.abs(v - m2) < m2 * 0.12).length < a2.length * 0.7) return null; return [m1, m2, pct(a3, 0.5)]; }
 function nearestVowel(F) { let best = null; VOW.forEach(v => { const d = vDist(F[0], F[1], vref(v[0])); if (!best || d < best.d) best = { k: v[0], fa: v[1], d }; }); return best; }
-function pageVow(t0, t1, curC) {
-  const pad = 10, RW = W < 760 ? 210 : 330, CW = W - RW - pad * 3, CH = H - pad * 2, f = VTF[P.vtype || 'm'];
+function pageVow(t0, t1, curC, compact) {
+  const pad = compact ? 0 : 10, RW = compact ? 0 : W < 760 ? 210 : 330, CW = W - RW - pad * 3, CH = H - pad * 2, f = VTF[P.vtype || 'm'];
   panel(pad, pad, CW, CH, T('نمودار واکه‌ها · F1 / F2', 'Vowel chart · F1 / F2'));
   const f2lo = 600 * f, f2hi = 2800 * f, f1lo = 220 * f, f1hi = 900 * f, cx0 = pad + 52, cx1 = pad + CW - 24, cy0 = pad + 34, cy1 = pad + CH - 34;
   const FX = F2 => cx1 - Math.log(F2 / f2lo) / Math.log(f2hi / f2lo) * (cx1 - cx0), FY = F1 => cy0 + Math.log(F1 / f1lo) / Math.log(f1hi / f1lo) * (cy1 - cy0);
-  [700, 1000, 1500, 2000, 2500].map(v => v * f).forEach(v => { if (v < f2lo || v > f2hi) return; g.strokeStyle = 'rgba(200,206,240,.09)'; g.beginPath(); g.moveTo(FX(v), cy0); g.lineTo(FX(v), cy1); g.stroke(); tx(String(Math.round(v)), FX(v), cy1 + 16, MUTE, '11px Int', 'center'); });
+  let lastX = 1e9; [700, 1000, 1500, 2000, 2500].map(v => v * f).forEach(v => { if (v < f2lo || v > f2hi || Math.abs(FX(v) - lastX) < 40) return; lastX = FX(v); g.strokeStyle = 'rgba(200,206,240,.09)'; g.beginPath(); g.moveTo(FX(v), cy0); g.lineTo(FX(v), cy1); g.stroke(); tx(String(Math.round(v)), FX(v), cy1 + 16, MUTE, '11px Int', 'center'); });
   [300, 400, 500, 600, 800].map(v => v * f).forEach(v => { if (v < f1lo || v > f1hi) return; g.strokeStyle = 'rgba(200,206,240,.09)'; g.beginPath(); g.moveTo(cx0, FY(v)); g.lineTo(cx1, FY(v)); g.stroke(); tx(String(Math.round(v)), pad + 8, FY(v) + 4, MUTE, '11px Int'); });
   tx('← F2 (Hz)', (cx0 + cx1) / 2, cy1 + 28, '#B7BDE0', '11px Int', 'center'); tx('F1', pad + 10, cy0 - 6, '#B7BDE0', '11px Int');
   const order = ['i', 'e', 'ae', 'a', 'o', 'u']; g.strokeStyle = 'rgba(226,185,91,.3)'; g.setLineDash([5, 5]); g.lineWidth = 1.4; g.beginPath(); order.forEach((k, i) => { const R = vref(k); i ? g.lineTo(FX(R[1]), FY(R[0])) : g.moveTo(FX(R[1]), FY(R[0])); }); g.closePath(); g.stroke(); g.setLineDash([]);
@@ -693,6 +701,7 @@ function pageVow(t0, t1, curC) {
   const cur = pts.length && c1 - pts[pts.length - 1][0] < 12 ? pts[pts.length - 1][1] : null; S.vowCur = cur ? nearestVowel(cur) : null;
   if (cur) { const x = FX(clamp(cur[1], f2lo, f2hi)), y = FY(clamp(cur[0], f1lo, f1hi)), nv = S.vowCur, okv = nv.d < 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.strokeStyle = okv ? OK : BAD; g.lineWidth = 3; g.stroke(); tx((okv ? '✓ ' : '≈ ') + nv.fa, x + 14, y - 10, okv ? OK : BAD, '700 15px Vaz,Int'); }
   else tx(T('یک واکه را بکشید (آ، اِ، ای، اُ، او…)', 'Sing a vowel (a, e, i, o, u…)'), pad + CW / 2, pad + CH / 2, MUTE, '15px Vaz,Int', 'center');
+  if (compact) return;
   /* right: spectrum with formants + time near each vowel */
   const RX = pad * 2 + CW, SH1 = Math.round((CH - pad) * 0.45); panel(RX, pad, RW, SH1, T('طیف و فرمنت‌ها', 'Spectrum & formants'));
   const col = S.cols[curC], MAP = dispMap(Math.max(0, curC - COLS), COLS), sx = r => RX + 10 + r / (ROWS - 1) * (RW - 20), sy = a => pad + SH1 - 10 - a * (SH1 - 44);
@@ -713,10 +722,11 @@ function takeStats() {
   const vs = segs.filter(v => v.cyc.length >= 3 && v.ext >= 15);
   const rowOf = f => clamp(Math.round(Math.log(f / FLO) / Math.log(P.fhi / FLO) * (ROWS - 1)), 0, ROWS - 1), rA = rowOf(2400), rB = rowOf(Math.min(3400, P.fhi)), r0 = rowOf(100), r1 = rowOf(1000); let sf = 0, sfn = 0;
   for (let i = 0; i < S.cols.length; i += 4) { if (!Number.isFinite(p[i])) continue; const c = S.cols[i]; let a = 0, b = 0; for (let r = rA; r <= rB; r++) a = Math.max(a, c[r]); for (let r = r0; r <= r1; r++) b = Math.max(b, c[r]); sf += (a - b) / DBQ; sfn++; }
-  return { sung: voiced.length / COLS, dur: p.length / COLS, acc: n ? Math.round(inT / n * 100) : NaN, lo: pct(voiced, 0.03), hi: pct(voiced, 0.97), vr: vs.length ? vs.reduce((s, v) => s + v.rate, 0) / vs.length : NaN, ve: vs.length ? vs.reduce((s, v) => s + v.ext, 0) / vs.length : NaN, sf: sfn ? sf / sfn : NaN, voiced };
+  const spl = []; for (let i = 0; i < p.length; i += 2) if (Number.isFinite(p[i])) { const q = SPL(S.lvl[i]); if (Number.isFinite(q)) spl.push(q); }
+  return { splAvg: spl.length ? spl.reduce((a, b) => a + b, 0) / spl.length : NaN, splMax: spl.length ? pct(spl, 0.98) : NaN, sung: voiced.length / COLS, dur: p.length / COLS, acc: n ? Math.round(inT / n * 100) : NaN, lo: pct(voiced, 0.03), hi: pct(voiced, 0.97), vr: vs.length ? vs.reduce((s, v) => s + v.rate, 0) / vs.length : NaN, ve: vs.length ? vs.reduce((s, v) => s + v.ext, 0) / vs.length : NaN, sf: sfn ? sf / sfn : NaN, voiced };
 }
 let HIST = []; try { HIST = JSON.parse(localStorage.getItem('fvt-vg-hist') || '[]'); } catch (e) {}
-function saveTake() { const s = takeStats(); if (!s || s.sung < 2) return; HIST.push({ t: Date.now(), dur: +s.dur.toFixed(1), sung: +s.sung.toFixed(1), acc: s.acc, lo: +s.lo.toFixed(2), hi: +s.hi.toFixed(2), vr: Number.isFinite(s.vr) ? +s.vr.toFixed(2) : null, ve: Number.isFinite(s.ve) ? Math.round(s.ve) : null, sf: Number.isFinite(s.sf) ? +s.sf.toFixed(1) : null }); HIST = HIST.slice(-300); try { localStorage.setItem('fvt-vg-hist', JSON.stringify(HIST)); } catch (e) {} }
+function saveTake() { const s = takeStats(); if (!s || s.sung < 2) return; HIST.push({ t: Date.now(), dur: +s.dur.toFixed(1), sung: +s.sung.toFixed(1), acc: s.acc, lo: +s.lo.toFixed(2), hi: +s.hi.toFixed(2), vr: Number.isFinite(s.vr) ? +s.vr.toFixed(2) : null, ve: Number.isFinite(s.ve) ? Math.round(s.ve) : null, sf: Number.isFinite(s.sf) ? +s.sf.toFixed(1) : null, spl: Number.isFinite(s.splAvg) ? Math.round(s.splAvg) : null, splMax: Number.isFinite(s.splMax) ? Math.round(s.splMax) : null }); HIST = HIST.slice(-300); try { localStorage.setItem('fvt-vg-hist', JSON.stringify(HIST)); } catch (e) {} }
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 function pageStat() {
   const pad = 10, s = takeStats(), cw = (W - pad * 5) / 4, ch = Math.max(64, Math.min(110, H * 0.24));
@@ -730,7 +740,7 @@ function pageStat() {
   if (s) { const lo = Math.floor(s.lo) - 2, hi = Math.ceil(s.hi) + 2, bins = []; for (let m = lo; m <= hi; m++) bins.push(s.voiced.filter(v => Math.round(v) === m).length); const mx = Math.max(1, ...bins), bw = (w2 - 30) / bins.length, kb = Math.min(34, h2 * 0.22);
     bins.forEach((c, i) => { const m = lo + i, x = pad + 15 + i * bw, bl = [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12), bh = c / mx * (h2 - kb - 46); g.fillStyle = bl ? '#2a5ad0' : '#6ea5f0'; g.fillRect(x + 1, y2 + h2 - kb - 6 - bh, bw - 2, bh); g.fillStyle = bl ? '#16171C' : '#EDEDF2'; g.fillRect(x + 0.5, y2 + h2 - kb - 4, bw - 1, bl ? kb * 0.6 : kb); if (((m % 12) + 12) % 12 === 0 && bw > 6) tx('C' + (m / 12 - 1), x + bw / 2, y2 + h2 + 0, MUTE, '10px Int', 'center'); }); }
   panel(pad * 2 + w2, y2, w2, h2, T('خلاصه‌ی این ضبط', 'This take'));
-  if (s) { const rows = [[T('مدت ضبط / آواز', 'Take / singing'), mmss(s.dur) + ' / ' + mmss(s.sung)], [T('بم‌ترین / زیرترین', 'Lowest / highest'), nName(s.lo) + ' / ' + nName(s.hi)], [T('فرمنت خواننده', "Singer's formant"), Number.isFinite(s.sf) ? Math.round(s.sf) + ' dB' : '–']];
+  if (s) { const rows = [[T('مدت ضبط / آواز', 'Take / singing'), mmss(s.dur) + ' / ' + mmss(s.sung)], [T('بم‌ترین / زیرترین', 'Lowest / highest'), nName(s.lo) + ' / ' + nName(s.hi)], [T('فرمنت خواننده', "Singer's formant"), Number.isFinite(s.sf) ? Math.round(s.sf) + ' dB' : '–'], ['SPL ' + T('میانگین / بیشینه', 'average / max'), Number.isFinite(s.splAvg) ? Math.round(s.splAvg) + ' / ' + Math.round(s.splMax) + ' dB' : '–']];
     const rh = (h2 - 34) / rows.length; rows.forEach((r, i) => { const y = y2 + 34 + i * rh + rh * 0.6, x = pad * 2 + w2; tx(r[0], L === 'fa' ? x + w2 - 12 : x + 12, y, '#B7BDE0', '13px Vaz,Int', L === 'fa' ? 'right' : 'left'); tx(r[1], L === 'fa' ? x + 12 : x + w2 - 12, y, INK, '600 13px Int,Vaz', L === 'fa' ? 'left' : 'right'); }); }
   else tx(T('بعد از ضبط، آمار اینجا می‌آید', 'Stats appear after a recording'), pad * 2 + w2 * 1.5, y2 + h2 / 2, MUTE, '14px Vaz,Int', 'center');
   const y3 = y2 + h2 + pad, h3 = H - y3 - pad; panel(pad, y3, W - pad * 2, h3, T('پیشرفت (دقت نت‌ها در ضبط‌های ذخیره‌شده)', 'Progress (intonation of saved takes)'));
@@ -746,7 +756,7 @@ function reportPDF() {
   const hs = HIST.slice(-12).map(h => `<tr><td>${new Date(h.t).toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB')}</td><td>${h.acc ?? '–'}%</td><td>${nName(h.lo)}–${nName(h.hi)}</td><td>${h.vr ? h.vr + ' Hz ±' + h.ve + '¢' : '–'}</td></tr>`).join('');
   const html = `<!doctype html><html lang="${L}" dir="${L === 'fa' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>FVT VoiceGraph Report</title><style>body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;color:#141A44;margin:28px}h1{font-size:22px;margin:0}h1 b{color:#B8902F}.by{color:#666;font-size:12px;letter-spacing:2px}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccd;padding:6px 8px;font-size:13px;text-align:start}th{background:#eef}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.k div{border:1px solid #ccd;border-radius:8px;padding:8px}.k b{display:block;font-size:20px;direction:ltr}</style></head><body>
 <h1><b>FVT</b> VoiceGraph — ${T('گزارش صدا', 'Voice report')}</h1><div class="by">ALI FAZLALIPOUR</div><p>${dt}${LIC.name ? ' · ' + LIC.name : ''}</p>
-<div class="k"><div>${T('دقت نت‌ها', 'Intonation')}<b>${Number.isFinite(s.acc) ? s.acc + '%' : '–'}</b></div><div>${T('وسعت', 'Range')}<b>${nName(s.lo)}–${nName(s.hi)}</b></div><div>${T('ویبراتو', 'Vibrato')}<b>${Number.isFinite(s.vr) ? s.vr.toFixed(1) + ' Hz ±' + Math.round(s.ve) + '¢' : '–'}</b></div><div>${T('زمان آواز', 'Singing time')}<b>${mmss(s.sung)}</b></div></div>
+<div class="k"><div>${T('دقت نت‌ها', 'Intonation')}<b>${Number.isFinite(s.acc) ? s.acc + '%' : '–'}</b></div><div>${T('وسعت', 'Range')}<b>${nName(s.lo)}–${nName(s.hi)}</b></div><div>${T('ویبراتو', 'Vibrato')}<b>${Number.isFinite(s.vr) ? s.vr.toFixed(1) + ' Hz ±' + Math.round(s.ve) + '¢' : '–'}</b></div><div>${T('زمان آواز', 'Singing time')}<b>${mmss(s.sung)}</b></div><div>SPL ${T('میانگین', 'average')}<b>${Number.isFinite(s.splAvg) ? Math.round(s.splAvg) + ' dB' : '–'}</b></div><div>SPL ${T('بیشینه', 'max')}<b>${Number.isFinite(s.splMax) ? Math.round(s.splMax) + ' dB' : '–'}</b></div></div>
 <h3>${T('نت‌هایی که بیشتر خواندید', 'Notes sung most')}</h3>${svg}
 <h3>${T('ضبط‌های اخیر', 'Recent takes')}</h3><table><tr><th>${T('تاریخ', 'Date')}</th><th>${T('دقت', 'Intonation')}</th><th>${T('وسعت', 'Range')}</th><th>${T('ویبراتو', 'Vibrato')}</th></tr>${hs || '<tr><td colspan="4">–</td></tr>'}</table>
 <p style="font-size:11px;color:#777">FVT VoiceGraph · Created by Ali Fazl Alipour · ${VER}</p></body></html>`;
@@ -760,13 +770,66 @@ function vrefSheet() {
 <button class="btn g" data-a="vrefclr">${T('پاک کردن مرجع‌های مربی', 'Clear coach references')}</button><button class="btn g" data-a="shx">${T('بستن', 'Close')}</button>`);
 }
 function setVref(k) { const c1 = S.curC || 0, a1 = [], a2 = []; for (let c = c1 - 60; c <= c1; c += 2) { const F = formMed(c); if (F) { a1.push(F[0]); a2.push(F[1]); } } if (a1.length < 5) { toast(T('واکه‌ای شنیده نشد؛ اول واکه را بکشید.', 'No vowel heard — sing the vowel first.'), 3000); return false; } P.vref = P.vref || {}; P.vref[k] = [Math.round(pct(a1, 0.5)), Math.round(pct(a2, 0.5))]; saveP(); toast(T('مرجع «', 'Reference “') + VOW.find(v => v[0] === k)[1] + T('» ذخیره شد', '” saved'), 2000); return true; }
+/* --- overview: everything on one screen (like VoceVista) --- */
+const ALLR = {};
+function inRect(x, y, w, h, fn) { const sW = W, sH = H, sLY = LY; W = w; H = h; LY = mkLY(w, h); g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); let r; try { r = fn(); } finally { g.restore(); W = sW; H = sH; LY = sLY; } return r; }
+function miniVib(cc, w, h) {
+  panel(0, 0, w, h); let sg = stableSeg(cc); for (let k = cc - 20; !sg && k > cc - 12 * COLS && k > 0; k -= 20) sg = stableSeg(k); const v = sg ? vibStats(sg[0], sg[1]) : null;
+  const IW = Math.min(300, w * 0.3), cw = w - IW - 20, Y0 = h / 2 + 6, span = v ? clamp(Math.ceil(Math.max(...v.sm.map(Math.abs)) / 25) * 25 + 25, 75, 200) : 100, sc = (h / 2 - 12) / span;
+  g.fillStyle = 'rgba(63,210,122,.08)'; g.fillRect(10, Y0 - Math.min(100, span) * sc, cw, 2 * Math.min(100, span) * sc); g.strokeStyle = 'rgba(226,185,91,.45)'; g.beginPath(); g.moveTo(10, Y0); g.lineTo(10 + cw, Y0); g.stroke();
+  tx(T('ویبراتو', 'Vibrato') + (v ? ' · ' + nName(v.note) : ''), L === 'fa' ? cw + 4 : 16, 16, GOLD, '700 12px Vaz,Int', L === 'fa' ? 'right' : 'left');
+  if (v) { const n = v.sm.length, X = i => 14 + i / Math.max(1, n - 1) * (cw - 8); g.lineWidth = 2; g.strokeStyle = '#7FD3FF'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 5; g.beginPath(); v.sm.forEach((c, i) => { const y = Y0 - clamp(c, -span, span) * sc; i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke(); g.shadowBlur = 0; }
+  else tx(T('یک نت را بکشید', 'Hold a note'), 10 + cw / 2, Y0 + 5, MUTE, '13px Vaz,Int', 'center');
+  const st = vibStatus(v), xr = cw + 20, fs = Math.round(clamp(h * 0.26, 13, 24));
+  tx(v && Number.isFinite(v.rate) ? v.rate.toFixed(1) + ' Hz' : '–', xr, h * 0.42, GOLD, '700 ' + fs + 'px Int'); tx(v && Number.isFinite(v.ext) ? '±' + Math.round(v.ext) + '¢' : '', xr + IW * 0.5, h * 0.42, '#FF8A7A', '700 ' + fs + 'px Int');
+  tx(st[0], xr, h * 0.42 + fs + 4, st[1], '700 ' + Math.round(fs * 0.62) + 'px Vaz,Int');
+}
+function miniSPL(cc, w, h) { /* SPL meter: big number, bar 40–120 dB with the take's max, last 4 s line */
+  panel(0, 0, w, h); const v = SPL(S.lvl[cc]); let mx = NaN; for (let i = 0; i < S.lvl.length; i += 2) { const q = SPL(S.lvl[i]); if (Number.isFinite(q) && Number.isFinite(S.pitch[i]) && !(q <= mx)) mx = q; }
+  tx('SPL', L === 'fa' ? w - 10 : 10, 16, GOLD, '700 12px Int', L === 'fa' ? 'right' : 'left'); const fs = Math.round(clamp(h * 0.34, 16, 34));
+  tx(Number.isFinite(v) ? Math.round(v) + ' dB' : '–', 10, 16 + fs, INK, '700 ' + fs + 'px Int'); if (Number.isFinite(mx)) tx(T('بیشینه ', 'max ') + Math.round(mx), w - 10, 16 + fs, '#FF8A7A', '600 12px Vaz,Int', 'right');
+  const by = 26 + fs, bh = Math.max(6, Math.min(12, h - by - 22)), bx = 10, bw = w - 20, X = d => bx + clamp((d - 40) / 80, 0, 1) * bw;
+  const gr = g.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#2a5ad0'); gr.addColorStop(0.55, '#3FD27A'); gr.addColorStop(0.8, '#E2B95B'); gr.addColorStop(1, '#FF5B5B'); g.fillStyle = EDGE; g.fillRect(bx, by, bw, bh);
+  if (Number.isFinite(v)) { g.fillStyle = gr; g.fillRect(bx, by, X(v) - bx, bh); } if (Number.isFinite(mx)) { g.fillStyle = '#fff'; g.fillRect(X(mx) - 1, by - 2, 2, bh + 4); }
+  [40, 60, 80, 100, 120].forEach(d => { if (h - by - bh > 12) tx(String(d), X(d), by + bh + 12, MUTE, '10px Int', 'center'); });
+}
+function pitchStrip(t0, t1, w, h, ly) { /* the pitch chart (notes) with the SPL line (dB), same time axis as the spectrogram below */
+  panel(0, 0, w, h); const SX = ly.SX, SW = ly.SW, c0 = Math.floor(t0 * COLS), nC = Math.max(1, Math.round((t1 - t0) * COLS)), top = 22, bot = h - 8;
+  const vis = []; for (let x = 0; x < nC; x++) { const m = S.pitch[c0 + x]; if (Number.isFinite(m)) vis.push(m); } let lo = vis.length ? Math.floor(pct(vis, 0.02)) - 2 : 48, hi = vis.length ? Math.ceil(pct(vis, 0.98)) + 2 : 72; if (hi - lo < 12) { const c = (hi + lo) / 2; lo = Math.floor(c - 6); hi = Math.ceil(c + 6); }
+  const Ym = m => bot - (m - lo) / (hi - lo) * (bot - top), Yd = d => bot - (clamp(d, 40, 120) - 40) / 80 * (bot - top);
+  /* note grid: every C and every E/G lightly, names on the left */
+  g.font = '600 10px Int'; g.textAlign = 'right'; for (let m = Math.ceil(lo); m <= hi; m++) { const pc = ((m % 12) + 12) % 12; if (pc !== 0 && pc !== 4 && pc !== 7) continue; const y = Ym(m); g.fillStyle = pc === 0 ? 'rgba(200,206,240,.16)' : 'rgba(200,206,240,.07)'; g.fillRect(SX, y, SW, 1); if (hi - lo <= 26 || pc === 0) { g.fillStyle = pc === 0 ? '#B7BDE0' : MUTE; g.fillText(nName(m), SX - 4, y + 3); } }
+  /* SPL axis on the right */
+  g.textAlign = 'left'; [60, 80, 100, 120].forEach(d => { const y = Yd(d); g.fillStyle = 'rgba(242,232,201,.7)'; g.fillText(String(d), SX + SW + 4, y + 3); g.fillStyle = 'rgba(242,232,201,.22)'; g.fillRect(SX + SW - 6, y, 6, 1); });
+  tx(T('پیچ', 'Pitch'), SX + 4, 15, '#7FD3FF', '700 12px Vaz,Int'); tx(T('بلندی SPL dB', 'SPL dB'), SX + 44, 15, '#F2E8C9', '700 12px Vaz,Int');
+  g.save(); g.beginPath(); g.rect(SX, 0, SW, h); g.clip();
+  /* SPL line (cream) */
+  if (P.spl) { g.lineWidth = 1.8; g.strokeStyle = '#F2E8C9'; g.beginPath(); let pen = false; for (let x = 0; x < nC; x++) { const a = []; for (let k = -2; k <= 2; k++) { const v = SPL(S.lvl[c0 + x + k]); if (Number.isFinite(v)) a.push(v); } const px = SX + (x + 0.5) / nC * SW; if (a.length < 3) { pen = false; continue; } a.sort((p, q) => p - q); const y = Yd(a[a.length >> 1]); pen ? g.lineTo(px, y) : g.moveTo(px, y); pen = true; } g.stroke(); }
+  /* pitch line (same colours as the spectrogram) */
+  g.lineWidth = 2.2; let pv = null; for (let x = 0; x < nC; x++) { const m = S.pitch[c0 + x], px = SX + (x + 0.5) / nC * SW; if (!Number.isFinite(m)) { pv = null; continue; } const y = Ym(m), c = Math.abs(m - Math.round(m)) * 100, col = c <= 15 ? '#3FD27A' : c <= 35 ? '#9FE3FF' : '#FF8A7A'; if (pv && Math.abs(pv[2] - m) < 2) { g.strokeStyle = col; g.beginPath(); g.moveTo(pv[0], pv[1]); g.lineTo(px, y); g.stroke(); } pv = [px, y, m]; }
+  const ct = S.hold ? S.cur : S.mode === 'play' ? nowT() : null; if (ct != null && ct >= t0 && ct <= t1) { const x = SX + (ct - t0) / (t1 - t0) * SW; g.strokeStyle = GOLD; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  g.restore();
+}
+function vibCard(cc, w, h) { panel(0, 0, w, h); let sg = stableSeg(cc); for (let k = cc - 20; !sg && k > cc - 12 * COLS && k > 0; k -= 20) sg = stableSeg(k); const v = sg ? vibStats(sg[0], sg[1]) : null, st = vibStatus(v), A = L === 'fa' ? 'right' : 'left', xa = L === 'fa' ? w - 10 : 10, fs = Math.round(clamp(h * 0.24, 14, 26));
+  tx(T('ویبراتو', 'Vibrato') + (v ? ' · ' + nName(v.note) : ''), xa, 16, GOLD, '700 12px Vaz,Int', A);
+  tx(v && Number.isFinite(v.rate) ? v.rate.toFixed(1) + ' Hz' : '–', 10, 18 + fs, GOLD, '700 ' + fs + 'px Int'); tx(v && Number.isFinite(v.ext) ? '±' + Math.round(v.ext) + '¢' : '', w - 10, 18 + fs, '#FF8A7A', '700 ' + fs + 'px Int', 'right');
+  tx(st[0], xa, 26 + fs * 1.8, st[1], '700 ' + Math.round(fs * 0.6) + 'px Vaz,Int', A);
+  if (v && h > 90) { const n = v.sm.length, y0 = h - 18, sc = 12 / Math.max(50, Math.max(...v.sm.map(Math.abs))); g.strokeStyle = '#7FD3FF'; g.lineWidth = 1.5; g.beginPath(); v.sm.forEach((c, i) => { const x = 10 + i / Math.max(1, n - 1) * (w - 20), y = y0 - c * sc; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); } }
+function drawAll() {
+  const [t0, t1] = viewRange(), gap = 6, vh = Math.round(clamp(H * 0.26, 80, 190)), side = W >= 760 ? Math.round(clamp(W * 0.26, 220, 400)) : 0, sw = W - side - (side ? gap : 0), sh = H - vh - gap, spw = Math.round(clamp(W * 0.22, 170, 300));
+  const sly = mkLY(sw, sh); inRect(0, 0, sw, vh, () => pitchStrip(t0, t1, sw, vh, sly)); if (side) inRect(sw + gap, 0, side, vh, () => vibCard(S.curC || 0, side, vh)); /* top = pitch chart with the SPL line, time-aligned with the spectrogram (Ali 2026-12-12) */
+  const cc = inRect(0, vh + gap, sw, sh, () => drawSpec(false)); S.curC = cc;
+  Object.assign(ALLR, { oy: vh + gap, sw, sh, LY: mkLY(sw, sh) });
+  if (side) inRect(sw + gap, vh + gap, side, sh, () => pageVow(t0, t1, cc, true));
+  readout(cc); drawOv(t0, t1);
+}
 function drawPage(t0, t1, curC) {
   if (PAGE === 'vib') pageVib(curC); else if (PAGE === '3d') page3d(t0, t1); else if (PAGE === 'vow') pageVow(t0, t1, curC); else if (PAGE === 'stat') pageStat();
 }
 
 /* ---------- UI ---------- */
 const IC = { rec: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>', stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>', hold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 5v14M16 5v14"/></svg>', open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg>', save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>' };
-function renderTabs() { $('#tabs').innerHTML = [['spec', T('طیف‌نگار', 'Spectrogram')], ['3d', '3D'], ['vib', T('ویبراتو', 'Vibrato')], ['vow', T('واکه‌ها', 'Vowels')], ['stat', T('آمار', 'Stats')], ['voc', T('وکالایزر', 'Vocalizer')]].map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${k === PAGE ? 'on' : k === 'voc' ? 'soon' : ''}">${l}</button>`).join(''); }
+function renderTabs() { $('#tabs').innerHTML = [['all', T('نمای کامل', 'Overview')], ['spec', T('طیف‌نگار', 'Spectrogram')], ['3d', '3D'], ['vib', T('ویبراتو', 'Vibrato')], ['vow', T('واکه‌ها', 'Vowels')], ['stat', T('آمار', 'Stats')], ['voc', T('وکالایزر', 'Vocalizer')]].map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${k === PAGE ? 'on' : k === 'voc' ? 'soon' : ''}">${l}</button>`).join(''); }
 function renderFt() {
   const rec = S.mode === 'rec', pl = S.mode === 'play', has = S.nS > 0;
   $('#ft').innerHTML = `<button class="vk rec ${rec ? 'on' : ''}" data-a="rec">${rec ? IC.stop : IC.rec}<span>${rec ? T('پایان ضبط', 'Stop rec') : T('ضبط', 'Record')}</span></button>
@@ -777,6 +840,7 @@ function renderFt() {
 function pageKeys(has) {
   const zoom = `<button class="vk" data-a="zoom" data-v="1" aria-label="zoom in">+</button><button class="vk" data-a="zoom" data-v="-1" aria-label="zoom out">−</button>`, save = `<button class="vk" data-a="save" ${has ? '' : 'disabled'}>${IC.save}<span class="l">${T('ذخیره', 'Save')}</span></button>`;
   if (PAGE === '3d') return `<button class="vk ${V3.surf ? '' : 'on'}" data-a="surf" data-v="0">${T('آبشاری', 'Waterfall')}</button><button class="vk ${V3.surf ? 'on' : ''}" data-a="surf" data-v="1">${T('سطح رنگی', 'Surface')}</button><button class="vk" data-a="v3reset">↺ ${T('زاویه', 'View')}</button><div class="sp"></div>${zoom}${save}`;
+  if (PAGE === 'all') return `<button class="vk ${P.staff ? 'on' : ''}" data-a="staff">${T('حامل', 'Staff')}</button><button class="vk ${P.harm ? 'on' : ''}" data-a="harm">${T('هارمونیک‌ها', 'Harmonics')}</button><button class="vk ${P.form ? 'on' : ''}" data-a="form">${T('فرمنت‌ها', 'Formants')}</button><button class="vk ${P.spl ? 'on' : ''}" data-a="spl">SPL</button><div class="sp"></div>${zoom}${save}`;
   if (PAGE === 'vib') return `<div class="sp"></div>${zoom}${save}`;
   if (PAGE === 'vow') return `${[['m', T('مرد', 'Male')], ['f', T('زن', 'Female')], ['c', T('کودک', 'Child')]].map(([k, l]) => `<button class="vk ${(P.vtype || 'm') === k ? 'on' : ''}" data-a="vtype" data-v="${k}">${l}</button>`).join('')}<div class="sp"></div><button class="vk" data-a="vref">${T('واکه‌ی مربی', 'Coach vowel')}</button>${save}`;
   if (PAGE === 'stat') return `<div class="sp"></div><button class="vk" data-a="pdf" ${S.cols.length ? '' : 'disabled'}>${T('گزارش PDF', 'PDF report')}</button>${save}`;
@@ -790,10 +854,11 @@ function setSheet() { const seg = (k, opts) => `<div class="seg">${opts.map(([v,
 <div class="row"><span>${T('بالاترین فرکانس', 'Top frequency')}</span>${seg('fhi', [[3000, '3k'], [5000, '5k'], [8000, '8k']])}</div>
 <div class="row"><span>${T('روشنایی خودکار', 'Auto brightness')}</span><div class="seg"><button data-a="pset" data-v="auto:1" class="${P.auto ? 'on' : ''}">${T('روشن', 'On')}</button><button data-a="pset" data-v="auto:0" class="${P.auto ? '' : 'on'}">${T('خاموش', 'Off')}</button></div></div>
 <div class="row"><span>${T('دامنه‌ی رنگ (جزئیات آرام)', 'Colour range (quiet detail)')}</span>${seg('range', [[55, '55 dB'], [70, '70 dB'], [85, '85 dB']])}</div>
+<div class="row"><span>${T('کالیبراسیون SPL', 'SPL calibration')}<br><small style="color:#8E96C8">${T('مثل VoxView؛ پیش‌فرض همان عدد VoxView', 'as in VoxView; default = VoxView’s value')}</small></span><div class="seg"><button data-a="cal" data-v="-1">−</button><button class="on" id="calv" style="min-width:54px">${(CAL() > 0 ? '+' : '') + CAL()} dB</button><button data-a="cal" data-v="1">+</button></div></div>
 <div class="row"><span>${T('پهنای زمان', 'Time window')}</span>${seg('win', [[2, '2s'], [4, '4s'], [8, '8s'], [16, '16s']])}</div>
 <p style="margin-top:14px;text-align:center;color:#E2B95B;font-family:Int">FVT VoiceGraph · Created by Ali Fazl Alipour</p><p style="text-align:center;direction:ltr;font-family:Int;font-size:11px">${VER}${LIC.ok ? ' · ' + T('فعال', 'active') + (LIC.name ? ' · ' + LIC.name : '') : ''}</p>
 ${LIC.ok ? '' : `<button class="btn" data-a="lic">${T('فعال‌سازی', 'Activate')}</button>`}<button class="btn g" data-a="shx">${T('بستن', 'Close')}</button>`); }
-function applyLang() { document.documentElement.lang = L; document.documentElement.dir = L === 'fa' ? 'rtl' : 'ltr'; $('#tabs').style.direction = $('#ft').style.direction = L === 'fa' ? 'rtl' : 'ltr'; $('#t-hz').textContent = T('فرکانس', 'Freq'); $('#t-db').textContent = T('سطح', 'Level'); $('#t-tm').textContent = T('زمان', 'Time'); $('#t-vb').textContent = T('ویبراتو', 'Vibrato'); $('#rot-t').textContent = T('گوشی را افقی کنید', 'Turn your phone sideways'); renderTabs(); renderFt(); }
+function applyLang() { document.documentElement.lang = L; document.documentElement.dir = L === 'fa' ? 'rtl' : 'ltr'; $('#tabs').style.direction = $('#ft').style.direction = L === 'fa' ? 'rtl' : 'ltr'; $('#t-hz').textContent = T('فرکانس', 'Freq'); $('#t-db').textContent = 'SPL'; $('#t-tm').textContent = T('زمان', 'Time'); $('#t-vb').textContent = T('ویبراتو', 'Vibrato'); $('#rot-t').textContent = T('گوشی را افقی کنید', 'Turn your phone sideways'); renderTabs(); renderFt(); }
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
   if (a === 'shx' && ev.target !== b && b.id === 'sh') return;
@@ -802,7 +867,7 @@ document.addEventListener('click', async ev => {
     case 'play': if (S.mode === 'play') { stopPlay(); renderFt(); } else play(); break;
     case 'hold': if (S.mode === 'rec') stopRec(); else if (S.mode === 'play') { stopPlay(); renderFt(); } else { S.hold = !S.hold; if (S.hold && S.view == null) S.view = Math.max(0, S.cols.length / COLS - P.win); renderFt(); } break;
     case 'open': if (!LIC.ok) licSheet(); else $('#file').click(); break;
-    case 'staff': case 'harm': case 'form': P[a] = !P[a]; saveP(); renderFt(); break;
+    case 'staff': case 'harm': case 'form': case 'spl': P[a] = !P[a]; saveP(); renderFt(); break;
     case 'surf': V3.surf = v === '1'; renderFt(); break;
     case 'v3reset': V3.ax = 0.55; V3.ay = 0.55; break;
     case 'vtype': P.vtype = v; saveP(); renderFt(); break;
@@ -810,6 +875,7 @@ document.addEventListener('click', async ev => {
     case 'vrefset': if (setVref(v)) vrefSheet(); break;
     case 'vrefclr': P.vref = {}; saveP(); vrefSheet(); break;
     case 'pdf': reportPDF(); break;
+    case 'cal': P.dbcal = clamp(CAL() + +v, -20, 50); saveP(); { const e2 = $('#calv'); if (e2) e2.textContent = (P.dbcal > 0 ? '+' : '') + P.dbcal + ' dB'; } break;
     case 'zoom': { const z = [2, 4, 8, 16], i = clamp(z.indexOf(P.win) - +v, 0, 3); const mid = S.hold && S.view != null ? S.view + P.win / 2 : null; P.win = z[i]; if (mid != null) S.view = Math.max(0, mid - P.win / 2); saveP(); toast(T('پهنای زمان: ', 'Window: ') + P.win + ' s', 1200); break; }
     case 'save': saveWav(); break;
     case 'set': setSheet(); break;
@@ -826,18 +892,20 @@ $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f)
 let drag = null;
 let rot = null;
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if (PAGE === '3d') { rot = { x, y, ax: V3.ax, ay: V3.ay }; cv.setPointerCapture(e.pointerId); return; } if (PAGE !== 'spec') return;
+  if (PAGE === '3d') { rot = { x, y, ax: V3.ax, ay: V3.ay }; cv.setPointerCapture(e.pointerId); return; }
+  if (PAGE === 'all') { if (!ALLR.LY || y < ALLR.oy || x > ALLR.sw) return; return specDown(e, x, y - ALLR.oy, ALLR.LY); } if (PAGE !== 'spec') return; return specDown(e, x, y, LY); });
+function specDown(e, x, y, ly) { const sLY = LY; LY = ly; try {
   if (x < LY.PW && x > LY.kx) { const f = FLO * Math.pow(P.fhi / FLO, (LY.SY + LY.SH - y) / LY.SH); pianoTone(Math.round(f2m(f))); return; }
   if (x < LY.SX || x > LY.SX + LY.SW || !S.cols.length || S.mode === 'rec') return; if (S.mode === 'play') { stopPlay(); renderFt(); }
-  if (!S.hold) { S.hold = true; S.view = Math.max(0, S.cols.length / COLS - P.win); renderFt(); } const [t0] = viewRange(); drag = { x, v0: S.view, moved: false, t: t0 + (x - LY.SX) / LY.SW * P.win }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (rot) { const r = cv.getBoundingClientRect(); V3.ax = clamp(rot.ax + (e.clientX - r.left - rot.x) / 300, -0.9, 1.2); V3.ay = clamp(rot.ay - (e.clientY - r.top - rot.y) / 300, 0.15, 1); return; } if (!drag) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, dx = x - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (drag.moved) S.view = clamp(drag.v0 - dx / LY.SW * P.win, 0, Math.max(0, S.cols.length / COLS - P.win)); });
+  if (!S.hold) { S.hold = true; S.view = Math.max(0, S.cols.length / COLS - P.win); renderFt(); } const [t0] = viewRange(); drag = { x, v0: S.view, moved: false, sw: LY.SW, t: t0 + (x - LY.SX) / LY.SW * P.win }; cv.setPointerCapture(e.pointerId); } finally { LY = sLY; } }
+cv.addEventListener('pointermove', e => { if (rot) { const r = cv.getBoundingClientRect(); V3.ax = clamp(rot.ax + (e.clientX - r.left - rot.x) / 300, -0.9, 1.2); V3.ay = clamp(rot.ay - (e.clientY - r.top - rot.y) / 300, 0.15, 1); return; } if (!drag) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, dx = x - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (drag.moved) S.view = clamp(drag.v0 - dx / drag.sw * P.win, 0, Math.max(0, S.cols.length / COLS - P.win)); });
 cv.addEventListener('pointerup', () => { rot = null; if (drag && !drag.moved) S.cur = clamp(drag.t, 0, S.cols.length / COLS); drag = null; });
 ovc.addEventListener('pointerdown', e => { if (!S.cols.length || S.mode === 'rec' || LY.ovW == null) return; const r = ovc.getBoundingClientRect(), x = e.clientX - r.left, t = (x - LY.ovX0) / LY.ovW * LY.ovTot; if (S.mode === 'play') { stopPlay(); } S.hold = true; S.view = clamp(t - P.win / 2, 0, Math.max(0, S.cols.length / COLS - P.win)); S.cur = clamp(t, 0, S.cols.length / COLS); renderFt(); });
 window.addEventListener('resize', () => setTimeout(size, 60));
 let lastF = 0; function loop(ts) { if (ts - lastF > 30) { lastF = ts; draw(); } requestAnimationFrame(loop); }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 (async () => { setupAnalysis(48000); wsum = WSUM(); applyLang(); size(); requestAnimationFrame(loop); await checkLic(); if (!LIC.ok) licSheet(); })();
-window.FVTVG = { get PAGE() { return PAGE; }, V3, takeStats, vibStats, stableSeg, nearestVowel, formMed, get HIST() { return HIST; }, setVref, vref, S, P, get LIC() { return LIC; }, analyzeAll, vibrato, VER, openData: (d, sr) => { setupAnalysis(sr); S.audio = [d]; S.nS = d.length; analyzeAll(d); S.hold = true; S.view = 0; renderFt(); } };
+window.FVTVG = { SPL, CAL, get PAGE() { return PAGE; }, V3, takeStats, vibStats, stableSeg, nearestVowel, formMed, get HIST() { return HIST; }, setVref, vref, S, P, get LIC() { return LIC; }, analyzeAll, vibrato, VER, openData: (d, sr) => { setupAnalysis(sr); S.audio = [d]; S.nS = d.length; analyzeAll(d); S.hold = true; S.view = 0; renderFt(); } };
 })();
 
 </script>
