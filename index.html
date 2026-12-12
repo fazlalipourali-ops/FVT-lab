@@ -2669,9 +2669,8 @@ function singStart() {
   if (!H.eng) { if (licOK()) needLive().then(e => { if (!e) { toast(T('میکروفون در دسترس نیست · خط آبی فقط با صدای خود شما کشیده می‌شود. میکروفون را روشن کنید و به مرورگر اجازه بدهید، بعد دوباره ▶ را بزنید.', 'No microphone · the blue line is drawn only from your own voice. Turn the mic on, allow it in the browser, then press ▶ again.'), 9000); } }); else { startEngine('demo'); toast(T('نمونه‌ی نمایشی · این صدای شما نیست', 'Demo · this is not your voice'), 6000); } } /* Ali 2026-12-09: the blue line must never be a fake voice */
 }
 const CHB = 2; /* the key chord lasts two beats, like the reference recording (Ali 2026-12-12) */
-function exBeats(ex) { /* beats of each note; the last note is held so that chord + phrase fill whole 4-beat bars (no silence) */
-  const len = ex.len || 1, d = ex.p.map((iv, i) => ex.d ? ex.d[i] : (i === ex.p.length - 1 && !ex.len ? 2 : len)), ph = d.reduce((a, b) => a + b, 0), fill = (4 - (CHB + ph) % 4) % 4;
-  d[d.length - 1] += fill; return d;
+function exBeats(ex) { /* every note one beat (or the exercise's own length); the last note too — no hold, no silence (Ali 2026-12-12) */
+  const len = ex.len || 1; return ex.p.map((iv, i) => ex.d ? ex.d[i] : len);
 }
 const exMinor = ex => ex.cat === 'min' || (ex.p.includes(3) && !ex.p.includes(4));
 const ACC = () => P.acc || 'pad';
@@ -2699,6 +2698,7 @@ function accomp(ex, root, ns, t0, t1) { /* the student's turn in Q&A: the instru
   else if (a === 'full') ns.forEach(n => tone(n.m, n.t, n.d * 0.92, 0.12));
   else if (a === 'first') tone(ns[0].m, ns[0].t, ns[0].d * 0.92, 0.14);
 }
+const inTurn = (s, t, pad) => !!(s && s.round && s.round.notes.some(n => t >= n.t - (pad || 0) && t < n.t + n.d + (pad || 0))); /* the student's own notes */
 function buildRound(s, ri, t) {
   const ex = s.ex, root = s.roots[ri], b = s.beat, len = ex.len || 1;
   s.round = { ri, root, t, notes: [] }; s.metK = 0; s.metT = null; s.blPrev = s.bl != null ? s.bl : s.blPrev; s.bl = null;
@@ -2711,21 +2711,23 @@ function buildRound(s, ri, t) {
     const k = ex.p.length; s.round.calls = []; /* the exercise is one phrase: never split it (Ali 2026-12-11) */
     for (let a = 0; a < ex.p.length; a += k) { const idx = ex.p.map((_, i) => i).slice(a, a + k), pre = x; idx.forEach(i => { tone(root + ex.p[i], x, dur(i) * 0.9, 0.24); x += dur(i); }); playChord(ex, root, x, CHB * b); x += CHB * b; s.round.calls.push([pre - pl.len, x - b * 0.15]); let px = pre;
       const st0 = x; idx.forEach(i => { const n = { m: root + ex.p[i], t: x, d: dur(i) * (ex.gap ? 0.75 : 1), i, ri, pt: px }; px += dur(i); s.round.notes.push(n); s.notes.push(n); x += dur(i); });
-      accomp(ex, root, s.round.notes.slice(-idx.length), st0, x); }
+      }
   } else ex.p.forEach((iv, i) => { const d = dur(i); const n = { m: root + iv, t: x, d: d * (ex.gap ? 0.75 : 1), i, ri }; s.round.notes.push(n); s.notes.push(n); x += d; });
+  duckOpen(t); if (s.round.notes[0]) duckClose(s.round.notes[0].t);
   s.round.end = x; s.vlo = Math.min(root + Math.min(...ex.p), (s.vlo0 = root)) - 3; s.vhi = root + Math.max(...ex.p) + 3;
   s.cueDone = false; s.sched = s.notes.indexOf(s.round.notes[0]);
 }
 function singTick(r, midi) {
   const s = H.sing, c = ac(), now = c.currentTime; if (!s || !s.on) return;
-  if (P.met !== false) { if (s.metT == null) s.metT = s.cueAt; while (s.metT < now + 0.25 && s.metT < s.round.end + 0.01) { if (s.metT >= now - 0.02) metClick(s.metT, s.metK % 4 === 0); s.metT += s.beat; s.metK++; } } /* metronome all through the exercise (Ali 2026-12-11) */
+  if (P.met !== false) { if (s.metT == null) s.metT = s.cueAt; while (s.metT < now + 0.25 && s.metT < s.round.end + 0.01) { if (s.metT >= now - 0.02 && !inTurn(s, s.metT, 0.02)) metClick(s.metT, s.metK % 4 === 0); s.metT += s.beat; s.metK++; } } /* metronome all through the exercise (Ali 2026-12-11) */
   (s.round.intro || []).forEach(e => { if (!e.done && now > e.t - 0.2) { e.done = true; if (e.chord) playChord(s.ex, s.round.root, e.t, e.d); else e.ms.forEach(m => tone(m, e.t, e.d * 0.92, e.v || 0.2)); } }); s.cueDone = true;
-  while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if ((P.pmode === 'with' || P.pmode == null) && P.guide !== false && n.t >= now - 0.05) tone(n.m, n.t, n.d * (INST() === 'piano' ? 0.9 : 1), 0.22); s.sched++; }
+  while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) s.sched++; /* the student sings alone: no piano, no strings under the voice (Ali 2026-12-12) */
   { const inCue = now >= s.cueAt - 0.02 && now <= (s.introEnd || s.cueAt + s.beat * 2) - s.beat * 0.6 && (P.pmode !== 'off' || P.cue !== false), pre = (s.round.calls || []).some(c => now >= c[0] && now < c[1]); /* while only the piano sounds, learn how loud it reaches the mic */
     if ((inCue || pre) && Number.isFinite(r.db) && r.db < -22) s.bl = Math.max(s.bl == null ? -90 : s.bl, r.db); /* re-learned every round; a very loud sound here is a person, not bleed */
-    const pianoOn = inCue || pre || (((P.pmode === 'with' || P.pmode == null) && P.guide !== false) || (P.pmode === 'call' && ACC() !== 'off')) && s.round.notes.some(n => now >= n.t - 0.02 && now < n.t + n.d + 0.6);
+    const n0 = s.round.notes[0], pianoOn = inCue || pre || (n0 && now >= n0.t - 0.02 && now < n0.t + 0.3); /* first 0.3 s: the chord's tail may still ring */
     if (pre || inCue) midi = NaN; /* the piano is playing alone: never draw it */
     else if (pianoOn && !P.hphone && H.eng && H.eng.kind !== 'demo' && !(r.db > (s.bl != null ? s.bl : s.blPrev != null ? s.blPrev : -90) + 6)) midi = NaN; /* quieter than the piano bleed → not the student */ }
+  if (!inTurn(s, now, 0.04)) midi = NaN; /* draw and score only while the student sings */
   if (H.eng) s.trace.push({ t: now, m: midi }); while (s.trace.length && s.trace[0].t < now - 6) s.trace.shift();
   const cn = s.round.notes.find(n => now >= n.t && now < n.t + n.d) || s.round.notes.find(n => n.t > now); s.curM = cn ? cn.m : null;
   s.round.notes.forEach(n => noteRes(s, n, now)); if (document.body.classList.contains('vzon')) H.kbHint = s.curM; /* ✓/✗ results do not depend on which screen is drawn */
@@ -2765,7 +2767,7 @@ function updSingHead() {
   $('#h-exr').textContent = mName(root) + ' · ' + faN(s.ri + 1) + '/' + faN(s.roots.length); $('#h-ext').textContent = '♩ ' + P.tempo; vzHead();
 }
 function singStop(done) {
-  const s = H.sing; if (!s) return; s.on = false; document.getElementById('home').classList.remove('singing');
+  const s = H.sing; if (!s) return; s.on = false; try { const g = duckBus().gain; g.cancelScheduledValues(0); g.setValueAtTime(1, ac().currentTime); } catch (x) {} document.getElementById('home').classList.remove('singing');
   if (H.eng && H.eng.kind === 'demo') stopEngine();
   if (done && s.res.length) { const a = Math.round(s.res.reduce((x, r) => x + r.acc, 0) / s.res.length), tired = (s.hard || 0) >= 2 && H.eng && H.eng.kind !== 'demo'; toast(T('تمرین تمام شد · میانگین دقت ', 'Exercise done · average pitch ') + faN(a) + '%' + (tired ? T(' · چند دور سخت بود؛ کمی استراحت کنید.', ' · some rounds were hard — rest a little.') : ''), 7000); }
   s.frozenAt = ac().currentTime; H.singFrozen = s; /* stay on the Vocalizer screen after Stop (Ali, 2026-12-08) */
@@ -2968,7 +2970,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.9 · 2026-12-12</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.9.2 · 2026-12-12</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3262,7 +3264,7 @@ async function cropTake() {
     const nr = await APP().importBytes(D.wav(m, sr), (r.name || '') + ' ✂ ' + a.toFixed(1) + '–' + b.toFixed(1) + 's', { mime: 'audio/wav', stay: true });
     toast(nr ? T('بخش بریده ذخیره شد در «ضبط‌های من».', 'Cropped part saved to My takes.') : T('برش ذخیره نشد.', 'Could not save the crop.')); return nr; } catch (e) { toast(T('برش ممکن نشد.', 'Could not crop.')); return null; }
 }
-function metClick(t, acc) { const c = ac(), len = Math.floor(c.sampleRate * 0.025); if (!H.metBuf) { const bf = c.createBuffer(1, len, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5)); H.metBuf = bf; }
+function metClick(t, acc) { if (window.__metLog) window.__metLog.push(t); const c = ac(), len = Math.floor(c.sampleRate * 0.025); if (!H.metBuf) { const bf = c.createBuffer(1, len, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5)); H.metBuf = bf; }
   const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = H.metBuf; f.type = 'bandpass'; f.frequency.value = acc ? 3300 : 2500; f.Q.value = 1.2; g.gain.value = acc ? 0.55 : 0.32; src.connect(f); f.connect(g); g.connect(c.destination); src.start(Math.max(t, c.currentTime)); } /* unpitched tick: the pitch tracker cannot take it for a voice */
 function pauseToggle() {
   const e = H.eng, r = e && e.rec; H.hold = !H.hold;
@@ -3302,7 +3304,7 @@ const STR = { bufs: {}, keys: [], loading: null };
 function strLoad() { if (STR.loading || !window.FVT_STRINGS) return STR.loading; const c = ac(); STR.loading = Promise.all(Object.entries(window.FVT_STRINGS).map(async ([m, b64]) => { try { const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)); STR.bufs[m] = await c.decodeAudioData(bin.buffer); } catch (e) {} })).then(() => { STR.keys = Object.keys(STR.bufs).map(Number).sort((a, b) => a - b); }); return STR.loading; }
 const SBUS = {};
 function hallIR(c) { const n = Math.floor(c.sampleRate * 2.4), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * Math.min(1, i / (c.sampleRate * 0.012)) * 0.6; } return b; }
-function strBus() { const c = ac(); if (!SBUS.in) { const inp = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = c.createConvolver(); try { cv.buffer = hallIR(c); } catch (e) {} const lo = c.createBiquadFilter(), hi = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 220; lo.gain.value = 3.5; hi.type = 'highshelf'; hi.frequency.value = 3000; hi.gain.value = -5; inp.connect(lo); lo.connect(hi); hi.connect(dry); hi.connect(cv); cv.connect(wet); dry.gain.value = 0.89; wet.gain.value = 0.38; const out = pianoBus(); dry.connect(out); wet.connect(out); SBUS.in = inp; } return SBUS.in; } /* a soft hall so the section sounds like an orchestra, not a dry sample */
+function strBus() { const c = ac(); if (!SBUS.in) { const inp = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = c.createConvolver(); try { cv.buffer = hallIR(c); } catch (e) {} const lo = c.createBiquadFilter(), hi = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 220; lo.gain.value = 3.5; hi.type = 'highshelf'; hi.frequency.value = 3000; hi.gain.value = -5; inp.connect(lo); lo.connect(hi); hi.connect(dry); hi.connect(cv); cv.connect(wet); dry.gain.value = 0.89; wet.gain.value = 0.38; const out = duckBus(); dry.connect(out); wet.connect(out); SBUS.in = inp; } return SBUS.in; } /* a soft hall so the section sounds like an orchestra, not a dry sample */
 function strVoice(m, when, dur, v, cents, pan, att0) {
   const c = ac(); let k = STR.keys[0]; for (const x of STR.keys) if (Math.abs(x - m) < Math.abs(k - m)) k = x;
   const lp = (window.FVT_STRLOOP || {})[k] || [1.4, 4.2], src = c.createBufferSource(), g = c.createGain(), att = att0 != null ? att0 : Math.min(0.18, dur * 0.3), rel = 0.45, end = when + dur;
@@ -3316,13 +3318,16 @@ function strings(m, when, dur, vol) { /* a full section (Ali 2026-12-12): the no
   const base = (vol || 0.35) * 3.4, L = [[m, 1], [m - 12, 0.6], [m + 12, 0.25]]; if (P.sfifth) L.push([m + 7, 0.3]);
   L.forEach(([mm, k], i) => { if (mm < 26 || mm > 98) return; [[0, 0], [-15, i === 1 ? -0.45 : -0.3], [15, i === 1 ? 0.45 : 0.3]].forEach(([c2, pn]) => strVoice(mm, when, dur, base * k * 0.6 * 0.8, c2 + (Math.random() * 6 - 3), pn)); });
 }
-const VPB = {};
+const VPB = {}, DUCK = {};
+function duckBus() { const c = ac(); if (!DUCK.g) { DUCK.g = c.createGain(); DUCK.g.connect(pianoBus()); } return DUCK.g; } /* silences the guide instruments (and their hall) while the student sings */
+function duckOpen(t) { const g = duckBus().gain; try { g.cancelScheduledValues(t); g.setValueAtTime(1, t); } catch (x) {} }
+function duckClose(t) { const g = duckBus().gain; try { g.setTargetAtTime(0, t - 0.03, 0.02); } catch (x) {} }
 function vpBus() { const c = ac(); if (!VPB.in) { /* warmer tone (−6 dB around 1.6 kHz), gentle compression, a touch of room — like the reference (Ali 2026-12-12) */
   const e1 = c.createBiquadFilter(), e2 = c.createBiquadFilter(), cp = c.createDynamicsCompressor(), mk = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = c.createConvolver();
   e1.type = 'peaking'; e1.frequency.value = 1600; e1.Q.value = 0.9; e1.gain.value = -6; e2.type = 'peaking'; e2.frequency.value = 650; e2.Q.value = 1; e2.gain.value = 2;
   cp.threshold.value = -22; cp.ratio.value = 3; cp.knee.value = 6; cp.attack.value = 0.005; cp.release.value = 0.15; mk.gain.value = 1.5;
   try { const n = Math.floor(c.sampleRate * 1.4), bf = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = bf.getChannelData(ch); for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3.2) * 0.5; } cv.buffer = bf; } catch (x) {}
-  e1.connect(e2); e2.connect(cp); cp.connect(mk); mk.connect(dry); mk.connect(cv); cv.connect(wet); dry.gain.value = 0.94; wet.gain.value = 0.12; const out = pianoBus(); dry.connect(out); wet.connect(out); VPB.in = e1; } return VPB.in; }
+  e1.connect(e2); e2.connect(cp); cp.connect(mk); mk.connect(dry); mk.connect(cv); cv.connect(wet); dry.gain.value = 0.94; wet.gain.value = 0.12; const out = duckBus(); dry.connect(out); wet.connect(out); VPB.in = e1; } return VPB.in; }
 function vpiano(m, when, dur, vol) { /* the vocalizer's piano: 12 ms soft attack, clean ~0.25 s tail */
   const c = ac(); if (!PNO.loading) pianoLoad(); if (!PNO.keys.length) { piano(m, when, dur, vol); return; }
   let k = PNO.keys[0]; for (const x of PNO.keys) if (Math.abs(x - m) < Math.abs(k - m)) k = x;
@@ -3438,7 +3443,7 @@ body.vzon #vz{display:flex}
 @media (max-height:500px){#vz #vz-arc{height:62px}#vz .stf{height:112px;margin-top:4px}#vz .ptm{min-height:0}#vz .tm{margin-top:4px}#vz .vz-top{padding-top:6px}#vz .vz-ib{width:32px;height:32px}#vz .play{width:46px;height:46px}#vz .ctl{margin-top:6px}#vz .vz-nav{padding:3px;margin-top:4px;margin-bottom:max(6px,env(safe-area-inset-bottom))}#vz .vz-nav button{flex-direction:row;justify-content:center;gap:6px;padding:4px 0}#vz svg.i{width:18px;height:18px}#vz .notefa{font-size:14px}#vz .rkb{height:64px}#vz .rng{font-size:34px;margin-top:6px}}
 `; document.head.appendChild(st);
 }
-function vzOpen() { const z = vzBuild(); z.dir = T('rtl', 'ltr'); z.lang = T('fa', 'en'); document.body.classList.add('vzon'); if (!VZ.tab) VZ.tab = P.range ? 'sing' : 'range'; pianoLoad(); strLoad(); vzRender(); requestAnimationFrame(vzWm); }
+function vzOpen() { if (P.pmode === 'off') P.pmode = 'with'; const z = vzBuild(); z.dir = T('rtl', 'ltr'); z.lang = T('fa', 'en'); document.body.classList.add('vzon'); if (!VZ.tab) VZ.tab = P.range ? 'sing' : 'range'; pianoLoad(); strLoad(); vzRender(); requestAnimationFrame(vzWm); }
 function vzClose() { document.body.classList.remove('vzon'); VZ.set = false; VZ.rec = false; }
 function vzWm() {
   const c = $('#vz-wm'); if (!c) return; const W = c.clientWidth, Hh = c.clientHeight, d = window.devicePixelRatio || 1; if (!W) return; c.width = W * d; c.height = Hh * d; const g = c.getContext('2d'); g.scale(d, d); g.direction = 'ltr';
@@ -3695,8 +3700,7 @@ ${row(T('فضای هارمونیک زهی (پنجم)', 'Strings: add the fifth')
 ${row(T('شروع پرده‌ی اول', 'Before the first key'), seg('intro', [['chord', T('فقط آکورد', 'Chord only')], ['cad', T('کادانس', 'Cadence')], ['arp', T('آرپژ', 'Arpeggio')], ['scale', T('گام', 'Scale')]], 'chord'))}
 ${row(T('معرفی کامل قبل از هر پرده', 'Full intro before every key'), tg('introAll', false))}
 ${row(T('آکورد کوتاه بین پرده‌ها', 'Short chord between keys'), tg('chord', true))}
-${row(T('نوبت پیانو', 'Piano turn'), seg('pmode', [['with', T('همراه', 'Together')], ['call', T('اول پیانو، بعد شاگرد', 'Piano first')], ['off', T('خاموش', 'Off')]], 'with'))}
-${P.pmode === 'call' ? row(T('ساز در نوبت هنرجو', 'Instrument in the student\'s turn'), seg('acc', [['pad', T('پایه‌ی کشیده', 'Held tonic')], ['full', T('همراهی کامل', 'Full')], ['first', T('فقط نت اول', 'First note')], ['off', T('خاموش', 'Off')]], 'pad')) : ''}
+${row(T('شیوه', 'Mode'), seg('pmode', [['with', T('آکورد، بعد هنرجو', 'Chord, then you')], ['call', T('اول پیانو، بعد هنرجو', 'Piano first')]], 'with'))}
 ${row(T('جهت', 'Direction'), seg('dir', [['up', T('فقط بالا', 'Up')], ['down', T('فقط پایین', 'Down')], ['updown', T('بالا و پایین', 'Up & down')]], 'updown'))}
 ${row(T('نما', 'View'), seg('vview', [['staff', T('حامل', 'Staff')], ['piano', T('پیانو', 'Piano roll')]], 'staff'))}
 ${row(T('بلندی صدا', 'Volume') + ` <b id="vz-vlv" style="font-family:Int">${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}%</b>`, `<input type="range" id="vz-vl" min="0" max="200" step="10" value="${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}">`)}
@@ -3720,7 +3724,7 @@ function vzReadout(now, s, sm) {
   if (VZ.rk % 4) return;
   const tm = $('#vz-rtm'); if (tm) tm.textContent = String(Math.floor(s ? Math.max(0, now - s.t0) : H.eng && H.eng.t0 ? (performance.now() - H.eng.t0) / 1000 : 0));
   const hz = $('#vz-rhz'); if (hz) hz.textContent = Number.isFinite(sm) ? m2hz(sm).toFixed(1) : '–';
-  const db = $('#vz-rdb'); if (db) db.textContent = H.eng && Number.isFinite(H.m.db) && H.m.db > -80 ? String(Math.round(H.m.db + 100 + DBCAL())) : '–';
+  const db = $('#vz-rdb'); if (db) db.textContent = H.eng && Number.isFinite(H.m.db) && H.m.db > -80 && (!s || inTurn(s, now, 0.04)) ? String(Math.round(H.m.db + 100 + DBCAL())) : '–';
   const ph = $('#vz-rph'); if (ph) ph.textContent = VZ.ph > 0.3 ? (Math.round(VZ.ph * 10) / 10).toFixed(1) : '–';
 }
 function vzStaff(now, s, sm) {
@@ -3786,7 +3790,7 @@ function vzBoardTap(e) {
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _allBars: () => { const bad = allEx().filter(e => (exBeats(e).reduce((a, b) => a + b, 0) + CHB) % 4); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
+window.FVTHOME = { _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
