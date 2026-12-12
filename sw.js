@@ -1,5 +1,6 @@
-// FVT VoxView service worker (v2.8.1): opens fast from the saved copy, asks the site only "is there a newer file?"
-const CACHE = 'fvt-voxview-v2.7.2';
+// FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
+// v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
+const CACHE = 'fvt-voxview-v2.12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
@@ -9,13 +10,15 @@ self.addEventListener('activate', e => { e.waitUntil((async () => {
 /* 'no-cache' = a small conditional request (ETag): if nothing changed the site answers "304, same file" and nothing big is downloaded */
 const check = r => fetch(r, { cache: 'no-cache' });
 const isPage = (r, u) => r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html') || u.pathname.endsWith('config.json') || u.pathname.endsWith('.webmanifest');
-async function savePage(c, r, u, n) { await c.put(r, n.clone()); if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html')) { await c.put('./', n.clone()); await c.put('./index.html', n.clone()); } }
+async function savePage(c, r, u, n) { await c.put(r, n.clone()); const home = new URL('./', self.registration.scope).pathname; if (u.pathname === home || u.pathname === home + 'index.html') { await c.put('./', n.clone()); await c.put('./index.html', n.clone()); } }
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
+  const base = new URL('./', self.registration.scope).pathname, rel = u.pathname.slice(base.length);
+  if (!u.pathname.startsWith(base) || rel.includes('/')) return; /* a sub-folder = another app (VoiceGraph): not ours */
   if (isPage(r, u)) {
     e.respondWith((async () => {
-      const c = await caches.open(CACHE), saved = (await c.match(r, { ignoreSearch: true })) || (await c.match('./index.html'));
+      const c = await caches.open(CACHE), home = new URL('./', self.registration.scope).pathname, isHome = u.pathname === home || u.pathname === home + 'index.html', saved = (await c.match(r, { ignoreSearch: true })) || (isHome ? await c.match('./index.html') : undefined);
       const net = check(r).then(async n => { if (n.ok) await savePage(c, r, u, n); return n; });
       if (!saved) return net.catch(() => Response.error());
       /* the newest file when the answer comes within 1.5 s; otherwise open the saved copy now and keep the new one for next time */
