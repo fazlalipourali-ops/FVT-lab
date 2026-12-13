@@ -1195,10 +1195,17 @@ R.report = () => {
 
 
 /* ---------- subscription licence (signed codes) ---------- */
-const LIC_PUB = {"kty":"EC","crv":"P-256","x":"aoIsQ3-3mvFq31uqICO7rteOQHNebqpmG4xNfKyKK7g","y":"VSguKj71KaLPj6u_3AUTANgT1gN2UTVjrwfTi8jGOPg"};
+const LIC_PUB = {"kty":"EC","crv":"P-256","x":"wzG7RXE-Wdu8D1L4lhvFv8_Ckzz1GV913sQ9kXJWk88","y":"df0IWQGLPvBZyWpcMHCaTwe-d45UiNpR0-RF8AQQIbQ"}; /* v2.20: new key — every code is bound to one device; older codes are no longer accepted (Ali 2026-12-13) */
 const LIC_EPOCH = Date.UTC(2026, 0, 1), dayNow = () => Math.floor((Date.now() - LIC_EPOCH) / 864e5), dayDate = d => new Date(LIC_EPOCH + d * 864e5);
 const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 let LICS = { ok: false, why: 'none' };
+/* ---------- device ID (v2.20): 40 random bits, Crockford base32, kept in localStorage + IndexedDB ---------- */
+const DEV_AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', devNorm = s => String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '').split('').filter(c => DEV_AL.includes(c)).join('');
+const devFmt = d => d.slice(0, 4) + '-' + d.slice(4, 8), devBytes = d => { let v = 0n; for (const c of d) v = v * 32n + BigInt(DEV_AL.indexOf(c)); const b = new Uint8Array(5); for (let i = 4; i >= 0; i--) { b[i] = Number(v & 255n); v >>= 8n; } return b; };
+function devIDB(val) { return new Promise(res0 => { let done = false; const res = v => { if (!done) { done = true; res0(v); } }; setTimeout(() => res(null), 1500); try { const rq = indexedDB.open('fvt-dev', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('k'); rq.onerror = () => res(null); rq.onsuccess = () => { try { const db = rq.result, tx = db.transaction('k', val ? 'readwrite' : 'readonly'), st = tx.objectStore('k'); if (val) { st.put(val, 'id'); tx.oncomplete = () => res(val); tx.onerror = () => res(null); } else { const g = st.get('id'); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); } } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
+let DEVID = null;
+async function deviceId() { if (DEVID) return DEVID; let d = null; try { d = devNorm(localStorage.getItem('fvt-dev')); } catch (e) {} if (!d || d.length !== 8) { const b = devNorm(await devIDB()); d = b && b.length === 8 ? b : null; }
+  if (!d) { const r = crypto.getRandomValues(new Uint8Array(8)); d = Array.from(r, x => DEV_AL[x & 31]).join(''); } try { localStorage.setItem('fvt-dev', d); } catch (e) {} devIDB(d); DEVID = d; return d; }
 let CONFIG = { prices: { 1: 1400000, 3: 2400000, 6: 4200000 }, currency: 'تومان', instagram: 'full_vocal_technique', telegram: '', phone: '', note: '' };
 try { Object.assign(CONFIG, JSON.parse(localStorage.getItem('fvt-config') || '{}')); } catch (e) {}
 async function loadConfig() { try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); Object.assign(CONFIG, j); try { localStorage.setItem('fvt-config', JSON.stringify(CONFIG)); } catch (e) {} } } catch (e) {} }
@@ -1206,17 +1213,19 @@ async function verifyCode(code) {
   try {
     const [p, sg] = String(code).trim().split('.'); const pl = b64d(p), sig = b64d(sg);
     const key = await crypto.subtle.importKey('jwk', LIC_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, pl); if (!ok || pl[0] !== 1) return null;
-    const months = pl[1], iss = (pl[2] << 8) | pl[3], exp = (pl[4] << 8) | pl[5], name = new TextDecoder().decode(pl.slice(7, 7 + pl[6]));
-    return { months, iss, exp, name, code };
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, pl); if (!ok || pl[0] !== 2) return null;
+    const months = pl[1], iss = (pl[2] << 8) | pl[3], exp = (pl[4] << 8) | pl[5], db = pl.slice(6, 11), name = new TextDecoder().decode(pl.slice(12, 12 + pl[11]));
+    const mine = devBytes(await deviceId()), same = db.every((x, i) => x === mine[i]);
+    return { months, iss, exp, name, code, dev: same, devOk: same };
   } catch (e) { return null; }
 }
 async function checkLicence() {
   let code = null; try { const u = new URL(location.href); code = u.searchParams.get('code'); if (code) { u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.hash); } } catch (e) {}
-  if (code) { const v = await verifyCode(code); if (v) { try { localStorage.setItem('fvt-lic', code); } catch (e) {} } else LICS.bad = true; }
+  await deviceId(); LICS.bad = LICS.other = false;
+  if (code) { const v = await verifyCode(code); if (v && v.devOk) { try { localStorage.setItem('fvt-lic', code); } catch (e) {} } else if (v) LICS.other = true; else LICS.bad = true; }
   let stored = null; try { stored = localStorage.getItem('fvt-lic'); } catch (e) {}
-  if (!stored) { LICS = { ok: false, why: LICS.bad ? 'bad' : 'none' }; return; }
-  const v = await verifyCode(stored); if (!v) { LICS = { ok: false, why: 'bad' }; return; }
+  if (!stored) { LICS = { ok: false, why: LICS.other ? 'device' : LICS.bad ? 'bad' : 'none' }; return; }
+  const v = await verifyCode(stored); if (!v || !v.devOk) { try { localStorage.removeItem('fvt-lic'); } catch (e) {} LICS = { ok: false, why: v ? 'device' : 'old' }; return; }
   const today = dayNow(); let seen = 0; try { seen = +localStorage.getItem('fvt-seen') || 0; } catch (e) {}
   if (today + 1 < seen) { LICS = Object.assign(v, { ok: false, why: 'clock' }); return; }
   try { localStorage.setItem('fvt-seen', String(Math.max(seen, today))); } catch (e) {}
@@ -1227,7 +1236,7 @@ const money = v => (L === 'fa' ? Number(v).toLocaleString('fa-IR') : Number(v).t
 const LOCK_FREE = ['lock', 'studio', 'about', 'home'];
 R.lock = () => {
   TT.textContent = t('اشتراک', 'Subscription');
-  const why = { none: t('این نسخه هنوز فعال نشده است.', 'This copy is not activated yet.'), bad: t('کد واردشده معتبر نیست.', 'The code is not valid.'), expired: t('اشتراک شما به پایان رسیده است. ضبط‌هایتان محفوظ است.', 'Your subscription has ended. Your takes are kept.'), clock: t('تاریخ دستگاه درست نیست؛ تاریخ و ساعت گوشی را درست کن.', 'The device date looks wrong; correct the phone date and time.') }[LICS.why] || '';
+  const why = { none: t('این نسخه هنوز فعال نشده است.', 'This copy is not activated yet.'), bad: t('کد واردشده معتبر نیست.', 'The code is not valid.'), expired: t('اشتراک شما به پایان رسیده است. ضبط‌هایتان محفوظ است.', 'Your subscription has ended. Your takes are kept.'), clock: t('تاریخ دستگاه درست نیست؛ تاریخ و ساعت گوشی را درست کن.', 'The device date looks wrong; correct the phone date and time.'), device: t('این کد برای دستگاه دیگری صادر شده است. شناسه‌ی همین دستگاه را برای مربی بفرست تا کد تازه بگیری.', 'This code was issued for another device. Send this device ID to the coach for a new code.'), old: t('کدهای قبلی دیگر معتبر نیستند؛ از این نسخه هر کد فقط روی یک دستگاه کار می‌کند. شناسه‌ی همین دستگاه را برای مربی بفرست.', 'Earlier codes are no longer valid; from this version each code works on one device only. Send this device ID to the coach.') }[LICS.why] || '';
   const plans = [[1, t('یک ماهه', '1 month')], [3, t('سه ماهه', '3 months')], [6, t('شش ماهه', '6 months')]];
   return `<section class="about"><div class="mark" style="direction:ltr">FVT</div><div class="cr">FVT VOICE LAB</div><div class="by">Created by Ali Fazl Alipour</div>
   <p style="text-align:center;color:var(--ink)">${why}${LICS.name ? `<br><span class="hint">${esc(LICS.name)} · ${t('پایان', 'ended')} ${fmtDate(LICS.exp)}</span>` : ''}</p></section>
@@ -1235,6 +1244,10 @@ R.lock = () => {
   <div class="plans">${plans.map(([m, l]) => CONFIG.prices[m] ? `<div class="plan"><b>${l}</b><span class="pr">${money(CONFIG.prices[m])}</span>${m > 1 ? `<small>${t('ماهی ', 'per month ')}${money(Math.round(CONFIG.prices[m] / m))}</small>` : ''}</div>` : '').join('')}</div>
   <div class="panel" style="margin-top:12px"><div class="eye">How to subscribe</div><p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('برای خرید یا تمدید به مربی پیام بده. بعد از پرداخت، لینک فعال‌سازی برایت فرستاده می‌شود؛ فقط آن را باز کن.', 'Message the coach to buy or renew. After payment you receive an activation link; just open it.')}</p>
   <p class="mono" style="margin:8px 0 0;font-size:14px">${CONFIG.instagram ? `Instagram @${esc(CONFIG.instagram)}<br>` : ''}${CONFIG.telegram ? `Telegram @${esc(CONFIG.telegram)}<br>` : ''}${CONFIG.phone ? esc(CONFIG.phone) : ''}</p>${CONFIG.note ? `<p class="hint">${esc(CONFIG.note)}</p>` : ''}</div>
+  <div class="panel" id="devpanel"><div class="eye">Device ID</div><p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('شناسه‌ی این دستگاه؛ برای گرفتن کد آن را برای مربی بفرست. کد فقط روی همین دستگاه کار می‌کند.', 'This device’s ID; send it to the coach to get a code. The code works on this device only.')}</p>
+  <div id="devid" class="mono" style="direction:ltr;text-align:center;font:600 30px Mono;letter-spacing:.12em;margin:12px 0 10px;color:var(--ink)">${DEVID ? devFmt(DEVID) : '…'}</div>
+  <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="devcopy">${t('کپی', 'Copy')}</button><button class="btn" style="flex:1" data-a="devsend">${t('ارسال به مربی', 'Send to the coach')}</button></div>
+  <p class="hint" style="margin-top:8px">${t('آیفون: شناسه را از داخل اپ نصب‌شده روی صفحه‌ی اصلی بفرست، نه از سافاری؛ این دو حافظه‌ی جدا دارند. اگر مرورگر یا اپ پاک شود، شناسه عوض می‌شود و کد تازه لازم است.', 'iPhone: send the ID from the app installed on the home screen, not from Safari; they keep separate storage. If the browser or app data is cleared, the ID changes and a new code is needed.')}</p></div>
   <div class="panel"><div class="eye">Activation code</div><textarea id="liccode" class="sel" style="height:84px;padding:10px;font:500 12px Mono;direction:ltr;margin-top:8px" placeholder="FVT code"></textarea>
   <button class="btn wide" data-a="licgo">${t('فعال‌سازی', 'Activate')}</button><div id="licmsg" class="hint" style="margin-top:8px"></div></div>
   <button class="btn wide ghost" data-go="studio">${t('ضبط‌های من (دانلود)', 'My takes (download)')}</button>`;
@@ -1288,7 +1301,11 @@ document.addEventListener('click', async e => {
   else if (a === 'singstop') singStop(false);
   else if (a === 'refx') { const r = S.takes.find(x => x.id === d.id); if (r) { r.ref = !r.ref; await dbPut(r); render(); } }
   else if (a === 'dl') { const r = S.takes.find(x => x.id === d.id); if (r) { const mime = r.mime || 'audio/wav', ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'wav'; const u = URL.createObjectURL(new Blob([r.bytes], { type: mime })), aa = document.createElement('a'); aa.href = u; aa.download = 'FVT_' + r.name.replace(/[^\p{L}\p{N}\u200c _-]/gu, '').trim().replace(/\s+/g, '_') + '.' + ext; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
-  else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('home'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
+  else if (a === 'devcopy' || a === 'devsend') { const id = devFmt(await deviceId()), txt = t('سلام، شناسه‌ی دستگاه من برای FVT VoxView: ', 'Hello, my FVT VoxView device ID: ') + id;
+    if (a === 'devsend' && navigator.share) { try { await navigator.share({ text: txt }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
+    if (a === 'devsend' && CONFIG.telegram) { window.open('https://t.me/' + encodeURIComponent(CONFIG.telegram), '_blank'); }
+    try { await navigator.clipboard.writeText(a === 'devsend' ? txt : id); el.textContent = t('کپی شد ✓', 'Copied ✓'); } catch (er) { el.textContent = id; } }
+  else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } if (!v.devOk) { if (msg) msg.textContent = t('این کد برای دستگاه دیگری است. شناسه‌ی این دستگاه: ', 'This code is for another device. This device ID: ') + devFmt(DEVID); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('home'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
   else if (a === 'coach') { S.coach = !S.coach; render(); }
   else if (a === 'crreset') { CR = {}; saveCR(); render(); }
   else if (a === 'crcopy') { const out = {}; Object.keys(EXAM).forEach(lv => EXAM[lv].tasks.forEach(k => { if (Object.keys(k.cr).length) out[lv + '.' + k.id] = crOf(lv, k); })); try { await navigator.clipboard.writeText('FVT criteria ' + JSON.stringify(out)); el.innerHTML = svg('copy', 14) + t('کپی شد', 'Copied'); } catch (er) { el.textContent = t('کپی ممکن نشد', 'Copy failed'); } }
@@ -1337,7 +1354,7 @@ const hb = $('#homebtn'); if (hb) hb.addEventListener('click', () => go('home'))
 $('#lang').addEventListener('click', () => { L = L === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.view && R[h]) go(h); });
 
-window.FVTAPP = { importBytes: (b, n, o) => importBytes(b, n, o), go: v => go(v), lic: () => LICS, lang: () => L, takes: () => S.takes, ensure: id => ensure(id), checkLicence: () => checkLicence(), set: () => SET, saveSet: () => saveSet(), setLang: v => { L = v; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); } };
+window.FVTAPP = { dev: () => DEVID, importBytes: (b, n, o) => importBytes(b, n, o), go: v => go(v), lic: () => LICS, lang: () => L, takes: () => S.takes, ensure: id => ensure(id), checkLicence: () => checkLicence(), set: () => SET, saveSet: () => saveSet(), setLang: v => { L = v; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); } };
 (async () => {
   const h = location.hash.slice(1); if (R[h]) S.view = h;
   await openDB(); S.takes = (await dbAll()).sort((a, b) => b.at - a.at);
@@ -3270,7 +3287,7 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 }
 function helpSheet() {
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.19 · 2026-12-13</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.20 · 2026-12-13</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');

@@ -51,6 +51,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <section class="panel">
       <label for="nm">نام هنرجو</label>
       <input id="nm" maxlength="30" placeholder="مثلاً سارا محمدی">
+      <label for="dev" style="display:block;margin-top:10px">شناسه‌ی دستگاه هنرجو</label>
+      <input id="dev" maxlength="12" placeholder="K7F2-9QXD" style="direction:ltr;text-align:center;font-family:Mono,monospace;letter-spacing:.12em;text-transform:uppercase" autocomplete="off">
+      <div id="dmsg" style="font-size:12px;margin-top:4px;color:#9AA6B8">هنرجو آن را از «اشتراک · کد فعال‌سازی» داخل اپ می‌فرستد. کد فقط روی همان دستگاه کار می‌کند.</div>
       <label>مدت اشتراک</label>
       <div class="seg" id="plans"></div>
       <label for="start">شروع از</label>
@@ -94,11 +97,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 </div>
 <script>
 {
-const BLOB = {"salt":"c1zxiSrDswlKi38z9AkpLw==","iv":"7ijFMmMoZ2MMzcGa","ct":"DjHKf/AckXfDkMrsBitxXC19iKFZ6uQPU0sRYEwm/VDtzEej+/Pho70R9SjsZ2hgLDhAwrhfg851xJqzZJJHFcP3XpinjZdvLxLcr0/tZWAd0kVZlzjhfLpXjoFCs2FcIiJ8plxQY/t56zd4KJMzL/pjr5bmWqQpwiz2NBycRpCH3T9ykX906Pr3XRodLoI4ElrqndwqMP5Vmh8w3szAnzy7/OlEJXv5e0kaLe8XoXHHOMWwO0X/qhxrJjkATROY"};
+const BLOB = {"salt":"B/NKytfBw7MwuoQ4BXCuiQ==","iv":"aEF1+pwSNIORq97u","ct":"mGR941jWHMz0jkRG3PaDstmlQyYVYpr45t8vfn3Us48pKofkyD57vEgCP6Pjk8qQoz0dwwBlxMQtuVcxBqkC0Ca+iLRpCWRxWKlXyKrAerE0u3Ga3UFtsSGpPg241lzgElhSpFENix7sYLqCdjbYzK/jFzA7e3oLKpqP/FKsjBLltjNDk077RDfclqNQRIU1KQRgcgv9zxvm8khn0d4rp8tUZpQ1tRbXO7UGiRyYNRtQXphBpKVP40zIrRP1j9RfY7I4yoBnLU52ifex6/2OO2vVPEMbWy1AFUgawJCX"};
 const EPOCH = Date.UTC(2026, 0, 1), today = () => Math.floor((Date.now() - EPOCH) / 864e5), dDate = d => new Date(EPOCH + d * 864e5).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
 const $ = s => document.querySelector(s), enc = new TextEncoder();
 const b64 = u => btoa(String.fromCharCode(...u)), ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64u = u => b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fa = n => Number(n).toLocaleString('fa-IR');
+const DEV_AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', devNorm = s => String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '').split('').filter(c => DEV_AL.includes(c)).join('');
+const devFmt = d => d.slice(0, 4) + '-' + d.slice(4, 8), devBytes = d => { let v = 0n; for (const c of d) v = v * 32n + BigInt(DEV_AL.indexOf(c)); const b = new Uint8Array(5); for (let i = 4; i >= 0; i--) { b[i] = Number(v & 255n); v >>= 8n; } return b; };
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let KEY = null, months = 1, startMode = '0', last = null;
 const P = Object.assign({ 1: 1400000, 3: 2400000, 6: 4200000, ig: 'full_vocal_technique', tg: '', ph: '', nt: '', base: 'https://fazlalipourali-ops.github.io/FVT-lab/' }, ls.get('fvtc-prices', {}));
@@ -108,7 +113,7 @@ async function derive(pw, salt, use) { const base = await crypto.subtle.importKe
 async function unlock() {
   const msg = $('#lmsg'); if (!window.crypto || !crypto.subtle) { msg.textContent = 'این مرورگر رمزنگاری امن ندارد؛ صفحه را از آدرس https باز کن.'; return; }
   msg.textContent = 'در حال بررسی…';
-  const blob = ls.get('fvtc-blob', null) || BLOB;
+  const blob = ls.get('fvtc-blob2', null) || BLOB; /* v2.20 new key: the old 'fvtc-blob' (old key) is ignored */
   try {
     const k = await derive($('#pw').value, ub64(blob.salt), 'decrypt');
     const jwk = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(blob.iv) }, k, ub64(blob.ct))));
@@ -129,27 +134,28 @@ document.addEventListener('click', e => {
 });
 $('#make').onclick = async () => {
   const name = $('#nm').value.trim(); if (!name) { $('#nm').focus(); return; }
+  const dev = devNorm($('#dev').value); if (dev.length !== 8) { $('#dmsg').textContent = 'شناسه‌ی دستگاه باید ۸ حرف و رقم باشد، مثل K7F2-9QXD.'; $('#dmsg').style.color = '#FF8A7A'; $('#dev').focus(); return; } $('#dmsg').style.color = '#9AA6B8'; $('#dmsg').textContent = 'دستگاه: ' + devFmt(dev);
   let nb = enc.encode(name); if (nb.length > 60) nb = enc.encode(name.slice(0, 25));
   let iss = today(); if (startMode === 'cont') { const prev = ls.get('fvtc-hist', []).filter(h => h.name === name).sort((a, b) => b.exp - a.exp)[0]; if (prev && prev.exp >= iss) iss = prev.exp + 1; }
   const exp = iss + months * 30 - 1;
-  const pl = new Uint8Array(7 + nb.length); pl.set([1, months, iss >> 8, iss & 255, exp >> 8, exp & 255, nb.length]); pl.set(nb, 7);
+  const pl = new Uint8Array(12 + nb.length); pl.set([2, months, iss >> 8, iss & 255, exp >> 8, exp & 255]); pl.set(devBytes(dev), 6); pl[11] = nb.length; pl.set(nb, 12);
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, KEY, pl));
   const code = b64u(pl) + '.' + b64u(sig), base = ($('#base').value || P.base).trim(), link = base + (base.includes('?') ? '&' : '?') + 'code=' + code;
   const price = +String($('#price').value).replace(/[^\d]/g, '') || 0;
-  const h = ls.get('fvtc-hist', []); h.unshift({ at: Date.now(), name, months, iss, exp, price }); ls.set('fvtc-hist', h);
+  const h = ls.get('fvtc-hist', []); h.unshift({ at: Date.now(), name, dev, months, iss, exp, price }); ls.set('fvtc-hist', h);
   const plan = (PLANS.find(p => p[0] === months) || [0, months + ' ماهه'])[1];
   last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT VoxView فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
-  $('#out').hidden = false; $('#sum').innerHTML = `<b>${name}</b> · ${plan}<br>از ${dDate(iss)} تا ${dDate(exp)} · ${fa(price)} تومان`; $('#link').textContent = link; hist();
+  $('#out').hidden = false; $('#sum').innerHTML = `<b>${name}</b> · ${plan} · <span style="font-family:Mono,monospace;direction:ltr;unicode-bidi:isolate">${devFmt(dev)}</span><br>از ${dDate(iss)} تا ${dDate(exp)} · ${fa(price)} تومان`; $('#link').textContent = link; hist();
 };
 const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'کپی شد ✓'; setTimeout(() => btn.textContent = o, 1500); } catch (e) { btn.textContent = 'کپی نشد'; } };
 $('#cplink').onclick = e => last && copy(last.link, e.target); $('#cpmsg').onclick = e => last && copy(last.msg, e.target);
 function hist() {
   const h = ls.get('fvtc-hist', []), now = new Date(), mo = h.filter(x => { const d = new Date(x.at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   $('#tot').textContent = `${fa(h.length)} کد · این ماه ${fa(mo.length)} کد و ${fa(mo.reduce((a, b) => a + (b.price || 0), 0))} تومان`;
-  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td></tr>`).join('');
+  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}${x.dev ? `<br><small style="font-family:Mono,monospace;opacity:.7">${devFmt(x.dev)}</small>` : ''}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td></tr>`).join('');
 }
 const dl = (name, text, type) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
-$('#csv').onclick = () => { const h = ls.get('fvtc-hist', []); dl('FVT_codes.csv', '﻿name,months,start,end,price\n' + h.map(x => [x.name.replace(/,/g, ' '), x.months, dDate(x.iss), dDate(x.exp), x.price].join(',')).join('\n'), 'text/csv'); };
+$('#csv').onclick = () => { const h = ls.get('fvtc-hist', []); dl('FVT_codes.csv', '﻿name,device,months,start,end,price\n' + h.map(x => [x.name.replace(/,/g, ' '), x.dev ? devFmt(x.dev) : '', x.months, dDate(x.iss), dDate(x.exp), x.price].join(',')).join('\n'), 'text/csv'); };
 const readP = () => { ['1', '3', '6'].forEach(m => P[m] = +String($('#p' + m).value).replace(/[^\d]/g, '') || 0); P.ig = $('#ig').value.trim().replace(/^@/, ''); P.tg = $('#tg').value.trim().replace(/^@/, ''); P.ph = $('#ph').value.trim(); P.nt = $('#nt').value.trim(); P.base = $('#base').value.trim() || P.base; ls.set('fvtc-prices', P); };
 $('#savep').onclick = e => { readP(); $('#price').value = P[months] || $('#price').value; e.target.textContent = 'ذخیره شد ✓'; setTimeout(() => e.target.textContent = 'ذخیره', 1500); };
 $('#cfg').onclick = () => { readP(); dl('config.json', JSON.stringify({ prices: { 1: P[1], 3: P[3], 6: P[6] }, currency: 'تومان', instagram: P.ig, telegram: P.tg, phone: P.ph, note: P.nt }, null, 2), 'application/json'); };
@@ -157,7 +163,7 @@ $('#chpw').onclick = async () => {
   const pw = $('#npw').value; if (pw.length < 10) { $('#pmsg').textContent = 'رمز حداقل ۱۰ حرف باشد.'; return; }
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await derive(pw, salt, 'encrypt');
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(KEY.jwk))));
-  ls.set('fvtc-blob', { salt: b64(salt), iv: b64(iv), ct: b64(ct) }); $('#npw').value = ''; $('#pmsg').textContent = 'رمز این دستگاه عوض شد. رمز قبلی هنوز روی دستگاه‌های دیگر کار می‌کند.';
+  ls.set('fvtc-blob2', { salt: b64(salt), iv: b64(iv), ct: b64(ct) }); $('#npw').value = ''; $('#pmsg').textContent = 'رمز این دستگاه عوض شد. رمز قبلی هنوز روی دستگاه‌های دیگر کار می‌کند.';
 };
 }
 </script>
