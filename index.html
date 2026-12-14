@@ -389,12 +389,14 @@ async function analyze(orig, sr0, progress) {
   const nF = Math.max(0, Math.floor((x.length - 760) / HOP));
   const f0 = new Float32Array(nF), ap = new Float32Array(nF), db = new Float32Array(nF);
   const BINS = 257, spec = new Uint8Array(nF * BINS), d = new Float32Array(300);
+  const W2 = 1024, HB = 385, specHR = new Uint8Array(nF * HB), r2 = new Float32Array(W2), i2 = new Float32Array(W2), hw2 = HANN1024;
   const re = new Float32Array(WIN), im = new Float32Array(WIN), ltas = new Float64Array(BINS);
   const fmt = [], cppv = [], hnrv = []; let nl = 0;
   for (let i = 0; i < nF; i++) {
     const st = i * HOP;
     let s = 0; for (let j = 0; j < WIN; j++) { const v = x[st + j]; s += v * v; re[j] = v * HANN512[j]; im[j] = 0; }
     db[i] = 10 * Math.log10(s / WIN + 1e-12);
+    { const c0 = st + WIN / 2 - W2 / 2; for (let j = 0; j < W2; j++) { const q = c0 + j; r2[j] = (q >= 0 && q < x.length ? x[q] : 0) * hw2[j]; i2[j] = 0; } fft(r2, i2); for (let k = 0; k < HB; k++) { const pw = (r2[k] * r2[k] + i2[k] * i2[k]) / (W2 * W2 / 4), L = 10 * Math.log10(pw + 1e-14); specHR[i * HB + k] = Math.max(0, Math.min(255, Math.round((L + 100) * 255 / 90))); } }
     fft(re, im);
     for (let k = 0; k < BINS; k++) {
       const pw = (re[k] * re[k] + im[k] * im[k]) / (WIN * WIN);
@@ -465,7 +467,7 @@ async function analyze(orig, sr0, progress) {
   const F = [0, 1, 2].map(j => median(fmt.map(f => f[j]).filter(v => v > 0)));
   const lv = Array.from(db).filter(v => v > gate);
   return {
-    sr: SR, hop: HOP, bins: BINS, frames: nF, dur: orig.length / sr0, x16: x,
+    sr: SR, hop: HOP, bins: BINS, frames: nF, specHR, binsHR: HB, hzHR: SR / W2, dur: orig.length / sr0, x16: x,
     f0: sm, db: db, spec: spec, ltas: Array.from(ltas),
     stats: {
       f0med: median(voiced), f0lo: pct(voiced, 0.05), f0hi: pct(voiced, 0.95),
@@ -1206,7 +1208,7 @@ function devIDB(val) { return new Promise(res0 => { let done = false; const res 
 let DEVID = null;
 async function deviceId() { if (DEVID) return DEVID; let d = null; try { d = devNorm(localStorage.getItem('fvt-dev')); } catch (e) {} if (!d || d.length !== 8) { const b = devNorm(await devIDB()); d = b && b.length === 8 ? b : null; }
   if (!d) { const r = crypto.getRandomValues(new Uint8Array(8)); d = Array.from(r, x => DEV_AL[x & 31]).join(''); } try { localStorage.setItem('fvt-dev', d); } catch (e) {} devIDB(d); DEVID = d; return d; }
-let CONFIG = { prices: { 1: 1400000, 3: 2400000, 6: 4200000 }, currency: 'تومان', instagram: 'full_vocal_technique', telegram: '', phone: '', note: '' };
+let CONFIG = { prices: { 1: 1400000, 3: 2400000, 6: 4200000 }, currency: 'تومان', instagram: 'full_vocal_technique', telegram: 'fazlalipour', email: 'fazlalipourali@gmail.com', phone: '', note: '' };
 try { Object.assign(CONFIG, JSON.parse(localStorage.getItem('fvt-config') || '{}')); } catch (e) {}
 async function loadConfig() { try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); Object.assign(CONFIG, j); try { localStorage.setItem('fvt-config', JSON.stringify(CONFIG)); } catch (e) {} } } catch (e) {} }
 async function verifyCode(code) {
@@ -1214,9 +1216,9 @@ async function verifyCode(code) {
     const [p, sg] = String(code).trim().split('.'); const pl = b64d(p), sig = b64d(sg);
     const key = await crypto.subtle.importKey('jwk', LIC_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, pl); if (!ok || pl[0] !== 2) return null;
-    const months = pl[1], iss = (pl[2] << 8) | pl[3], exp = (pl[4] << 8) | pl[5], db = pl.slice(6, 11), name = new TextDecoder().decode(pl.slice(12, 12 + pl[11]));
+    const months = pl[1], iss = (pl[2] << 8) | pl[3], exp = (pl[4] << 8) | pl[5], db = pl.slice(6, 11), name = new TextDecoder().decode(pl.slice(12, 12 + pl[11])), po = 12 + pl[11], phone = pl.length > po ? new TextDecoder().decode(pl.slice(po + 1, po + 1 + pl[po])) : '';
     const mine = devBytes(await deviceId()), same = db.every((x, i) => x === mine[i]);
-    return { months, iss, exp, name, code, dev: same, devOk: same };
+    return { months, iss, exp, name, phone, code, dev: same, devOk: same };
   } catch (e) { return null; }
 }
 async function checkLicence() {
@@ -1246,7 +1248,8 @@ R.lock = () => {
   <p class="mono" style="margin:8px 0 0;font-size:14px">${CONFIG.instagram ? `Instagram @${esc(CONFIG.instagram)}<br>` : ''}${CONFIG.telegram ? `Telegram @${esc(CONFIG.telegram)}<br>` : ''}${CONFIG.phone ? esc(CONFIG.phone) : ''}</p>${CONFIG.note ? `<p class="hint">${esc(CONFIG.note)}</p>` : ''}</div>
   <div class="panel" id="devpanel"><div class="eye">Device ID</div><p style="margin:6px 0 0;font-size:14px;color:#B9C3D2">${t('شناسه‌ی این دستگاه؛ برای گرفتن کد آن را برای مربی بفرست. کد فقط روی همین دستگاه کار می‌کند.', 'This device’s ID; send it to the coach to get a code. The code works on this device only.')}</p>
   <div id="devid" class="mono" style="direction:ltr;text-align:center;font:600 30px Mono;letter-spacing:.12em;margin:12px 0 10px;color:var(--ink)">${DEVID ? devFmt(DEVID) : '…'}</div>
-  <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="devcopy">${t('کپی', 'Copy')}</button><button class="btn" style="flex:1" data-a="devsend">${t('ارسال به مربی', 'Send to the coach')}</button></div>
+  <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="devcopy">${t('کپی', 'Copy')}</button></div>
+  <p style="margin:10px 0 6px;font-size:13px;color:#B9C3D2">${t('ارسال به مربی از راه:', 'Send to the coach via:')}</p><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-a="devsend" data-v="ig">${t('اینستاگرام', 'Instagram')}</button><button class="btn" style="flex:1" data-a="devsend" data-v="tg">${t('تلگرام', 'Telegram')}</button><button class="btn" style="flex:1" data-a="devsend" data-v="em">${t('ایمیل', 'Email')}</button></div>
   <p class="hint" style="margin-top:8px">${t('آیفون: شناسه را از داخل اپ نصب‌شده روی صفحه‌ی اصلی بفرست، نه از سافاری؛ این دو حافظه‌ی جدا دارند. اگر مرورگر یا اپ پاک شود، شناسه عوض می‌شود و کد تازه لازم است.', 'iPhone: send the ID from the app installed on the home screen, not from Safari; they keep separate storage. If the browser or app data is cleared, the ID changes and a new code is needed.')}</p></div>
   <div class="panel"><div class="eye">Activation code</div><textarea id="liccode" class="sel" style="height:84px;padding:10px;font:500 12px Mono;direction:ltr;margin-top:8px" placeholder="FVT code"></textarea>
   <button class="btn wide" data-a="licgo">${t('فعال‌سازی', 'Activate')}</button><div id="licmsg" class="hint" style="margin-top:8px"></div></div>
@@ -1302,9 +1305,12 @@ document.addEventListener('click', async e => {
   else if (a === 'refx') { const r = S.takes.find(x => x.id === d.id); if (r) { r.ref = !r.ref; await dbPut(r); render(); } }
   else if (a === 'dl') { const r = S.takes.find(x => x.id === d.id); if (r) { const mime = r.mime || 'audio/wav', ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'wav'; const u = URL.createObjectURL(new Blob([r.bytes], { type: mime })), aa = document.createElement('a'); aa.href = u; aa.download = 'FVT_' + r.name.replace(/[^\p{L}\p{N}\u200c _-]/gu, '').trim().replace(/\s+/g, '_') + '.' + ext; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
   else if (a === 'devcopy' || a === 'devsend') { const id = devFmt(await deviceId()), txt = t('سلام، شناسه‌ی دستگاه من برای FVT VoxView: ', 'Hello, my FVT VoxView device ID: ') + id;
-    if (a === 'devsend' && navigator.share) { try { await navigator.share({ text: txt }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
-    if (a === 'devsend' && CONFIG.telegram) { window.open('https://t.me/' + encodeURIComponent(CONFIG.telegram), '_blank'); }
-    try { await navigator.clipboard.writeText(a === 'devsend' ? txt : id); el.textContent = t('کپی شد ✓', 'Copied ✓'); } catch (er) { el.textContent = id; } }
+    /* sign-up only via Instagram, Telegram or email (Ali 2026-12-14): Instagram/Telegram cannot prefill, so the message is copied first */
+    const via = a === 'devsend' ? (el.dataset.v || 'tg') : '';
+    if (via === 'em') { const mail = CONFIG.email || 'fazlalipourali@gmail.com'; location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent(t('کد فعال‌سازی FVT VoxView', 'FVT VoxView activation code')) + '&body=' + encodeURIComponent(txt + '\n' + t('نام:', 'Name:') + ' \n' + t('نوع کلاس (گروهی/خصوصی):', 'Class (group/private):') + ' '); window.__lastSend = 'em'; return; }
+    try { await navigator.clipboard.writeText(a === 'devsend' ? txt : id); el.textContent = a === 'devsend' ? t('کپی شد؛ بچسبانید ✓', 'Copied — paste it ✓') : t('کپی شد ✓', 'Copied ✓'); } catch (er) { el.textContent = id; }
+    if (via === 'ig') { window.__lastSend = 'ig'; window.open('https://ig.me/m/' + encodeURIComponent(CONFIG.instagram || 'full_vocal_technique'), '_blank'); }
+    if (via === 'tg') { window.__lastSend = 'tg'; window.open('https://t.me/' + encodeURIComponent(CONFIG.telegram || 'fazlalipour'), '_blank'); } }
   else if (a === 'licgo') { const c = ($('#liccode') || {}).value || ''; const m = c.match(/code=([^&\s]+)/); const v = await verifyCode(m ? m[1] : c); const msg = $('#licmsg'); if (!v) { if (msg) msg.textContent = t('کد معتبر نیست.', 'Invalid code.'); return; } if (!v.devOk) { if (msg) msg.textContent = t('این کد برای دستگاه دیگری است. شناسه‌ی این دستگاه: ', 'This code is for another device. This device ID: ') + devFmt(DEVID); return; } try { localStorage.setItem('fvt-lic', v.code); } catch (er) {} await checkLicence(); if (LICS.ok) go('home'); else if (msg) msg.textContent = t('این کد منقضی شده است.', 'This code has expired.'); }
   else if (a === 'coach') { S.coach = !S.coach; render(); }
   else if (a === 'crreset') { CR = {}; saveCR(); render(); }
@@ -1671,7 +1677,7 @@ const CSS = `
 #home .sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:#0B0E18;border-top:1px solid #2A3248;border-radius:20px 20px 0 0;padding:8px 14px 20px;box-shadow:0 -20px 50px #000;z-index:51;display:none;direction:rtl;-webkit-overflow-scrolling:touch}
 #home .sheet.on,#home .ov.on{display:block}
 #home .grab{width:44px;height:5px;border-radius:3px;background:#3A4560;margin:2px auto 10px}
-#home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px}#home .sh b{font:900 18px/1.5 Est,Vaz,Int,sans-serif}#home .sh span{font:900 10px Unb,Int,sans-serif;color:#D4AF5A;direction:ltr;white-space:nowrap}
+#home .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px}#home .ng7{display:grid;gap:8px;margin:10px 0}#home .ngd{border:1px solid var(--line,#2A303B);border-radius:12px;padding:10px 12px;opacity:.55}#home .ngd b{display:block;font-size:14px}#home .ngd span{display:block;font-size:12.5px;line-height:1.7;margin-top:3px}#home .ngd.done{opacity:.8;border-color:#3E8E6A}#home .ngd.done b{color:#5EE6D0}#home .ngd.now{opacity:1;border-color:#D4AF5A;box-shadow:0 0 0 1px #D4AF5A}#home .sh b{font:900 18px/1.5 Est,Vaz,Int,sans-serif}#home .sh span{font:900 10px Unb,Int,sans-serif;color:#D4AF5A;direction:ltr;white-space:nowrap}
 #home .grp{margin-top:10px}#home .grp h4{font:700 11px Vaz,Int,sans-serif;color:#5B6680;margin:0 0 6px}
 #home .it{display:flex;gap:12px;align-items:center;padding:8px 10px!important;border:1px solid #1C2233!important;border-radius:14px;margin-bottom:6px;width:100%;text-align:right}
 #home .it i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#141a28;color:#4FB8F5;font-size:14px}
@@ -2002,7 +2008,7 @@ const CSS = `
 `;
 
 function build() {
-  if (H.built) return; H.built = true; setTimeout(labOffer, 2500); P.view = 'spec'; P.split = false; H.cmpSingle = true; /* always opens on Single + Spectrogram (Ali 2026-12-11) */
+  if (H.built) return; H.built = true; setTimeout(labOffer, 2500); if (P.range && Number.isFinite(P.range.lo)) H.center = clamp((P.range.lo + P.range.hi) / 2, 34, 90); /* start the board on the singer's own range (low voices too) */ P.view = 'spec'; P.split = false; H.cmpSingle = true; /* always opens on Single + Spectrogram (Ali 2026-12-11) */
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
@@ -2634,7 +2640,9 @@ function drawPiano(cv0, L0) {
     if (!col) { q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(bw - 6 * d, y + 3 * d, 3 * d, Math.max(0, s - 6 * d)); }
     else if (m === cm || m === tg) { q.fillStyle = '#05050A'; q.font = '700 ' + Math.min(8 * d, s * 0.6) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), bw - 4 * d, y + s / 2); } }
 }
-const FMAX = 6000;
+const FMAX = 6000, SPB = 384; /* v2.25: 384 rows (15.6 Hz) instead of 128 (47 Hz) — Ali: pixelated harmonics */
+function fdCol(fd, nb) { const binHz = ac().sampleRate / 4096, col = new Uint8Array(nb), L = fd.length - 1; for (let b = 0; b < nb; b++) { const k = (b + 0.5) / nb * FMAX / binHz, k0 = Math.min(L - 1, Math.floor(k)), fr = k - k0; col[b] = Math.round(fd[k0] * (1 - fr) + fd[k0 + 1] * fr); } return col; }
+const gainSh = o => { const d = (o && o._g != null ? o._g : 0) - (o && o.g0 || 0); return Math.round(d * 255 / 90); }; /* the input lever recolours recorded takes too (Ali 2026-12-14) */
 function specCol(e, f0, back) {
   const cv = $('#h-spec'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, binHz = ac().sampleRate / 4096;
   const NW = NWIN(), cw = W / NW, f = (H.fill || 0) - (back || 0); let sx, step;
@@ -2712,12 +2720,13 @@ function paintPane(cv, o, win, label, tgt) {
 /* ---------- review: zoom / pan / cursor / play-from-cursor for recorded takes (Compare + Spectrogram) ---------- */
 function tIdx(o, t) { const n = nCols(o); if (!n) return -1; if (!o.ts) return clamp(Math.floor(t * 30), 0, n - 1); let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (o.ts[m] <= t) lo = m; else hi = m - 1; } return lo; }
 function specImg(o, t0, t1, W, Hh) {
-  W = Math.max(1, W | 0); Hh = Math.max(1, Hh | 0);
-  const k = t0.toFixed(3) + '|' + t1.toFixed(3) + '|' + W + '|' + Hh + '|' + nCols(o); if (o._ri && o._rk === k) return o._ri;
-  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), img = g.createImageData(W, Hh), D8 = img.data, nb = o.bins, dur = durOf(o);
-  const ci = new Int32Array(W); for (let x = 0; x < W; x++) { const t = t0 + (x + 0.5) / W * (t1 - t0); ci[x] = t < 0 || t > dur + 0.05 ? -1 : tIdx(o, t); }
-  const rows = new Int32Array(Hh); for (let y = 0; y < Hh; y++) rows[y] = Math.min(nb - 1, Math.floor((1 - y / Hh) * nb));
-  for (let x = 0; x < W; x++) { const i = ci[x], col = i >= 0 ? colOf(o, i) : null; for (let y = 0; y < Hh; y++) { const p = (y * W + x) * 4; if (col) { const v = col[rows[y]]; D8[p] = LUT[v * 3]; D8[p + 1] = LUT[v * 3 + 1]; D8[p + 2] = LUT[v * 3 + 2]; } else { D8[p] = 5; D8[p + 1] = 5; D8[p + 2] = 10; } D8[p + 3] = 255; } }
+  W = Math.max(1, W | 0); Hh = Math.max(1, Hh | 0); const sh = gainSh(o);
+  const k = t0.toFixed(3) + '|' + t1.toFixed(3) + '|' + W + '|' + Hh + '|' + nCols(o) + '|' + sh; if (o._ri && o._rk === k) return o._ri;
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), img = g.createImageData(W, Hh), D8 = img.data, nb = o.bins, dur = durOf(o), n = nCols(o);
+  const ci = new Int32Array(W), cf = new Float32Array(W); for (let x = 0; x < W; x++) { const t = t0 + (x + 0.5) / W * (t1 - t0); if (t < 0 || t > dur + 0.05) { ci[x] = -1; continue; } const i = tIdx(o, t); ci[x] = i; if (i + 1 < n) { const a = tsOf(o, i), b = tsOf(o, i + 1); cf[x] = b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0; } }
+  const r0 = new Int32Array(Hh), rf = new Float32Array(Hh); for (let y = 0; y < Hh; y++) { const fp = (1 - (y + 0.5) / Hh) * nb - 0.5, i0 = Math.max(0, Math.min(nb - 2, Math.floor(fp))); r0[y] = i0; rf[y] = Math.max(0, Math.min(1, fp - i0)); }
+  for (let x = 0; x < W; x++) { const i = ci[x], A = i >= 0 ? colOf(o, i) : null, B = i >= 0 && i + 1 < n ? colOf(o, i + 1) : A, u = cf[x];
+    for (let y = 0; y < Hh; y++) { const p = (y * W + x) * 4; if (A) { const r = r0[y], f = rf[y], va = A[r] + (A[r + 1] - A[r]) * f, vb = B[r] + (B[r + 1] - B[r]) * f; let v = Math.round(va + (vb - va) * u) + sh; v = v < 0 ? 0 : v > 255 ? 255 : v; D8[p] = LUT[v * 3]; D8[p + 1] = LUT[v * 3 + 1]; D8[p + 2] = LUT[v * 3 + 2]; } else { D8[p] = 5; D8[p + 1] = 5; D8[p + 2] = 10; } D8[p + 3] = 255; } }
   g.putImageData(img, 0, 0); o._ri = c; o._rk = k; return c;
 }
 function tStep(span) { return [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 60].find(s => span / s <= 9) || 60; }
@@ -2775,7 +2784,7 @@ function ovwTouch(cv, key, fullFn, ok) {
 }
 function drawSpecReview() {
   const o = H.specTake, sc = $('#h-spec'), ov = $('#h-specov'); if (!o || !sc || !sc.width) return; const full = specFull(); const pt = playT(o); follow('spec', full, pt); const [a, b] = vzRange('spec', full);
-  const g = sc.getContext('2d'); g.drawImage(specImg(o, a, b, sc.width, sc.height), 0, 0); if (pt != null && H.reveal) { const px = Math.max(0, (pt - a) / (b - a) * sc.width); g.fillStyle = '#05050A'; g.fillRect(px, 0, sc.width - px, sc.height); }
+  const g = sc.getContext('2d'); o._g = P.ingain || 0; g.drawImage(specImg(o, a, b, sc.width, sc.height), 0, 0); if (pt != null && H.reveal) { const px = Math.max(0, (pt - a) / (b - a) * sc.width); g.fillStyle = '#05050A'; g.fillRect(px, 0, sc.width - px, sc.height); }
   const q = ov.getContext('2d'), W = ov.width, HH = ov.height, d = dprOf(ov), axH = Math.round(16 * d); q.clearRect(0, 0, W, HH);
   [1000, 2000, 3000, 4000, 5000].forEach(f => { q.fillStyle = '#ffffff16'; q.fillRect(0, HH - f / FMAX * HH, W, 1); }); fmDraw(q, W, f => HH - f / FMAX * HH, d);
   q.globalAlpha = 0.85; tAxis(q, HH - axH, W, axH, a, b, d); q.globalAlpha = 1; marks(q, a, b, W, 0, HH - axH, d, vzOf('spec').cur, pt);
@@ -2799,13 +2808,13 @@ function setSrev(v) { H.srev = !!v; const h = document.getElementById('home'); i
 function drawCmp() {
   const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
   const tg = H.cmpTarget || 'bot', rec = !!(H.sess && H.eng && H.eng.rec && H.eng.rec.state === 'recording');
-  const liveO = rec ? (H.sess._view || (H.sess._view = { bins: 128, list: H.sess.cols, ts: H.sess.ts, amp: H.sess.amp })) : null;
+  const liveO = rec ? (H.sess._view || (H.sess._view = { bins: SPB, list: H.sess.cols, ts: H.sess.ts, amp: H.sess.amp })) : null;
   let top = H.cmpTop || (REF ? Object.assign(REF, { label: REF.label || T('نمونه‌ی مربی', 'Coach reference') }) : null), bot = H.cmpBot;
   if (rec) { if (tg === 'top') top = liveO; else bot = liveO; }
   // while recording: a fixed 30-second sweep like Voiceprint, so the bar runs on without jumping
   const WS = P.win || 15, el = rec ? Math.max(0, (performance.now() - H.sess.t0) / 1000) : 0, win = rec ? WS : Math.max(10, Math.ceil(Math.max(durOf(top), durOf(bot), 1) / 5) * 5); H.cmpWin = win;
   const ptA = playT(); if (rec) vzOf('cmp').span = 0; else follow('cmp', win, ptA); const zr = rec ? [0, win] : vzRange('cmp', win);
-  const PT = (cv, o) => (rec && o === liveO) ? (el <= WS ? paintPane(cv, o, WS) : paintRange(cv, o, el - WS, el, { play: el })) : paintRange(cv, o, zr[0], zr[1], { cur: rec || !o ? null : vzOf(cv === lc ? 'cmpB' : 'cmpT').cur, play: o ? playT(o) : null, reveal: H.reveal });
+  const PT = (cv, o) => (o && (o._g = (cv === lc ? P.ingB : P.ingT) || 0), rec && o === liveO) ? (el <= WS ? paintPane(cv, o, WS) : paintRange(cv, o, el - WS, el, { play: el })) : paintRange(cv, o, zr[0], zr[1], { cur: rec || !o ? null : vzOf(cv === lc ? 'cmpB' : 'cmpT').cur, play: o ? playT(o) : null, reveal: H.reveal });
   const ow = $('#h-ovc'); if (ow) ow.style.visibility = rec ? 'hidden' : '';
   const pn = $('#home .p-cmp'); pn.classList.toggle('single', !!H.cmpSingle); pn.querySelector('.cp-top').classList.toggle('off', tg !== 'top'); pn.querySelector('.cp-bot').classList.toggle('off', tg !== 'bot');
   $('#h-cs1').classList.toggle('on', !!H.cmpSingle); $('#h-cs2').classList.toggle('on', tg === 'top'); $('#h-cs3').classList.toggle('on', tg === 'bot');
@@ -2824,8 +2833,8 @@ async function recallTo(pane, src) {
     let res, label;
     if (src.take) { const o = APP().ensure ? await APP().ensure(src.take) : null; if (!o) throw 0; res = o.res; const r = APP().takes().find(x => x.id === src.take); label = r ? r.name : ''; H.lastRecall = src.take; }
     else { const b = await src.file.arrayBuffer(), ab = await ac().decodeAudioData(b), n = ab.length, m = new Float32Array(n); for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / ab.numberOfChannels; } res = await D.analyze(m, ab.sampleRate); label = (src.file.name || 'WAV').replace(/\.[^.]+$/, '').slice(0, 30); }
-    const nb = 128, BIN = res.bins, nf = res.frames, u = new Uint8Array(nf * nb);
-    for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const f = (b + 0.5) / nb * FMAX, k = Math.min(BIN - 1, Math.round(f / 8000 * (BIN - 1))); u[i * nb + b] = res.spec[i * BIN + k]; }
+    const HR = !!res.specHR, nb = HR ? SPB : 128, BIN = HR ? res.binsHR : res.bins, SP = HR ? res.specHR : res.spec, bhz = HR ? res.hzHR : 8000 / (res.bins - 1), nf = res.frames, u = new Uint8Array(nf * nb);
+    for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const fk = (b + 0.5) / nb * FMAX / bhz, k0 = Math.min(BIN - 2, Math.floor(fk)), fr = Math.min(1, Math.max(0, fk - k0)); u[i * nb + b] = Math.round(SP[i * BIN + k0] * (1 - fr) + SP[i * BIN + k0 + 1] * fr); }
     const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
     const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
     if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = vzWin(o, false); setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
@@ -2872,20 +2881,20 @@ async function recToggle() {
   } catch (er) { toast(T('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.')); }
 }
 function liveTick(e, r) { // live sweep for the Compare view: left → right from 0 sec, restarts at the end of the window
-  let L = H.live; const now = performance.now(); if (!L) L = H.live = { bins: 128, list: [], ts: [], amp: [], t0: now, k: 0, live: true }; if (L.list.length > 2000) { L.list.splice(0, 1000); L.ts.splice(0, 1000); L.amp.splice(0, 1000); L._ri = null; }
-  if (++L.k % 2) return; const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
+  let L = H.live; const now = performance.now(); if (!L) L = H.live = { bins: SPB, list: [], ts: [], amp: [], t0: now, k: 0, live: true }; if (L.list.length > 2000) { L.list.splice(0, 1000); L.ts.splice(0, 1000); L.amp.splice(0, 1000); L._ri = null; }
+  if (++L.k % 2) return; const nb = SPB, col = fdCol(e.fd, nb);
   L.list.push(col); L.ts.push((now - L.t0) / 1000); L.amp.push(r.db);
 }
 function sessTick(e, r, midi, ring) {
   const s = H.sess; if (!s || s.cols.length > 2400 || H.hold) return; if (++s.k % 2) return;
-  const nb = 128, binHz = ac().sampleRate / 4096, col = new Uint8Array(nb); for (let b = 0; b < nb; b++) col[b] = e.fd[Math.min(e.fd.length - 1, Math.round((b + 0.5) / nb * FMAX / binHz))];
+  const nb = SPB, col = fdCol(e.fd, nb);
   s.cols.push(col); s.ts.push((performance.now() - s.t0) / 1000); s.amp.push(r.db); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
 }
 function finishSess(s) {
   if (!s || s.cols.length < 20) { H.last = null; return; }
-  const nb = 128, u = new Uint8Array(s.cols.length * nb); s.cols.forEach((c, i) => u.set(c, i * nb));
+  const nb = SPB, u = new Uint8Array(s.cols.length * nb); s.cols.forEach((c, i) => u.set(c, i * nb));
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  H.last = { bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now(), ts: s.ts, amp: s.amp, dur: s.ts.length ? s.ts[s.ts.length - 1] : 0 };
+  H.last = { g0: ingOf(), bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now(), ts: s.ts, amp: s.amp, dur: s.ts.length ? s.ts[s.ts.length - 1] : 0 };
 }
 function saveRef() {
   if (!H.last) { toast(T('اول یک ضبط از همین صفحه انجام دهید (● را بزنید، بخوانید، دوباره ● را بزنید).', 'First record a take on this screen.')); return; }
@@ -3083,6 +3092,7 @@ function updSingHead() {
 }
 function singStop(done) {
   const s = H.sing; if (!s) return; s.on = false; try { const g = duckBus().gain; g.cancelScheduledValues(0); g.setValueAtTime(1, ac().currentTime); } catch (x) {} document.getElementById('home').classList.remove('singing');
+  guideKill();
   if (H.eng && H.eng.kind === 'demo') stopEngine();
   if (done && s.res.length) { const a = Math.round(s.res.reduce((x, r) => x + r.acc, 0) / s.res.length), tired = (s.hard || 0) >= 2 && H.eng && H.eng.kind !== 'demo'; toast(T('تمرین تمام شد · میانگین دقت ', 'Exercise done · average pitch ') + faN(a) + '%' + (tired ? T(' · چند دور سخت بود؛ کمی استراحت کنید.', ' · some rounds were hard — rest a little.') : ''), 7000); }
   s.frozenAt = ac().currentTime; H.singFrozen = s; /* stay on the Vocalizer screen after Stop (Ali, 2026-12-08) */
@@ -3133,6 +3143,8 @@ function menuSheet() {
 <div class="grp"><h4>${T('آموزش', 'Training')}</h4>
 ${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
 ${it('anat', '◐', T('آزمایشگاه آناتومی · ۱۶ درس', 'Anatomy lab · 16 lessons'), T('حنجره‌ی سه‌بعدی: لمس، برش، نماها', '3D larynx: tap, section, views'), 'data-v="lab"')}
+${it('ng7', '◎', T('چالش ۷ روزه‌ی NG', '7-day NG challenge'), T('هر روز ۵ دقیقه · ' + faN(ngGet().d.length) + ' از ۷', '5 minutes a day · ' + ngGet().d.length + ' of 7'))}
+${it('bacard', '⇄', T('کارت قبل و بعد', 'Before/after card'), T('ضبط اول و آخر شما کنار هم · برای استوری', 'your first and latest take side by side · for stories'))}
 ${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
 ${it('singsheet', '♫', T('وکالایزر', 'Vocalizer'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
 ${it('refsheet', '★', T('نمونه‌های مربی', 'Coach reference'), REF ? T('یک نمونه ذخیره شده', 'One reference saved') : T('ذخیره‌ی نمونه‌ی درست برای مقایسه', 'Save a correct take to compare'))}
@@ -3273,6 +3285,41 @@ function buildSheet() {
 <button class="big" data-h="bsave">${T('ذخیره‌ی تمرین', 'Save exercise')}</button>
 ${(P.custom || []).length ? `<div class="grp"><h4>${T('تمرین‌های ساخته‌شده', 'Your exercises')}</h4>${P.custom.map(e => `<div class="hrow" style="align-items:center;margin-bottom:4px"><span class="pl" style="flex:1">${esc(e.fa)}${e.mod ? ' · ' + e.mod : ''}</span><button class="pl" data-h="bdel" data-v="${e.id}">${T('حذف', 'Delete')}</button></div>`).join('')}</div>` : ''}`, 'build');
 }
+/* ---------- v2.27: 7-day NG challenge + before/after card (Ali 2026-12-14) ---------- */
+const NG7 = [
+  ['روز ۱ · هوم NG', 'Day 1 · NG hum', 'روی یک نت راحت «نگ» بکشید، ۵ بار هر بار ۵ ثانیه. کام نرم پایین است و هوا فقط از بینی می‌رود.', 'Hum “ng” on a comfortable note, 5 times for 5 seconds. The soft palate is down; air goes only through the nose.'],
+  ['روز ۲ · سیرن کوچک', 'Day 2 · small siren', 'روی «نگ» آرام پنج نت بالا و پایین بروید، بدون فشار.', 'Glide five notes up and down on “ng”, without pushing.'],
+  ['روز ۳ · سیرن یک اکتاو', 'Day 3 · octave siren', 'سیرن «نگ» در یک اکتاو؛ صدا نرم و یکدست بماند.', 'An “ng” siren over an octave; keep it soft and even.'],
+  ['روز ۴ · نگ به آ', 'Day 4 · ng into ah', '«نگ» را بکشید و بعد آرام دهان را به «آ» باز کنید؛ همان درخشش بماند.', 'Hold “ng”, then open slowly into “ah”; keep the same ring.'],
+  ['روز ۵ · گام پنج نتی', 'Day 5 · five-note scale', 'در وکالایزر یک تمرین پنج نتی را روی «نگ» بخوانید.', 'Sing a five-note exercise on “ng” in the Vocalizer.'],
+  ['روز ۶ · سیرن و حرف باز', 'Day 6 · siren + open vowel', 'سیرن یک اکتاو روی «نگ» و در انتها به «آ» باز کنید.', 'An octave siren on “ng” that opens to “ah” at the end.'],
+  ['روز ۷ · ضبط و مقایسه', 'Day 7 · record and compare', 'سیرن «نگ» را ضبط کنید و با «کارت قبل و بعد» با ضبط روز اول مقایسه کنید.', 'Record an “ng” siren and compare it with day 1 using the before/after card.']];
+const ngGet = () => { try { const o = JSON.parse(localStorage.getItem('fvt-ng7') || '{}'); return o && Array.isArray(o.d) ? o : { d: [] }; } catch (e) { return { d: [] }; } };
+const ngSet = o => { try { localStorage.setItem('fvt-ng7', JSON.stringify(o)); } catch (e) {} };
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function ngSheet() { const o = ngGet(), n = o.d.length, today = o.d.includes(dayKey());
+  openSheet(`<div class="sh"><b>${T('چالش ۷ روزه‌ی NG', '7-day NG challenge')}</b><span>${T(faN(n) + ' از ۷', n + ' of 7')}</span></div>
+<p class="note">${T('هر روز یک تمرین کوتاه (۵ دقیقه). روزی یک تیک؛ کام نرم و NG را در آزمایشگاه آناتومی (درس ۱۲) ببینید.', 'One short exercise a day (5 minutes). One tick per day; see the soft palate and NG in the Anatomy lab (lesson 12).')}</p>
+<div class="ng7">${NG7.map((d, i) => `<div class="ngd ${i < n ? 'done' : i === n ? 'now' : ''}"><b>${i < n ? '✓ ' : ''}${T(d[0], d[1])}</b><span>${T(d[2], d[3])}</span></div>`).join('')}</div>
+${n >= 7 ? `<div class="note" style="color:#D4AF5A">${T('تبریک! چالش تمام شد. «کارت قبل و بعد» را بسازید و در استوری بگذارید.', 'Done! Make your before/after card and post it.')}</div>${it('bacard', '⇄', T('کارت قبل و بعد', 'Before/after card'), T('ضبط اول و آخر کنار هم', 'first and last take side by side'))}` : today ? `<div class="note">${T('تمرین امروز ثبت شد. فردا ادامه دهید.', 'Today is done. Continue tomorrow.')}</div>` : it('ngdone', '✓', T('تمرین امروز را انجام دادم', 'I did today’s exercise'), T(NG7[n][0], NG7[n][1]))}
+${it('anat', '◐', T('کام نرم و NG در آزمایشگاه', 'Soft palate and NG in the lab'), T('درس ۱۲', 'Lesson 12'), 'data-v="vel"')}`, 'ng7'); }
+async function takeO(id) { const o = APP().ensure ? await APP().ensure(id) : null; if (!o) return null; const res = o.res, HR = !!res.specHR, nb = HR ? SPB : 128, BIN = HR ? res.binsHR : res.bins, SP = HR ? res.specHR : res.spec, bhz = HR ? res.hzHR : 8000 / (res.bins - 1), nf = res.frames, u = new Uint8Array(nf * nb);
+  for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const fk = (b + 0.5) / nb * FMAX / bhz, k0 = Math.min(BIN - 2, Math.floor(fk)), fr = Math.min(1, Math.max(0, fk - k0)); u[i * nb + b] = Math.round(SP[i * BIN + k0] * (1 - fr) + SP[i * BIN + k0 + 1] * fr); }
+  const hop = res.dur / Math.max(1, nf), f0 = res.f0 ? Array.from(res.f0).filter(h => h > 0).map(hz2m).sort((a, b) => a - b) : [];
+  let ring = 0, rn = 0; for (let i = 0; i < nf; i++) { if (!res.f0 || !(res.f0[i] > 0)) continue; let a = 0, b2 = 0; for (let b = 0; b < nb; b++) { const p = Math.pow(10, SP ? u[i * nb + b] / 28 : 0); a += p; const f = (b + 0.5) / nb * FMAX; if (f >= 2000 && f < 4000) b2 += p; } if (a) { ring += b2 / a; rn++; } }
+  const q = x => f0.length ? f0[Math.min(f0.length - 1, Math.max(0, Math.round(x * (f0.length - 1))))] : NaN;
+  return { bins: nb, cols: u, ts: Array.from({ length: nf }, (_, i) => i * hop), dur: res.dur, lo: q(0.05), hi: q(0.95), ring: rn ? ring / rn * 100 : 0 }; }
+async function baCard() { const tk = (APP().takes ? APP().takes() : []).slice().sort((a, b) => (a.at || a.id) > (b.at || b.id) ? 1 : -1);
+  if (tk.length < 2) { toast(T('برای کارت قبل و بعد دست‌کم دو ضبط لازم است.', 'You need at least two takes for the card.')); return null; }
+  toast(T('در حال ساخت کارت…', 'Making the card…'), 4000); const A = await takeO(tk[0].id), B = await takeO(tk[tk.length - 1].id); if (!A || !B) return null; await document.fonts.ready;
+  const W = 1080, Hh = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); g.fillStyle = '#07080B'; g.fillRect(0, 0, W, Hh);
+  g.textAlign = 'center'; g.fillStyle = '#E8ECF2'; g.font = '700 30px Int, sans-serif'; g.fillText('FULL VOCAL TECHNIQUE', W / 2, 70); g.fillStyle = '#D4AF5A'; g.font = '700 54px Vaz, sans-serif'; g.direction = T('rtl', 'ltr'); g.fillText(T('قبل و بعد', 'Before and after'), W / 2, 150);
+  const pane = (o, y, lab, date) => { g.drawImage(specImg(o, 0, Math.max(0.5, o.dur), 960, 360), 60, y); g.strokeStyle = '#2A303B'; g.strokeRect(60, y, 960, 360); g.fillStyle = '#E8ECF2'; g.font = '700 30px Vaz, sans-serif'; g.textAlign = T('right', 'left'); g.fillText(lab + ' · ' + date, T(1020, 60), y - 16);
+    g.textAlign = 'center'; g.font = '600 26px Int, sans-serif'; g.fillStyle = '#9FE9DC'; g.direction = 'ltr'; g.fillText((Number.isFinite(o.lo) ? mName(Math.round(o.lo)) + ' – ' + mName(Math.round(o.hi)) : '–') + '   ·   ring ' + Math.round(o.ring) + '%', W / 2, y + 400); g.direction = T('rtl', 'ltr'); };
+  const dt = r => { try { return new Date(r.at || Date.now()).toLocaleDateString(T('fa-IR', 'en-GB')); } catch (e) { return ''; } };
+  pane(A, 230, T('قبل', 'Before'), dt(tk[0])); pane(B, 760, T('بعد', 'After'), dt(tk[tk.length - 1]));
+  g.textAlign = 'center'; g.direction = 'ltr'; g.fillStyle = '#9AA4B2'; g.font = '500 24px Int, sans-serif'; g.fillText('ALI FAZL ALIPOUR · @full_vocal_technique', W / 2, Hh - 40);
+  return new Promise(ok => c.toBlob(async b => { H.baLast = { w: W, h: Hh, size: b.size }; const f = new File([b], 'FVT-before-after.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); ok(f); return; } } catch (e) {} const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'FVT-before-after.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T('کارت ذخیره شد.', 'Card saved.')); ok(f); }, 'image/png')); }
 function pathSheet() {
   const st = { ok: ['✅', T('تشخیص خوب از روی صدا', 'well detected from sound')], mid: ['🟡', T('تقریبی · با نمونه‌ی مربی دقیق‌تر', 'approximate · better with a coach reference')], cam: ['📷', T('نیاز به دوربین و چشم مربی', 'needs camera & coach')] };
   openSheet(`<div class="sh"><b>${T('مسیر FVT', 'FVT path')}</b><span>13 MODULES</span></div>
@@ -3289,8 +3336,8 @@ ${REF ? `<button class="big gh" data-h="clrref">${T('پاک کردن نمونه�
 function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
-<div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + esc(l.name) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.23 · 2026-12-14</p>
+<div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.27 · 2026-12-14</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3585,6 +3632,9 @@ async function onClick(ev) {
     case 'bsave': { const b = H.build, nm = (bnEl().value || '').trim(); if (b.seq.length < 1) { toast(T('اول نت‌ها را روی کلاویه‌ها بزنید.', 'Tap some notes first.')); break; } const r0 = b.seq[0], ex = { id: 'c' + Date.now().toString(36), fa: nm || T('تمرین من', 'My exercise'), en: nm || 'My exercise', p: b.seq.map(i => i - r0), custom: true, mod: b.mod || '' }; P.custom = (P.custom || []).concat([ex]); P.ex = ex.id; saveP(); H.build = null; toast(T('تمرین ذخیره شد.', 'Exercise saved.')); if (VZON()) { VZ.set = false; VZ.make = false; $('#vz-sh').classList.remove('on'); VZ.tab = 'sing'; vzRender(); } else singSheet(); break; }
     case 'bdel': P.custom = (P.custom || []).filter(e => e.id !== v); if (P.ex === v) P.ex = 'a3'; saveP(); VZON() ? vzMake() : buildSheet(); break;
     case 'pathsheet': pathSheet(); break;
+    case 'ng7': ngSheet(); break;
+    case 'ngdone': { const o = ngGet(); if (!o.d.includes(dayKey()) && o.d.length < 7) { o.d.push(dayKey()); ngSet(o); toast(T('آفرین! روز ', 'Well done! Day ') + T(faN(o.d.length), o.d.length) + T(' از ۷ ثبت شد.', ' of 7 saved.')); } ngSheet(); break; }
+    case 'bacard': baCard(); break;
     case 'pathmod': { const m = MODS[+v]; if (m[3] === 'onset') { P.onsetGoal = 'smooth'; P.ex = 'rep'; } else if (P.ex === 'rep') P.ex = 'a3'; saveP(); singSheet(); toast('FVT. ' + m[0] + ' — ' + T('تمرین را انتخاب کنید.', 'choose an exercise.')); break; }
     case 'refsheet': refSheet(); break;
     case 'saveref': closeSheet(); saveRef(); break;
@@ -3604,8 +3654,9 @@ async function cropTake() {
     const nr = await APP().importBytes(D.wav(m, sr), (r.name || '') + ' ✂ ' + a.toFixed(1) + '–' + b.toFixed(1) + 's', { mime: 'audio/wav', stay: true });
     toast(nr ? T('بخش بریده ذخیره شد در «ضبط‌های من».', 'Cropped part saved to My takes.') : T('برش ذخیره نشد.', 'Could not save the crop.')); return nr; } catch (e) { toast(T('برش ممکن نشد.', 'Could not crop.')); return null; }
 }
+function guideKill() { /* Stop must silence notes already queued for this phrase (Ali 2026-12-14) */ try { const c = ac(), t = c.currentTime; [PNO.bus, DUCK.g].filter(Boolean).forEach(g => { try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.04); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 90); }); PNO.bus = null; DUCK.g = null; for (const k in SBUS) delete SBUS[k]; for (const k in VPB) delete VPB[k]; (H.metSrc || []).forEach(x => { try { x.stop(t + 0.01); } catch (e) {} }); H.metSrc = []; H.guideKilled = (H.guideKilled || 0) + 1; } catch (e) {} }
 function metClick(t, acc) { if (window.__metLog) window.__metLog.push(t); const c = ac(), len = Math.floor(c.sampleRate * 0.025); if (!H.metBuf) { const bf = c.createBuffer(1, len, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5)); H.metBuf = bf; }
-  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = H.metBuf; f.type = 'bandpass'; f.frequency.value = acc ? 3300 : 2500; f.Q.value = 1.2; g.gain.value = acc ? 0.55 : 0.32; src.connect(f); f.connect(g); g.connect(c.destination); src.start(Math.max(t, c.currentTime)); } /* unpitched tick: the pitch tracker cannot take it for a voice */
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = H.metBuf; f.type = 'bandpass'; f.frequency.value = acc ? 3300 : 2500; f.Q.value = 1.2; g.gain.value = acc ? 0.55 : 0.32; (H.metSrc = (H.metSrc || []).filter(x => x._t > c.currentTime - 0.1)).push(src); src._t = t; src.connect(f); f.connect(g); g.connect(c.destination); src.start(Math.max(t, c.currentTime)); } /* unpitched tick: the pitch tracker cannot take it for a voice */
 function pauseToggle() {
   const e = H.eng, r = e && e.rec; H.hold = !H.hold;
   if (r && (r.state === 'recording' || r.state === 'paused')) { try { if (H.hold) { r.pause(); if (H.sess) H.sess.pAt = performance.now(); } else { r.resume(); if (H.sess && H.sess.pAt) { H.sess.t0 += performance.now() - H.sess.pAt; H.sess.pAt = 0; } } } catch (x) {} }
@@ -3715,7 +3766,7 @@ body.vzon #vz{display:flex}
 #vz .vt{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}#vz .vt::-webkit-scrollbar{display:none}
 #vz .vt button{flex:none;padding:8px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px;text-align:center;line-height:1.35}
 #vz .vt small{display:block;font:600 10.5px Int,sans-serif;color:var(--mute);direction:ltr}
-#vz .vt button.on{background:var(--ink);color:#1a1530;font-weight:700}#vz .vt button.on small{color:#5b5880}
+#vz .vt button.on{background:var(--ink);color:#1a1530;font-weight:700}#vz .vt button.on small{color:#5b5880}#vz .vt button{position:relative}#vz .vt button.lit{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(240,190,80,.45)}#vz .vt button i{display:block;font:600 10px Int,sans-serif;font-style:normal;color:var(--gold);margin-top:1px}#vz .vt button.on i{color:#6b4c00}#vz .vt button.my{min-width:118px;border-style:solid;border-color:var(--gold)}#vz .vt button.my.empty{border-style:dashed;border-color:var(--line);color:var(--mute)}#vz .vt button.my b{display:block;font-weight:700}#vz .vt button.my em{display:block;font-style:normal;font-size:11.5px;color:var(--gold)}#vz .vt button.my.on em{color:#6b4c00}#vz .vtnote{font-size:11.5px!important;opacity:.85}#vz .vz-scroll>.cta{position:sticky;bottom:6px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #vz .rkb{display:block;margin:0 16px;width:calc(100% - 32px);height:84px;touch-action:manipulation}
 #vz .rng{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:14px;font:900 44px/1.1 Unb,Int,sans-serif;letter-spacing:-1px;direction:ltr}
 #vz .rng span{font-weight:300;color:var(--mute);font-size:28px}
@@ -3787,7 +3838,7 @@ body.vzon #vz{display:flex}
 @media (max-height:500px){#vz #vz-arc{height:62px}#vz .stf{height:112px;margin-top:4px}#vz .ptm{min-height:0}#vz .tm{margin-top:4px}#vz .vz-top{padding-top:6px}#vz .vz-ib{width:32px;height:32px}#vz .play{width:46px;height:46px}#vz .ctl{margin-top:6px}#vz .vz-nav{padding:3px;margin-top:4px;margin-bottom:max(6px,env(safe-area-inset-bottom))}#vz .vz-nav button{flex-direction:row;justify-content:center;gap:6px;padding:4px 0}#vz svg.i{width:18px;height:18px}#vz .notefa{font-size:14px}#vz .rkb{height:64px}#vz .rng{font-size:34px;margin-top:6px}}
 `; document.head.appendChild(st);
 }
-function vzOpen() { if (P.pmode === 'off') P.pmode = 'with'; const z = vzBuild(); z.dir = T('rtl', 'ltr'); z.lang = T('fa', 'en'); document.body.classList.add('vzon'); if (!VZ.tab) VZ.tab = P.range ? 'sing' : 'range'; pianoLoad(); strLoad(); vzRender(); requestAnimationFrame(vzWm); }
+function vzOpen() { if (P.pmode === 'off') P.pmode = 'with'; const z = vzBuild(); z.dir = T('rtl', 'ltr'); z.lang = T('fa', 'en'); document.body.classList.add('vzon'); VZ.tab = 'range'; /* always start at step 1 · Range (Ali 2026-12-14) */ pianoLoad(); strLoad(); vzRender(); requestAnimationFrame(vzWm); }
 function vzClose() { document.body.classList.remove('vzon'); VZ.set = false; VZ.rec = false; }
 function vzWm() {
   const c = $('#vz-wm'); if (!c) return; const W = c.clientWidth, Hh = c.clientHeight, d = window.devicePixelRatio || 1; if (!W) return; c.width = W * d; c.height = Hh * d; const g = c.getContext('2d'); g.scale(d, d); g.direction = 'ltr';
@@ -3795,6 +3846,11 @@ function vzWm() {
   for (let k = 1; k <= 10; k++) { g.beginPath(); for (let x = 0; x <= W; x += 4) { const y = Hh * 0.99 - k * Hh / 15 + Math.sin(x / 70 + k * 0.6) * 8 * (1 + k * 0.15); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = `rgba(139,124,255,${Math.max(0.015, 0.11 - k * 0.009)})`; g.lineWidth = 1; g.stroke(); }
 }
 const vzVT = () => { const r = P.range; return r ? VTYPES.find(v => v[2] === r.lo && v[3] === r.hi) : null; };
+/* voice-type match from a measured range (Ali 2026-12-14): overlap / union per type; one lamp, or two when the next is close */
+const vtScore = (r, v) => { const ov = Math.max(0, Math.min(r.hi, v[3]) - Math.max(r.lo, v[2])), un = Math.max(r.hi, v[3]) - Math.min(r.lo, v[2]); return un > 0 ? Math.round(ov / un * 100) : 0; };
+function vtMatch(r) { if (!r) return { sc: {}, lit: [] }; const sc = {}; VTYPES.forEach(v => { sc[v[1]] = vtScore(r, v); }); const o = VTYPES.slice().sort((a, b) => sc[b[1]] - sc[a[1]]), lit = []; if (sc[o[0][1]] > 0) lit.push(o[0]); const o2 = o.slice(1).find(v => v[4] === o[0][4]); if (o2 && sc[o2[1]] >= 35 && sc[o2[1]] >= sc[o[0][1]] * 0.8) lit.push(o2); lit.sort((a, b) => a[2] - b[2]); return { sc, lit }; }
+const vtLabel = lit => !lit.length ? '' : lit.length === 2 ? T('بین ' + lit[0][0] + ' و ' + lit[1][0], 'Between ' + lit[0][1] + ' and ' + lit[1][1]) : T(lit[0][0], lit[0][1]);
+function myRange() { const r = P.range; if (r && !vzVT()) { if (!P.myR || P.myR.lo !== r.lo || P.myR.hi !== r.hi) { P.myR = { lo: r.lo, hi: r.hi }; saveP(); } } return P.myR || null; }
 function vzContour(p, col) { const mn = Math.min(...p), mx = Math.max(...p, mn + 1), w = 34, h = 24, n = p.length; const pts = p.map((v, i) => [n > 1 ? 3 + i * (w - 6) / (n - 1) : w / 2, h - 4 - (v - mn) / (mx - mn) * (h - 8)]); if (n === 1) pts.unshift([4, pts[0][1]]), pts.push([w - 4, pts[0][1]]);
   return `<svg viewBox="0 0 ${w} ${h}"><polyline points="${pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${(n > 1 ? pts : [pts[1]]).map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.7" fill="${col}"/>`).join('')}</svg>`; }
 /* v2.10 — routines, exercise ⏮ ⏭, repeat whole exercise */
@@ -3897,6 +3953,7 @@ function vzAct(a, v) { /* returns true when handled */
     case 'vzrtdel': if (VZ.rtDel !== v) { VZ.rtDel = v; toast(T('برای حذف دوباره بزنید', 'Tap again to delete'), 2500); setTimeout(() => { if (VZ.rtDel === v) VZ.rtDel = null; }, 2600); } else { P.routines = vzRts().filter(r => r.id !== v); if (P.rt === v) P.rt = null; VZ.rtDel = null; saveP(); vzList(); } return true;
     case 'vzshx': VZ.set = false; VZ.make = false; $('#vz-sh').classList.remove('on'); vzRender(); return true;
     case 'vzcat': VZ.cat = v; vzRender(); return true;
+    case 'vzmy': { const my = myRange(); if (!my) { toast(T('اول وسعت صدایتان را ضبط کنید یا روی پیانو بم‌ترین و زیرترین نت را بزنید.', 'First record your range, or tap your lowest and highest notes on the piano.')); return true; } P.range = { lo: my.lo, hi: my.hi }; P.sstart = 0; VZ.pick = null; saveP(); vzRender(); return true; }
     case 'vzvt': { const [lo, hi] = v.split(':').map(Number); P.range = { lo, hi }; P.sstart = 0; VZ.pick = null; saveP(); vzRender(); return true; }
     case 'vzpick': { if (H.sing && H.sing.on) singStop(false); if (!H.rtKeep) P.rt = null; const ex = exById(v); P.ex = v; P.sstart = 0; if (ex.inst) P.inst = ex.inst; else if (P.inst === 'strings' && exById(H.lastPick || '').inst) P.inst = 'piano'; if (ex.tempo) { if (P.tempo0 == null) P.tempo0 = P.tempo; P.tempo = ex.tempo; } else if (P.tempo0 != null) { P.tempo = P.tempo0; P.tempo0 = null; } H.lastPick = v; saveP(); VZ.tab = 'sing'; vzRender(); return true; }
     case 'vzinst': { const o = ['piano', 'strings', 'both'], n = o[(o.indexOf(INST()) + 1) % 3]; P.inst = n; saveP(); vzHead(); toast(n === 'strings' ? T('🎻 صدای زهی', '🎻 Strings') : n === 'both' ? T('🎹🎻 پیانو و زهی', '🎹🎻 Piano + strings') : T('🎹 پیانو', '🎹 Piano'), 1800); if (!(H.sing && H.sing.on)) { const r = rootsFor(exById(P.ex))[clamp(P.sstart || 0, 0, 999)] || 48; tone(r, ac().currentTime + 0.02, 0.9, 0.35); } return true; }
@@ -4033,7 +4090,7 @@ function vzCss28() {
 }
 function vzNav() {
   const z = $('#vz'); if (z) { z.classList.toggle('sing', VZ.tab === 'sing'); z.classList.toggle('ptm', !!P.ptimer); }
-  $('#vz-nav').innerHTML = [['sing', T('آواز', 'Sing')], ['ex', T('تمرین‌ها', 'Exercises')], ['range', T('وسعت', 'Range')]].map(([k, l]) => `<button class="vk ${VZ.tab === k ? 'on' : ''}" data-h="vztab" data-v="${k}">${l}</button>`).join('');
+  $('#vz-nav').innerHTML = [['range', T('۱) وسعت', '1 · Range')], ['ex', T('۲) تمرین‌ها', '2 · Exercises')], ['sing', T('۳) آواز', '3 · Sing')]].map(([k, l]) => `<button class="vk ${VZ.tab === k ? 'on' : ''}" data-h="vztab" data-v="${k}">${l}</button>`).join('');
   const c = $('#vz-ctl'); if (!c) return;
   c.innerHTML = VZ.tab !== 'sing' ? '' : `<button class="vk" data-h="vzset" id="vz-tmp" title="${T('تمپو و تنظیمات', 'Tempo & settings')}">♩ ${P.tempo}</button><button class="vk ar" data-h="sskip" data-v="-1" aria-label="previous key">‹</button><button class="vk k" id="vz-key" data-h="vzset">–</button><button class="vk ar" data-h="sskip" data-v="1" aria-label="next key">›</button>
 <button class="vk ar" data-h="vzexs" data-v="-1" id="vz-exp" aria-label="previous exercise" title="${T('تمرین قبلی', 'Previous exercise')}">⏮</button><button class="vk" data-h="vocplay" id="vz-play" style="min-width:86px">▶ ${T('شروع', 'Start')}</button><button class="vk ar" data-h="vzexs" data-v="1" id="vz-exn" aria-label="next exercise" title="${T('تمرین بعدی', 'Next exercise')}">⏭</button><button class="vk" data-h="vzinst" id="vz-inst"></button><button class="vk ${P.loop1 || P.loopAll ? 'on' : ''}" data-h="vzloop" id="vz-loop">${vzLoopLbl()}</button>
@@ -4048,11 +4105,12 @@ function vzRender() {
 <div class="sub">${VZ.rec ? T('بم‌ترین و بعد زیرترین نتی را که راحت می‌خوانید، هر کدام چند ثانیه بکشید. بعد «پایان» را بزنید.', 'Hold your lowest, then your highest comfortable note for a few seconds each. Then tap Done.') : T('از بم‌ترین تا زیرترین نتی که راحت می‌خوانید را بخوانید', 'Sing from your lowest to your highest comfortable note')}</div>
 <button class="rec ${VZ.rec ? 'on' : ''}" data-h="vzrec">${VZ.rec ? T('پایان', 'Done') : T('ضبط', 'Record')}</button>${VZ.rec ? `<div class="rnow" id="vz-rnow"><em>${T('گوش می‌دهم…', 'Listening…')}</em></div><div class="rst" id="vz-rst"></div>` : ''}
 <div class="hint">${T('یا نوع صدا را انتخاب کنید', 'or choose a voice type')}</div>
-<div class="vt">${VTYPES.map(v => `<button data-h="vzvt" data-v="${v[2]}:${v[3]}" class="${vt === v ? 'on' : ''}">${T(v[0], v[1])}<small>${mName(v[2])}–${mName(v[3])}</small></button>`).join('')}</div>
+<div class="vt">${(() => { const my = myRange(), M = vtMatch(r || my), MY = vtMatch(my), mine = !!(my && r && my.lo === r.lo && my.hi === r.hi); return `<button data-h="vzmy" class="my ${mine ? 'on' : ''} ${my ? '' : 'empty'}" aria-label="my voice">${my ? `<b>${T('صدای من', 'My voice')}</b><em>${vtLabel(MY.lit)}</em><small>${mName(my.lo)}–${mName(my.hi)}</small>` : `<b>${T('صدای من', 'My voice')}</b><small>${T('اول ضبط کنید', 'record first')}</small>`}</button>` + VTYPES.map(v => `<button data-h="vzvt" data-v="${v[2]}:${v[3]}" class="${vt === v ? 'on' : ''} ${M.lit.includes(v) ? 'lit' : ''}">${T(v[0], v[1])}<small>${mName(v[2])}–${mName(v[3])}</small>${r ? `<i>${T(faN(M.sc[v[1]]) + '٪', M.sc[v[1]] + '%')}</i>` : ''}</button>`).join(''); })()}</div>
+<div class="hint vtnote">${T('این تخمین فقط از روی محدوده است؛ تشخیص قطعی نوع صدا به رنگ صدا و ناحیه‌ی شکست هم بستگی دارد.', 'This is only an estimate from your range; a real voice type also depends on timbre and where the voice breaks.')}</div>
 <div class="hint" id="vz-rh">${VZ.pick === 'hi' ? T('حالا زیرترین نت را بزنید', 'Now tap your highest note') : T('یا روی پیانو: اول بم‌ترین، بعد زیرترین نت', 'or on the piano: first your lowest, then your highest note')}</div>
 <canvas class="rkb" id="vz-rkb"></canvas>
 <div class="rng" id="vz-rng">${VZ.rec && L && Number.isFinite(L.lo) ? uName(L.lo) + '<span>–</span>' + uName(L.hi) : uName(rr.lo) + '<span>–</span>' + uName(rr.hi)}</div>
-<div class="rngf" id="vz-rngf">${T(faName(rr.lo) + ' تا ' + faName(rr.hi), '')}${vt ? ' · ' + T(vt[0], vt[1]) : ''}</div>
+<div class="rngf" id="vz-rngf">${T(faName(rr.lo) + ' تا ' + faName(rr.hi), '')}${vt ? ' · ' + T(vt[0], vt[1]) : r ? T(' · ', '') + vtLabel(vtMatch(rr).lit) : ''}</div>
 <button class="cta" data-h="vztab" data-v="ex">${T('برو به تمرین‌ها', 'Go to exercises')}</button></div>`;
     vzRkb();
   } else if (VZ.tab === 'ex') {
@@ -4187,7 +4245,7 @@ function vzBoardTap(e) {
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
+window.FVTHOME = { _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()

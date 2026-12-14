@@ -43,6 +43,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   <section id="login" class="panel">
     <label for="pw">رمز مربی</label>
     <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px"><input type="checkbox" id="rem" checked style="width:20px;height:20px"> مرا روی این دستگاه به خاطر بسپار</label>
     <button class="btn pink" id="unlock">ورود</button>
     <div id="lmsg" class="mute" style="margin-top:8px"></div>
   </section>
@@ -54,6 +55,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <label for="dev" style="display:block;margin-top:10px">شناسه‌ی دستگاه هنرجو</label>
       <input id="dev" maxlength="12" placeholder="K7F2-9QXD" style="direction:ltr;text-align:center;font-family:Mono,monospace;letter-spacing:.12em;text-transform:uppercase" autocomplete="off">
       <div id="dmsg" style="font-size:12px;margin-top:4px;color:#9AA6B8">هنرجو آن را از «راهنما ← اشتراک · کد فعال‌سازی» داخل اپ می‌فرستد. کد فقط روی همان دستگاه کار می‌کند.</div>
+      <label>شماره‌ی تلفن هنرجو (اختیاری · داخل کد ذخیره می‌شود)</label>
+      <input id="sph" maxlength="14" inputmode="tel" placeholder="09121234567" dir="ltr" style="text-align:center">
+      <label>نوع کلاس</label>
+      <div class="seg" id="cls"><button data-cl="" class="on">فقط اپ</button><button data-cl="g">گروهی + اپ</button><button data-cl="p">خصوصی + اپ</button></div>
+      <label>کد معرفی (اگر دوستی معرفی کرده · اختیاری)</label>
+      <input id="ref" maxlength="8" placeholder="مثلاً RF7K2Q" dir="ltr" style="text-align:center;text-transform:uppercase;font-family:Mono,monospace;letter-spacing:.12em">
+      <div id="rmsg" style="font-size:12px;margin-top:4px;color:#9AA6B8">هر دو نفر یک ماه هدیه می‌گیرند: این کد خودکار یک ماه بیشتر می‌شود و معرف در فهرست 🎁 می‌گیرد.</div>
       <label>مدت اشتراک</label>
       <div class="seg" id="plans"></div>
       <label for="start">شروع از</label>
@@ -92,7 +100,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       <input id="npw" type="password" placeholder="رمز جدید، حداقل ۱۰ حرف" dir="ltr">
       <button class="btn ghost" id="chpw">تغییر رمز</button><div id="pmsg" class="mute"></div>
     </section>
+    <div class="panel" id="certp" style="margin-top:14px">
+      <h3 style="margin:0 0 8px">گواهی پایان سطح (PDF)</h3>
+      <label>نام هنرجو روی گواهی</label><input id="cnm" maxlength="40" placeholder="سارا محمدی">
+      <label>سطح</label><div class="seg" id="clv"><button data-lv="1" class="on">سطح ۱</button><button data-lv="2">سطح ۲</button><button data-lv="3">سطح ۳</button></div>
+      <button class="btn pink" id="cmake" style="margin-top:10px">ساخت گواهی PDF</button><div id="cmsg" class="mute"></div>
+    </div>
     <div class="warn">این صفحه کلید ساخت کد را دارد. رمز مربی را به هیچ‌کس نده.</div>
+    <button class="btn ghost" id="logout" style="margin-top:10px">خروج و فراموش کردن این دستگاه</button>
   </div>
 </div>
 <script>
@@ -105,7 +120,12 @@ const fa = n => Number(n).toLocaleString('fa-IR');
 const DEV_AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', devNorm = s => String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '').split('').filter(c => DEV_AL.includes(c)).join('');
 const devFmt = d => d.slice(0, 4) + '-' + d.slice(4, 8), devBytes = d => { let v = 0n; for (const c of d) v = v * 32n + BigInt(DEV_AL.indexOf(c)); const b = new Uint8Array(5); for (let i = 4; i >= 0; i--) { b[i] = Number(v & 255n); v >>= 8n; } return b; };
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-let KEY = null, months = 1, startMode = '0', last = null;
+let KEY = null, months = 1, startMode = '0', last = null, cls = '';
+const CLS = { '': 'فقط اپ', g: 'کلاس گروهی + اپ', p: 'کلاس خصوصی + اپ' };
+const refOf = (dev, at) => { let h = 7; for (const c of dev + at) h = (h * 31 + c.charCodeAt(0)) >>> 0; let r = ''; for (let i = 0; i < 6; i++) { r += DEV_AL[h % 32]; h = Math.floor(h / 32) ^ (i * 2654435761 >>> 0); h >>>= 0; } return 'RF' + r.slice(0, 4); };
+const kdb = () => new Promise((ok, no) => { const q = indexedDB.open('fvtc-key', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const kget = async () => { try { const d = await kdb(); return await new Promise(ok => { const r = d.transaction('k').objectStore('k').get('key'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch (e) { return null; } };
+const kput = async v => { try { const d = await kdb(); await new Promise(ok => { const tx = d.transaction('k', 'readwrite'); v ? tx.objectStore('k').put(v, 'key') : tx.objectStore('k').delete('key'); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) {} };
 const P = Object.assign({ 1: 1400000, 3: 2400000, 6: 4200000, ig: 'full_vocal_technique', tg: '', ph: '', nt: '', base: 'https://fazlalipourali-ops.github.io/FVT-lab/' }, ls.get('fvtc-prices', {}));
 const PLANS = [[1, 'یک ماهه'], [3, 'سه ماهه'], [6, 'شش ماهه'], [120, 'مربی (۱۰ سال)']];
 
@@ -118,9 +138,11 @@ async function unlock() {
     const k = await derive($('#pw').value, ub64(blob.salt), 'decrypt');
     const jwk = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(blob.iv) }, k, ub64(blob.ct))));
     KEY = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']); KEY.jwk = jwk;
+    if ($('#rem').checked) { /* remember on this device: a non-extractable key in IndexedDB; the password is not stored */ const nk = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); await kput(nk); }
     $('#login').hidden = true; $('#main').hidden = false; init();
   } catch (e) { msg.textContent = 'رمز درست نیست.'; }
 }
+(async () => { const k = await kget(); if (k) { KEY = k; $('#login').hidden = true; $('#main').hidden = false; init(); } })();
 $('#unlock').onclick = unlock; $('#pw').onkeydown = e => { if (e.key === 'Enter') unlock(); };
 
 function init() {
@@ -130,6 +152,8 @@ function init() {
 }
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-m]'); if (m) { months = +m.dataset.m; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b === m)); $('#price').value = P[months] || 0; }
+  const cl = e.target.closest('[data-cl]'); if (cl) { cls = cl.dataset.cl; document.querySelectorAll('[data-cl]').forEach(b => b.classList.toggle('on', b === cl)); }
+  if (e.target.closest('#logout')) { kput(null).then(() => location.reload()); }
   const st = e.target.closest('[data-st]'); if (st) { startMode = st.dataset.st; document.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('on', b === st)); }
 });
 $('#make').onclick = async () => {
@@ -137,14 +161,17 @@ $('#make').onclick = async () => {
   const dev = devNorm($('#dev').value); if (dev.length !== 8) { $('#dmsg').textContent = 'شناسه‌ی دستگاه باید ۸ حرف و رقم باشد، مثل K7F2-9QXD.'; $('#dmsg').style.color = '#FF8A7A'; $('#dev').focus(); return; } $('#dmsg').style.color = '#9AA6B8'; $('#dmsg').textContent = 'دستگاه: ' + devFmt(dev);
   let nb = enc.encode(name); if (nb.length > 60) nb = enc.encode(name.slice(0, 25));
   let iss = today(); if (startMode === 'cont') { const prev = ls.get('fvtc-hist', []).filter(h => h.name === name).sort((a, b) => b.exp - a.exp)[0]; if (prev && prev.exp >= iss) iss = prev.exp + 1; }
-  const exp = iss + months * 30 - 1;
-  const pl = new Uint8Array(12 + nb.length); pl.set([2, months, iss >> 8, iss & 255, exp >> 8, exp & 255]); pl.set(devBytes(dev), 6); pl[11] = nb.length; pl.set(nb, 12);
+  const H0 = ls.get('fvtc-hist', []), rc = ($('#ref').value || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), refBy = rc ? H0.find(x => x.ref === rc) : null;
+  if (rc && !refBy) { $('#rmsg').textContent = 'این کد معرفی در فهرست پیدا نشد؛ بدون هدیه ساخته شد.'; $('#rmsg').style.color = '#FF8A7A'; } else { $('#rmsg').style.color = '#9AA6B8'; }
+  const bonus = refBy && months < 120 ? 30 : 0, exp = iss + months * 30 - 1 + bonus;
+  const phone = ($('#sph').value || '').replace(/[^\d+]/g, '').slice(0, 14), pb = enc.encode(phone);
+  const pl = new Uint8Array(12 + nb.length + (pb.length ? 1 + pb.length : 0)); pl.set([2, months, iss >> 8, iss & 255, exp >> 8, exp & 255]); pl.set(devBytes(dev), 6); pl[11] = nb.length; pl.set(nb, 12); if (pb.length) { pl[12 + nb.length] = pb.length; pl.set(pb, 13 + nb.length); }
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, KEY, pl));
   const code = b64u(pl) + '.' + b64u(sig), base = ($('#base').value || P.base).trim(), link = base + (base.includes('?') ? '&' : '?') + 'code=' + code;
   const price = +String($('#price').value).replace(/[^\d]/g, '') || 0;
-  const h = ls.get('fvtc-hist', []); h.unshift({ at: Date.now(), name, dev, months, iss, exp, price }); ls.set('fvtc-hist', h);
-  const plan = (PLANS.find(p => p[0] === months) || [0, months + ' ماهه'])[1];
-  last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT VoxView فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
+  const h = H0, at = Date.now(), ref = refOf(dev, String(at)); if (refBy) refBy.gift = (refBy.gift || 0) + 1; h.unshift({ at, name, dev, months, iss, exp, price, phone, cls, ref, by: refBy ? refBy.name : '' }); ls.set('fvtc-hist', h);
+  const plan = (PLANS.find(p => p[0] === months) || [0, months + ' ماهه'])[1] + (cls ? ' · ' + CLS[cls] : '') + (bonus ? ' + یک ماه هدیه‌ی معرفی' : '');
+  last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT VoxView فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\n🎁 کد معرفی تو: ${ref}\nاگر دوستت با این کد ثبت‌نام کند، هر دو یک ماه هدیه می‌گیرید.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
   $('#out').hidden = false; $('#sum').innerHTML = `<b>${name}</b> · ${plan} · <span style="font-family:Mono,monospace;direction:ltr;unicode-bidi:isolate">${devFmt(dev)}</span><br>از ${dDate(iss)} تا ${dDate(exp)} · ${fa(price)} تومان`; $('#link').textContent = link; hist();
 };
 const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'کپی شد ✓'; setTimeout(() => btn.textContent = o, 1500); } catch (e) { btn.textContent = 'کپی نشد'; } };
@@ -152,14 +179,47 @@ $('#cplink').onclick = e => last && copy(last.link, e.target); $('#cpmsg').oncli
 function hist() {
   const h = ls.get('fvtc-hist', []), now = new Date(), mo = h.filter(x => { const d = new Date(x.at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   $('#tot').textContent = `${fa(h.length)} کد · این ماه ${fa(mo.length)} کد و ${fa(mo.reduce((a, b) => a + (b.price || 0), 0))} تومان`;
-  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}${x.dev ? `<br><small style="font-family:Mono,monospace;opacity:.7">${devFmt(x.dev)}</small>` : ''}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td></tr>`).join('');
+  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}${x.dev ? `<br><small style="font-family:Mono,monospace;opacity:.7">${devFmt(x.dev)}</small>` : ''}${x.phone ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.phone.replace(/[<>&]/g, '')}</small>` : ''}${x.cls ? `<br><small>${CLS[x.cls]}</small>` : ''}${x.ref ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.ref}</small>` : ''}${x.gift ? ` <b title="هدیه‌ی معرفی: یک ماه">🎁×${fa(x.gift)}</b>` : ''}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td></tr>`).join('');
 }
 const dl = (name, text, type) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
-$('#csv').onclick = () => { const h = ls.get('fvtc-hist', []); dl('FVT_codes.csv', '﻿name,device,months,start,end,price\n' + h.map(x => [x.name.replace(/,/g, ' '), x.dev ? devFmt(x.dev) : '', x.months, dDate(x.iss), dDate(x.exp), x.price].join(',')).join('\n'), 'text/csv'); };
+$('#csv').onclick = () => { const h = ls.get('fvtc-hist', []); dl('FVT_codes.csv', '﻿name,device,phone,class,months,start,end,price,referral_code,referred_by,gifts_owed\n' + h.map(x => [x.name.replace(/,/g, ' '), x.dev ? devFmt(x.dev) : '', x.phone || '', x.cls ? CLS[x.cls] : '', x.months, dDate(x.iss), dDate(x.exp), x.price, x.ref || '', (x.by || '').replace(/,/g, ' '), x.gift || 0].join(',')).join('\n'), 'text/csv'); };
 const readP = () => { ['1', '3', '6'].forEach(m => P[m] = +String($('#p' + m).value).replace(/[^\d]/g, '') || 0); P.ig = $('#ig').value.trim().replace(/^@/, ''); P.tg = $('#tg').value.trim().replace(/^@/, ''); P.ph = $('#ph').value.trim(); P.nt = $('#nt').value.trim(); P.base = $('#base').value.trim() || P.base; ls.set('fvtc-prices', P); };
 $('#savep').onclick = e => { readP(); $('#price').value = P[months] || $('#price').value; e.target.textContent = 'ذخیره شد ✓'; setTimeout(() => e.target.textContent = 'ذخیره', 1500); };
 $('#cfg').onclick = () => { readP(); dl('config.json', JSON.stringify({ prices: { 1: P[1], 3: P[3], 6: P[6] }, currency: 'تومان', instagram: P.ig, telegram: P.tg, phone: P.ph, note: P.nt }, null, 2), 'application/json'); };
+/* certificate: A4 landscape JPEG inside a one-page PDF (Ali 2026-12-14) */
+let clv = 1;
+document.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) { clv = +b.dataset.lv; document.querySelectorAll('[data-lv]').forEach(x => x.classList.toggle('on', x === b)); } });
+function pdfOf(jpg, w, h) { const W = 842, Hh = 595, parts = [], te = new TextEncoder(); let len = 0; const off = []; const push = x => { const u = typeof x === 'string' ? te.encode(x) : x; parts.push(u); len += u.length; };
+  push('%PDF-1.4\n'); const obj = (n, body) => { off[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+  obj(1, () => push('<</Type/Catalog/Pages 2 0 R>>')); obj(2, () => push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+  obj(3, () => push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${Hh}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+  obj(4, () => { push(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); push(jpg); push('\nendstream'); });
+  const cs = `q ${W} 0 0 ${Hh} 0 0 cm /Im0 Do Q`; obj(5, () => push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+  const xo = len; push('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(n => String(off[n]).padStart(10, '0') + ' 00000 n \n').join('')); push(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`);
+  const out = new Uint8Array(len); let o = 0; parts.forEach(u => { out.set(u, o); o += u.length; }); return out; }
+$('#cmake').onclick = async () => {
+  const name = ($('#cnm').value || '').trim(); if (!name) { $('#cnm').focus(); return; } await document.fonts.ready;
+  const W = 2339, H = 1654, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#07080B'; g.fillRect(0, 0, W, H); const gold = g.createLinearGradient(0, 0, W, 0); gold.addColorStop(0, '#B9802E'); gold.addColorStop(0.5, '#FFE3A6'); gold.addColorStop(1, '#B9802E');
+  g.strokeStyle = gold; g.lineWidth = 10; g.strokeRect(70, 70, W - 140, H - 140); g.lineWidth = 3; g.strokeRect(100, 100, W - 200, H - 200);
+  g.textAlign = 'center'; g.direction = 'ltr'; g.fillStyle = '#E8ECF2'; g.font = '600 56px Unb'; g.fillText('FULL VOCAL TECHNIQUE', W / 2, 260);
+  g.fillStyle = gold; g.fillRect(W / 2 - 360, 300, 720, 4);
+  const LV = ['', 'یک', 'دو', 'سه']; g.direction = 'rtl'; g.fillStyle = '#F6C86E'; g.font = '700 120px Vaz'; g.fillText('گواهی پایان سطح ' + LV[clv], W / 2, 500);
+  g.fillStyle = '#C9D0DA'; g.font = '400 54px Vaz'; g.fillText('این گواهی تأیید می‌کند که', W / 2, 650);
+  g.fillStyle = '#FFFFFF'; g.font = '700 110px Vaz'; g.fillText(name, W / 2, 820);
+  g.fillStyle = '#C9D0DA'; g.font = '400 54px Vaz'; g.fillText('دوره‌ی سطح ' + LV[clv] + ' آموزش صداسازی FULL VOCAL TECHNIQUE را با موفقیت به پایان رسانده است.', W / 2, 960);
+  g.direction = 'ltr'; g.fillStyle = '#9AA4B2'; g.font = '500 40px Mono'; g.fillText('LEVEL ' + clv + ' CERTIFICATE', W / 2, 1050);
+  const no = 'FVT-L' + clv + '-' + Date.now().toString(36).toUpperCase().slice(-6), dt = new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
+  g.strokeStyle = '#6B7280'; g.lineWidth = 2; g.beginPath(); g.moveTo(330, 1360); g.lineTo(930, 1360); g.moveTo(W - 930, 1360); g.lineTo(W - 330, 1360); g.stroke();
+  g.direction = 'rtl'; g.fillStyle = '#E8ECF2'; g.font = '700 50px Vaz'; g.fillText('علی فضلعلی‌پور', W - 630, 1330); g.fillText(dt, 630, 1330);
+  g.fillStyle = '#9AA4B2'; g.font = '400 38px Vaz'; g.fillText('مربی · Ali Fazl Alipour', W - 630, 1420); g.fillText('تاریخ', 630, 1420);
+  g.direction = 'ltr'; g.font = '500 32px Mono'; g.fillStyle = '#6B7280'; g.fillText(no, W / 2, 1480);
+  const jpg = Uint8Array.from(atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), ch => ch.charCodeAt(0)), pdf = pdfOf(jpg, W, H);
+  const h = ls.get('fvtc-cert', []); h.unshift({ at: Date.now(), name, lv: clv, no }); ls.set('fvtc-cert', h);
+  dl('FVT-certificate-L' + clv + '-' + name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') + '.pdf', pdf, 'application/pdf'); $('#cmsg').textContent = 'گواهی ساخته شد · ' + no; window.__cert = { no, bytes: pdf.length };
+};
 $('#chpw').onclick = async () => {
+  if (!KEY || !KEY.jwk) { $('#pmsg').textContent = 'برای تغییر رمز، اول «خروج» بزن و با رمز فعلی دوباره وارد شو.'; return; }
   const pw = $('#npw').value; if (pw.length < 10) { $('#pmsg').textContent = 'رمز حداقل ۱۰ حرف باشد.'; return; }
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await derive(pw, salt, 'encrypt');
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(KEY.jwk))));
