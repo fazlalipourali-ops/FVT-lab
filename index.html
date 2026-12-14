@@ -2373,8 +2373,43 @@ function lpcF(buf, sr) { const D = Math.max(1, Math.round(sr / 11025)), n = Math
   const out = []; let pr = 0, pr2 = 0; for (let f = 150; f <= 4200; f += 10) { const w = 2 * Math.PI * f / fs; let re = 0, im = 0; for (let k = 0; k <= p; k++) { re += a[k] * Math.cos(k * w); im -= a[k] * Math.sin(k * w); } const h = -Math.log(re * re + im * im); if (pr > pr2 && pr > h && f - 10 > 200) out.push(f - 10); pr2 = pr; pr = h; if (out.length >= 3) break; }
   return out.length >= 2 ? out : null; }
 const med = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+/* v2.28: formants → 3D articulators. F1 → jaw open, F2 → tongue front/back (+ high/low with F1), low F2/F3 → lip rounding; blended with the vowel estimate (cu) for stability */
+function a3From(f1, f2, f3, cu) { const lg = Math.log, op = clamp((lg(f1) - lg(290)) / (lg(720) - lg(290)), 0, 1), fr = clamp((lg(f2) - lg(820)) / (lg(2250) - lg(820)), 0, 1), rr = clamp((lg(1150) - lg(f2)) / (lg(1150) - lg(780)), 0, 1) * clamp((620 - f1) / 200, 0, 1) * (f3 ? clamp((2900 - f3) / 500, 0.4, 1) : 0.8);
+  return { open: 0.6 * op + 0.4 * (1 - cu.h), front: 0.5 * fr + 0.5 * cu.f, high: 0.5 * (1 - op) + 0.5 * cu.h, round: 0.5 * rr + 0.5 * cu.r, spread: clamp((fr - 0.6) / 0.4, 0, 1) * (1 - cu.r) }; }
+const a3Want = () => P.a3 !== false && !P.a3weak;
+function a3Load() { if (H.a3) return; H.a3 = { st: 'load' }; const go = () => { try { window.FVTANAT.artic({ size: 320 }).then(c => { if (!a3Want()) { c.dispose(); H.a3 = null; return; } H.a3 = { st: 'ok', c, t0: performance.now(), slow: 0, st0: 0 }; }).catch(() => { H.a3 = { st: 'fail' }; }); } catch (x) { H.a3 = { st: 'fail' }; } };
+  if (window.FVTANAT) return go(); if (H.anatLoading) { const w = () => window.FVTANAT ? go() : H.anatLoading ? setTimeout(w, 300) : (H.a3 = { st: 'fail' }); return w(); }
+  H.anatLoading = true; const sc = document.createElement('script'); sc.src = 'anat.js?v=2.28'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; H.a3 = { st: 'fail' }; }; document.head.appendChild(sc); }
+function a3Off() { if (H.a3 && H.a3.c) H.a3.c.dispose(); H.a3 = null; H.a3rect = null; }
+const A3L = { lip: ['لب', 'lips', '#F08AA2'], tongue: ['زبان', 'tongue', '#FFE3EA'], palate: ['کام', 'palate', '#F0E2B6'], pharynx: ['حلق', 'pharynx', '#A9BBDD'], fold: ['تارها', 'folds', '#FF6FA0'], thyroid: ['تیروئید', 'thyroid', '#7FE3FF'], cricoid: ['کریکوئید', 'cricoid', '#8FA8FF'] };
+/* draws the 3D head (or larynx) into the 2D side panel; false = not ready → caller draws the 2D head */
+function a3Draw(g, X, Y, S, d, on, live, V, tv) {
+  if (!a3Want()) { if (H.a3) a3Off(); return false; } if (!H.a3) a3Load(); const A = H.a3; if (!A || A.st !== 'ok') return false;
+  const c = A.c, now = performance.now(), rest = { open: 0.15, front: 0.4, high: 0.5, round: 0, spread: 0 }; c.size(S);
+  c.set(Object.assign({}, on && V && V.a3 ? V.a3 : rest, { nasal: live && V && V.nat && now - V.nat < 400 ? V.nas || 0 : 0 }));
+  c.target(tv ? a3From(tv[2], tv[3], null, { f: tv[4], h: tv[5], r: tv[6] }) : null);
+  const m = H.m || {}, R = P.range || { lo: 45, hi: 72 }, ok = live && Number.isFinite(m.midi) && m.f0; if (ok) A.st0 = A.st0 * 0.8 + clamp((m.midi - R.lo) / Math.max(5, R.hi - R.lo), 0, 1) * 0.2; c.stretch(A.st0);
+  c.gap(4 * (A.ms || 0)); /* a slow GPU gets fewer 3D frames, so the voice analysis keeps its pace */
+  const t0 = performance.now(), K = A.k || (A.k = document.createElement('canvas')); if (c.render(now)) { if (K.width !== c.canvas.width) { K.width = K.height = c.canvas.width; } const kg = K.getContext('2d'); kg.clearRect(0, 0, K.width, K.height); kg.drawImage(c.canvas, 0, 0); const ms = H.a3fake > 0 ? H.a3fake : performance.now() - t0; A.ms = A.ms ? A.ms * 0.9 + ms * 0.1 : ms; A.nr = (A.nr || 0) + 1; } /* one GPU read per 3D frame; the panel redraws from this copy */
+  g.drawImage(K, X, Y, S, S);
+  const fa = T('a', 'b') === 'a', w = S * c.inset, sw = c.info().swap; H.a3rect = [X / d, Y / d, w / d];
+  g.font = '600 ' + Math.max(9 * d, Math.round(S * 0.042)) + 'px Vaz, Int, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  c.labels().forEach(([k, x, y]) => { const px = X + x * S, py = Y + y * S, L = A3L[k]; if (!L || x < 0.03 || x > 0.97 || y < 0.03 || y > 0.97 || (x * S < w && y * S < w)) return; g.fillStyle = 'rgba(5,7,15,.55)'; const tw = g.measureText(fa ? L[0] : L[1]).width; g.fillRect(px - tw / 2 - 3 * d, py - 7 * d, tw + 6 * d, 14 * d); g.fillStyle = L[2]; g.fillText(fa ? L[0] : L[1], px, py); });
+  /* inset: frame, swap hint, note + vocal-fold stretch bar */
+  g.strokeStyle = '#2A3350'; g.lineWidth = d; g.strokeRect(X + d / 2, Y + d / 2, w - d, w - d); g.fillStyle = '#8A93A6'; g.font = '700 ' + 10 * d + 'px Int, Vaz, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('⇄', X + w - 4 * d, Y + 3 * d);
+  g.textAlign = 'left'; g.fillStyle = '#5B6680'; g.font = '600 ' + 8 * d + 'px Int, Vaz, sans-serif'; g.fillText(sw ? T('سر', 'HEAD') : T('حنجره', 'LARYNX'), X + 4 * d, Y + 3 * d);
+  const bh = 30 * d, by = Y + w - bh, fp = c.info().fold, fn = v => fa ? String(v).replace(/\d/g, q => '۰۱۲۳۴۵۶۷۸۹'[q]) : String(v); g.fillStyle = 'rgba(5,7,15,.85)'; g.fillRect(X + d, by, w - 2 * d, bh - d);
+  g.direction = fa ? 'rtl' : 'ltr'; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = ok ? '#EAF2FA' : '#5B6680'; g.font = '700 ' + 9 * d + 'px Int, Vaz, sans-serif'; g.fillText(ok ? mName(Math.round(m.midi)) + ' · ' + Math.round(m.f0) + ' Hz' : '–', X + w / 2, by + 10 * d);
+  g.fillStyle = '#FFA040'; g.font = '600 ' + 8 * d + 'px Vaz, Int, sans-serif'; g.fillText(T('کشش تار ' + fn(Math.round(fp)) + '٪', 'fold stretch +' + Math.round(fp) + '%'), X + w / 2, by + 20 * d);
+  const bx = X + 5 * d, bw = w - 10 * d; g.fillStyle = '#1C2338'; g.fillRect(bx, by + 23 * d, bw, 4 * d); g.fillStyle = '#FFA040'; g.fillRect(fa ? bx + bw * (1 - clamp(fp / 22, 0, 1)) : bx, by + 23 * d, bw * clamp(fp / 22, 0, 1), 4 * d); g.direction = 'inherit';
+  /* weak device → 2D (remembered; the sheet can turn 3D back on) */
+  if (H.a3fake !== -1 && now - A.t0 > 3000 && A.nr > 30 && (A.ms > 30 || (A.ms > 12 && H.fps && H.fps < 20))) A.slow = (A.slow || 0) + 1; else A.slow = Math.max(0, (A.slow || 0) - 1); /* 3D itself costs too much time per frame */
+  if (A.slow > 90) { P.a3weak = 1; saveP(); a3Off(); toast(T('این دستگاه برای نمای سه‌بعدی کند است؛ نمای دوبعدی روشن شد.', 'This device is slow for the 3D view; switched to 2D.'), 4000); }
+  return true; }
 function vowTick(e, r) {
   H.vtk = (H.vtk || 0) + 1; if (H.vtk % 2) return; const V = H.vow || (H.vow = { q: [], cur: null });
+  /* v2.28: nasal energy = murmur 150–500 Hz against 0.7–3.5 kHz (an estimate: hum/NG/M/N → high) */
+  if (e.fd && r.f0 && r.db > -50) { const bh = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * bh; if (f > 3500) break; const q = Math.pow(10, e.fd[k] / 255 * 8); if (f >= 150 && f < 500) lo += q; else if (f >= 700) hi += q; } const df = 10 * Math.log10((lo + 1e-9) / (hi + 1e-9)), nz = clamp((df - 28) / 12, 0, 1); V.nas = V.nas == null ? nz : V.nas * 0.75 + nz * 0.25; V.ndb = df; V.nat = performance.now(); } else if (V.nas) V.nas *= 0.85;
   const F = r.f0 && r.db > -50 ? lpcF(e.buf, ac().sampleRate) : null; if (F) { V.q.push(F); if (V.q.length > 8) V.q.shift(); V.at = performance.now(); } else if (V.q.length) V.q.shift();
   if (V.cal && V.cal.on) calTick(F);
   if (V.q.length < 4) return; const F1 = med(V.q.map(x => x[0])), F2 = med(V.q.map(x => x[1]));
@@ -2388,6 +2423,7 @@ function vowTick(e, r) {
     V.F3 = F3; V.f0 = r.f0; V.conf = clamp(1 - Math.max(0, (r.f0 - 330) / 400) - Math.max(0, (Math.min(...d) - 1.2) / 2.5), 0, 1);
     const now = ac().currentTime; (V.trail || (V.trail = [])).push({ t: now, p: { ti: V.disp.ti, td: V.disp.td, lip: V.disp.lip }, f0: r.f0, amp: clamp((r.db + 60) / 45, 0.15, 1) }); while (V.trail.length && V.trail[0].t < now - 5) V.trail.shift(); }
   const c = V.cur || tg; V.cur = { f: c.f * 0.7 + tg.f * 0.3, h: c.h * 0.7 + tg.h * 0.3, r: c.r * 0.7 + tg.r * 0.3 };
+  { const F3s = V.q.map(x => x[2]).filter(Number.isFinite), sx = vowSex() === 'f' ? 1.17 : 1; V.a3 = a3From(F1 / sx, F2 / sx, F3s.length >= 3 ? med(F3s) / sx : null, V.cur); }
   const old = V.pc || pc; V.pc = pc.map((x, i) => old[i] * 0.6 + x * 0.4); V.F = [F1, F2]; V.dmin = Math.min(...d);
 }
 /* calibration: the singer sings each of the 6 vowels for 3 s; the middle 2 s give his/her own F1/F2 */
@@ -2399,7 +2435,8 @@ function vowSheet() { const k = P.vowT || ''; openSheet(`<div class="sh"><b>${T(
 <div class="sh"><small>${T('واکه‌ی هدف (خط‌چین سبز = جای درست زبان و لب)', 'Target vowel (green dashes = correct tongue & lip place)')}</small></div>
 ${[['', '–', T('بدون هدف', 'No target')]].concat(VOW.map(v => [v[0], v[1], '/' + VOWEN[v[0]] + '/'])).map(v => it('vowt', v[1], v[2], '', `data-v="${v[0]}"`, k === v[0] ? 'hi' : '')).join('')}
 ${it('vowcal', '◎', T('کالیبره کردن واکه‌ها', 'Calibrate vowels'), T('شش واکه را هر کدام ۳ ثانیه بخوانید؛ برنامه صدای خود شما را یاد می‌گیرد', 'Sing each of the 6 vowels for 3 s; the app learns your own voice'))}
-${P.vref ? it('vowcalx', '↺', T('پاک کردن کالیبراسیون', 'Clear calibration'), '') : ''}`, 'vow'); }
+${P.vref ? it('vowcalx', '↺', T('پاک کردن کالیبراسیون', 'Clear calibration'), '') : ''}
+${it('a3tog', '◩', T('نمای سه‌بعدی: ', '3D view: ') + (a3Want() ? T('روشن', 'on') : T('خاموش (دوبعدی)', 'off (2D)')), T('سر و حنجره‌ی واقعی؛ تخمینی از صدا، نه تصویر دهان · روی مربع کوچک بزنید تا سر و حنجره جابه‌جا شوند', 'Real head and larynx; an estimate from the sound, not an image of the mouth · tap the small square to swap head and larynx'), '', a3Want() ? 'hi' : '')}`, 'vow'); }
 /* head profile (facing left) with tongue + lips; cur = singer, tgt = target (green dashes) */
 function drawHead(g, X, Y, S, cur, tgt, d) {
   const P_ = (x, y) => [X + x * S, Y + y * S];
@@ -2525,12 +2562,12 @@ function drawSide() {
   box(y, Hs[3], T('واکه · آرتیکولاسیون', 'Vowel · articulation')); { const h = Hs[3], V = H.vow, now = performance.now(), on = !!(V && V.pc && live && V.at && now - V.at < 400 && V.dmin < 3.2), C = V && V.cal && V.cal.on ? V.cal : null;
     H.vowRect = [y / d, (y + h) / d]; const HS = Math.min(h - 24 * d, (W - 2 * pad) * 0.6), hx = fa ? pad + 2 * d : W - pad - 2 * d - HS, tk = C ? VOW[Math.min(C.i, 5)][0] : P.vowT, tv = tk ? VOW.find(v => v[0] === tk) : null; /* during calibration the prompted vowel is the target */
     const vL = i => T(VOW[i][1], VOWEN[VOW[i][0]]), cur = V && V.cur ? Object.assign({}, V.cur, { live: on }) : { f: 0.4, h: 0.5, r: 0, live: false };
-    drawHead(g, hx, y + 20 * d, HS, cur, tv ? { f: tv[4], h: tv[5], r: tv[6] } : null, d);
+    if (!a3Draw(g, hx, y + 20 * d, HS, d, on, live, V, tv)) { H.a3rect = null; drawHead(g, hx, y + 20 * d, HS, cur, tv ? { f: tv[4], h: tv[5], r: tv[6] } : null, d); }
     const rx0 = fa ? hx + HS + 6 * d : pad + 8 * d, rx1 = fa ? W - pad - 8 * d : hx - 6 * d, rc = (rx0 + rx1) / 2;
     if (C) { const vv = VOW[Math.min(C.i, 5)], left = Math.max(0, Math.ceil((3000 - (now - C.t0)) / 1000)); T1(T('بخوانید', 'Sing'), rc, y + 40 * d, '#D4AF5A', 12, 'center', '700 '); T1(T(vv[1], '/' + VOWEN[vv[0]] + '/'), rc, y + 90 * d, '#EAF2FA', 44, 'center'); T1('/' + VOWEN[vv[0]] + '/  ' + left, rc, y + 112 * d, '#8A93A6', 12, 'center', '600 '); T1((C.i + 1) + ' / 6', rc, y + 132 * d, '#5B6680', 11, 'center', '600 '); }
     else { let bi = -1; if (on) { bi = 0; V.pc.forEach((x, i) => { if (x > V.pc[bi]) bi = i; }); }
       T1(bi >= 0 ? vL(bi) : '–', rc, y + 64 * d, bi >= 0 ? '#EAF2FA' : '#5B6680', 40, 'center');
-      if (tv) { const okv = bi >= 0 && VOW[bi][0] === tk; T1(T('هدف: ', 'Target: ') + vL(VOW.indexOf(tv)) + (bi >= 0 ? (okv ? '  ✓' : '  ✗') : ''), rc, y + 84 * d, bi < 0 ? '#8A93A6' : okv ? '#7CFF4F' : '#FF6B6B', 11, 'center', '700 '); }
+      if (tv) { const okv = bi >= 0 && VOW[bi][0] === tk; g.direction = fa ? 'rtl' : 'ltr'; T1(T('هدف: ', 'Target: ') + vL(VOW.indexOf(tv)) + (bi >= 0 ? (okv ? '  ✓' : '  ✗') + '  ' + (fa ? String(Math.round(V.pc[VOW.indexOf(tv)] * 100)).replace(/\d/g, q => '۰۱۲۳۴۵۶۷۸۹'[q]) + '٪' : Math.round(V.pc[VOW.indexOf(tv)] * 100) + '%') : ''), rc, y + 84 * d, bi < 0 ? '#8A93A6' : okv ? '#7CFF4F' : '#FF6B6B', 11, 'center', '700 '); g.direction = 'inherit'; }
       else T1(T('لمس کنید: هدف / کالیبره', 'Tap: target / calibrate'), rc, y + 84 * d, '#5B6680', 10, 'center', '600 ');
       if (P.vref) T1(T('◎ کالیبره‌شده', '◎ calibrated'), rc, y + 100 * d, '#4FB8F5', 9, 'center', '600 ');
       const ord = VOW.map((v, i) => [i, on ? V.pc[i] : 0]).sort((a, b) => b[1] - a[1]).slice(0, 4); let by = y + 108 * d; const rowH = (y + h - 8 * d - by) / 4;
@@ -3337,7 +3374,8 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.27 · 2026-12-14</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.28 · 2026-12-14</p>
+<p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoxView خودبه‌خود به هنرجو نمی‌رسد. VoxView را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoxView ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoxView playback does not reach the student by itself. Open VoxView in a Chrome tab → in Meet Present → Chrome Tab → the VoxView tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3443,7 +3481,7 @@ const savePF = () => { try { localStorage.setItem('fvt-prof', JSON.stringify(PF)
 const ANAT_G = { 'THYROID': 'thy', 'HIDDEN LEVER': 'cri', 'HOURGLASS': 'aes', 'SECOND GATE': 'ff', 'LARYNX HEIGHT': 'lh', 'EDGES': 'ed', 'VELUM': 'vel', 'TONGUE': 'tng', 'JAW': 'jaw', 'LIPS': 'lip', 'HEAD & NECK': 'hn', 'TORSO': 'tor' };
 function anatOpen(k) { const go = () => { try { window.FVTANAT.open(k, { lang: T('fa', 'en') }); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
-  const sc = document.createElement('script'); sc.src = 'anat.js?v=2.23'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+  const sc = document.createElement('script'); sc.src = 'anat.js?v=2.28'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 function profSheet() {
   const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
   let last = '', rows = '';
@@ -3512,7 +3550,7 @@ async function onClick(ev) {
     case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } setView(v); closeSheet(); setTimeout(sizeAll, 30); break;
     case 'dual': P.split = !P.split; if (P.split && P.view !== 'pitch' && P.view !== 'spec') setView('pitch'); saveP(); updTop(); setTimeout(sizeAll, 30); drawStatic(); toast(P.split ? T('پیچ بالا · طیف‌نگار پایین', 'Pitch above · spectrogram below') : T('نمای تکی', 'Single view'), 1500); break; /* Ali 2026-12-11 */
     case 'viewsheet': viewSheet(); break;
-    case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top; if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
+    case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top, xx = ev.clientX - rc.left, ar = H.a3rect; if (ar && H.a3 && H.a3.c && xx >= ar[0] && xx <= ar[0] + ar[2] && yy >= ar[1] && yy <= ar[1] + ar[2]) { H.a3.c.swap(); drawStatic(); break; } if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
     case 'vowt': P.vowT = v || null; saveP(); closeSheet(); break;
     case 'anat': anatOpen(v); break;
     case 'arttg': ART.tgt = v || null; P.vowT = ART.tgt; saveP(); drawArt(); break;
@@ -3521,6 +3559,7 @@ async function onClick(ev) {
     case 'artman': ART.man = !ART.man; if (ART.man && !ART.mp) ART.mp = Object.assign({}, (H.vow && H.vow.disp) || FVTTRACT.CANON.a); artPointer(); drawArt(); break;
     case 'arttap': break;
     case 'vowcal': closeSheet(); calStart(); break;
+    case 'a3tog': if (a3Want()) { P.a3 = false; a3Off(); } else { P.a3 = true; delete P.a3weak; } saveP(); closeSheet(); drawStatic(); break;
     case 'vowcalx': delete P.vref; saveP(); closeSheet(); toast(T('کالیبراسیون پاک شد.', 'Calibration cleared.')); break;
     case 'tools': toolsSheet(); break;
     case 'micset': P.micId = v; P.src = 'mic'; saveP(); if (H.eng && H.eng.kind === 'mic') { stopEngine(); needLive(); } toolsSheet(); toast(T('میکروفون انتخاب شد.', 'Microphone selected.')); break;
@@ -4245,7 +4284,7 @@ function vzBoardTap(e) {
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
+window.FVTHOME = { _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
