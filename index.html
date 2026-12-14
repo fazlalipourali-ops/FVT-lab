@@ -2002,7 +2002,7 @@ const CSS = `
 `;
 
 function build() {
-  if (H.built) return; H.built = true; P.view = 'spec'; P.split = false; H.cmpSingle = true; /* always opens on Single + Spectrogram (Ali 2026-12-11) */
+  if (H.built) return; H.built = true; setTimeout(labOffer, 2500); P.view = 'spec'; P.split = false; H.cmpSingle = true; /* always opens on Single + Spectrogram (Ali 2026-12-11) */
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
@@ -3132,6 +3132,7 @@ function menuSheet() {
   openSheet(`<div class="sh"><b>${T('منو', 'Menu')}</b><span>FVT VoxView</span></div>
 <div class="grp"><h4>${T('آموزش', 'Training')}</h4>
 ${it('profsheet', '◆', T('مهارت فیگورها', 'Figure proficiency'), T('چک‌لیست ۲۶ مورد · ضبط، بازخوانی و تأیید مربی', '26-item checklist · record, recall, coach approval'), '', 'hi')}
+${it('anat', '◐', T('آزمایشگاه آناتومی · ۱۶ درس', 'Anatomy lab · 16 lessons'), T('حنجره‌ی سه‌بعدی: لمس، برش، نماها', '3D larynx: tap, section, views'), 'data-v="lab"')}
 ${it('pathsheet', '▦', T('مسیر FVT · ۱۳ ماژول', 'FVT path · 13 modules'), 'ZERO POINT … TORSO')}
 ${it('singsheet', '♫', T('وکالایزر', 'Vocalizer'), T('پیانو می‌زند، اپ می‌شنود و نمره می‌دهد', 'Piano plays, the app listens and scores'))}
 ${it('refsheet', '★', T('نمونه‌های مربی', 'Coach reference'), REF ? T('یک نمونه ذخیره شده', 'One reference saved') : T('ذخیره‌ی نمونه‌ی درست برای مقایسه', 'Save a correct take to compare'))}
@@ -3289,7 +3290,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + esc(l.name) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.21 · 2026-12-14</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.23 · 2026-12-14</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
 <p class="note">${T(`<b>● ضبط</b>: میکروفون روشن می‌شود و ضبط شروع می‌شود؛ دوباره بزنید تا ذخیره شود.<br><b>■</b>: توقف میکروفون. <b>▶</b>: پخش آخرین ضبط روی همین نمودارها.<br><b>♫</b>: تمرین با پیانو و نمره‌دهی.<br><b>دکمه‌های پایین</b>: نت و پیچ، طیف‌نگار، طیف توان، مقایسه با مربی.<br><b>MIC/کلاس</b>: در گوگل میت روی «کلاس» بزنید و زبانه‌ی میت را با «Share tab audio» انتخاب کنید تا صدای هنرجو تحلیل شود.<br><b>کلاویه‌ها</b>: روی هر کلاویه بزنید تا صدایش پخش شود و نت هدف شود؛ ◎ هدف را پاک می‌کند.<br><b>HOLD</b>: نمودار را ثابت نگه می‌دارد.<br><b>♪ بالا</b>: خط پیچ را روی طیف‌نگار نشان می‌دهد. <b>Hz</b>: عدد هرتز روی برچسب.<br>اعداد برای آموزش هستند، نه تشخیص پزشکی.`, `<b>● Record</b> starts the mic and recording; tap again to save.<br><b>■</b> stops the mic. <b>▶</b> plays the last take through these views.<br><b>♫</b> piano exercises with scoring.<br>Bottom buttons switch views.<br><b>MIC/Class</b>: in Google Meet choose Class and share the Meet tab with tab audio.<br>Tap a piano key to hear it and set a target; ◎ clears it.<br>Measures are for training, not medical diagnosis.`)}</p>`, 'help');
@@ -3395,7 +3396,7 @@ const savePF = () => { try { localStorage.setItem('fvt-prof', JSON.stringify(PF)
 const ANAT_G = { 'THYROID': 'thy', 'HIDDEN LEVER': 'cri', 'HOURGLASS': 'aes', 'SECOND GATE': 'ff', 'LARYNX HEIGHT': 'lh', 'EDGES': 'ed', 'VELUM': 'vel', 'TONGUE': 'tng', 'JAW': 'jaw', 'LIPS': 'lip', 'HEAD & NECK': 'hn', 'TORSO': 'tor' };
 function anatOpen(k) { const go = () => { try { window.FVTANAT.open(k, { lang: T('fa', 'en') }); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
-  const sc = document.createElement('script'); sc.src = 'anat.js?v=2.19'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+  const sc = document.createElement('script'); sc.src = 'anat.js?v=2.23'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 function profSheet() {
   const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
   let last = '', rows = '';
@@ -3435,6 +3436,10 @@ async function onFile(ev) {
   if (H.pf) { H.pfSel = H.pf.id; H.pf = null; updTop(); profSheet(); }
 }
 function setView(v) { H.singFrozen = null; if (!VIEWS[v]) v = 'spec'; P.view = v; saveP(); updTop(); }
+function labOffer() { try { if (navigator.webdriver || localStorage.getItem('fvt-lab-offer')) return; localStorage.setItem('fvt-lab-offer', '1'); } catch (e) { return; }
+  const d = document.createElement('div'); d.id = 'h-laboffer'; d.setAttribute('dir', T('rtl', 'ltr')); d.style.cssText = 'position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:9000;width:min(92vw,380px);background:#0E1116;color:#E9EDF2;border:1px solid rgba(94,230,208,.45);border-radius:14px;padding:14px 16px;font:500 14px/1.6 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+  d.innerHTML = `<b style="display:block;color:#5EE6D0;font-size:15px">${T('تازه: آزمایشگاه آناتومی', 'New: Anatomy lab')}</b><span style="font-weight:400;font-size:13px;color:#C3CAD6">${T('حنجره‌ی سه‌بعدی واقعی با ۱۶ درس: روی هر بخش بزنید، برش بزنید و از چهار نما ببینید.', 'A real 3D larynx with 16 lessons: tap any part, cut sections and see four views.')}</span><div style="display:flex;gap:8px;margin-top:10px"><button data-o="go" style="flex:1;height:38px;border-radius:10px;border:0;background:#5EE6D0;color:#0E1116;font:600 14px inherit;cursor:pointer">${T('باز کن', 'Open')}</button><button data-o="x" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#E9EDF2;font:500 14px inherit;cursor:pointer">${T('بعداً', 'Later')}</button></div>`;
+  d.addEventListener('click', ev => { const b = ev.target.closest('[data-o]'); if (!b) return; d.remove(); if (b.dataset.o === 'go') anatOpen('lab'); }); (document.getElementById('home') || document.body).appendChild(d); setTimeout(() => { if (d.isConnected) d.remove(); }, 15000); }
 function toast(s, ms) { const z = $('#vz-toast'); if (z) { z.textContent = s; z.style.display = document.body.classList.contains('vzon') ? 'block' : 'none'; } const t = $('#h-toast'); if (!t) return; t.textContent = s; t.style.display = 'block'; H.toastT = performance.now() + (ms || 3800); }
 async function shot() {
   const st = $('#h-stage'), r0 = st.getBoundingClientRect(), d = 2, c = document.createElement('canvas'); c.width = r0.width * d; c.height = (r0.height + 60) * d; const g = c.getContext('2d');
