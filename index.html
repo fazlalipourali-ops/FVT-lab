@@ -3432,7 +3432,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.29.3 · 2026-12-16</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.30 · 2026-12-16</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoxView خودبه‌خود به هنرجو نمی‌رسد. VoxView را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoxView ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoxView playback does not reach the student by itself. Open VoxView in a Chrome tab → in Meet Present → Chrome Tab → the VoxView tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -3601,7 +3601,7 @@ function coachStage(lines) { /* same picture as «عکس صفحه», with the st
   g.textAlign = 'right'; g.direction = 'rtl'; g.fillStyle = '#EAF2FA'; g.font = '700 ' + 15 * d + 'px Vaz, Int, sans-serif'; g.fillText(lines[0], (r0.width - 14) * d, 30 * d);
   g.fillStyle = '#9FB3C8'; g.font = '500 ' + 12 * d + 'px Vaz, Int, sans-serif'; g.fillText(lines[1], (r0.width - 14) * d, 56 * d);
   g.fillStyle = '#2AABEE'; g.fillRect(0, (top - 2) * d, c.width, 2 * d);
-  return new Promise(ok => c.toBlob(b => ok(b), 'image/png')); }
+  return new Promise(ok => c.toBlob(b => ok(b), 'image/jpeg', 0.92)); }
 async function coachSheet() {
   if (H.eng && H.eng.rec && H.eng.rec.state === 'recording') { toast(T('اول ضبط را تمام کنید (توقف)، بعد ارسال کنید.', 'Stop the recording first, then send.')); return; }
   const tk = coachTake();
@@ -3613,7 +3613,7 @@ async function coachSheet() {
 <label class="cs-l">${T('نام شما', 'Your name')}<input id="h-csname" value="${esc(nm)}" autocomplete="name"></label>
 <label class="cs-l">${T('پیام برای مربی (اختیاری)', 'Message for the coach (optional)')}<textarea id="h-csmsg" rows="2" placeholder="${T('مثلاً: نت‌های بالا فشار می‌آید', 'e.g. high notes feel tight')}"></textarea></label>
 <button class="cs-go" data-h="coachgo" id="h-csgo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 4.1 2.9 11c-1.2.5-1.2 1.2 0 1.5l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5z" fill="#fff"/></svg>${T('ارسال در تلگرام', 'Send on Telegram')}</button>
-<p class="cs-st" id="h-csst">${T('تلگرام باز می‌شود؛ مربی', 'Telegram opens; choose the coach')} <b dir="ltr">@${esc(coachHandle())}</b> ${T('را انتخاب کنید و بفرستید.', 'and send.')}${dev ? '<br>' + T('کد دستگاه', 'Device ID') + ': <b dir="ltr">' + esc(dev) + '</b>' : ''}</p>`, 'coach');
+<p class="cs-st" id="h-csst">${T('مستقیم برای مربی در تلگرام فرستاده می‌شود (گروه خودتان، اگر وصل شده باشد).', 'Sent straight to the coach on Telegram (your own group, if linked).')}${dev ? '<br>' + T('کد دستگاه', 'Device ID') + ': <b dir="ltr">' + esc(dev) + '</b>' : ''}</p>`, 'coach');
   H.cs = null;
   try {
     const s = tk.stats || {}, dur = Math.round(tk.dur || 0), when = new Date(tk.at || Date.now());
@@ -3628,15 +3628,29 @@ async function coachSheet() {
     if (f(s.jitter)) st.push('Jitter: ' + s.jitter.toFixed(2) + ' %'); if (f(s.shimmer)) st.push('Shimmer: ' + s.shimmer.toFixed(2) + ' %');
     if (f(s.ring)) st.push(T('درخشش ۲ تا ۴ کیلوهرتز', 'Ring 2–4 kHz') + ': ' + s.ring.toFixed(1) + ' dB');
     if (s.vib && f(s.vib.rate) && s.vib.rate > 0) st.push(T('ویبراتو', 'Vibrato') + ': ' + s.vib.rate.toFixed(1) + ' Hz' + (f(s.vib.extent) ? ', ±' + Math.round(s.vib.extent) + ' cent' : ''));
-    const pngName = wavName.replace(/\.[a-z0-9]+$/, '.png'), show = b => { const pv = $('#h-csprev'); if (pv) { const u = URL.createObjectURL(b); pv.innerHTML = '<img alt="" src="' + u + '">'; } };
-    H.cs = { id: tk.id, files: [new File([img], pngName, { type: 'image/png' }), new File([wavB], wavName, { type: wavB.type })], stats: st, dur, when, take: tk.name || '', dev };
+    const pngName = wavName.replace(/\.[a-z0-9]+$/, '.jpg'), show = b => { const pv = $('#h-csprev'); if (pv) { const u = URL.createObjectURL(b); pv.innerHTML = '<img alt="" src="' + u + '">'; } };
+    H.cs = { id: tk.id, files: [new File([img], pngName, { type: 'image/jpeg' }), new File([wavB], wavName, { type: wavB.type })], stats: st, dur, when, take: tk.name || '', dev };
     show(img); const go = $('#h-csgo'); if (go) go.disabled = false;
-    const ni = $('#h-csname'); if (ni) ni.addEventListener('input', () => { clearTimeout(H.csT); if (go) go.disabled = true; H.csT = setTimeout(async () => { if (!H.cs || H.cs.id !== tk.id) return; const b2 = await coachStage(hdr(ni.value.trim())); H.cs.files[0] = new File([b2], pngName, { type: 'image/png' }); show(b2); if (go) go.disabled = false; }, 450); });
+    const ni = $('#h-csname'); if (ni) ni.addEventListener('input', () => { clearTimeout(H.csT); if (go) go.disabled = true; H.csT = setTimeout(async () => { if (!H.cs || H.cs.id !== tk.id) return; const b2 = await coachStage(hdr(ni.value.trim())); H.cs.files[0] = new File([b2], pngName, { type: 'image/jpeg' }); show(b2); if (go) go.disabled = false; }, 450); });
   } catch (e) { const pv = $('#h-csprev'); if (pv) pv.textContent = T('آماده‌سازی ممکن نشد؛ دوباره امتحان کنید.', 'Could not prepare it; try again.'); }
 }
 function coachText(nm, msg) { const c = H.cs, w = c.when;
   return ['🎤 FVT VoxView · ' + T('ارسال برای مربی', 'Sent to coach'), T('هنرجو', 'Student') + ': ' + (nm || '-'), T('کد دستگاه', 'Device ID') + ': ' + (c.dev || '-'), T('ضبط', 'Take') + ': ' + c.take + ' (' + c.dur + ' s)', T('تاریخ', 'Date') + ': ' + w.toLocaleString(T('fa-IR', 'en-GB'))].concat(c.stats).concat(msg ? ['', '💬 ' + msg] : []).join('\n'); }
-function coachGo() { const c = H.cs; if (!c) return;
+const COACH_BOT = 'https://fvt-bot.fvt-coach.workers.dev', COACH_BOT_TG = 'FVTCoachBot';
+async function coachBot() { const c = H.cs; if (!c || c.busy) return; const go = $('#h-csgo'), st = $('#h-csst');
+  const nm = (($('#h-csname') || {}).value || '').trim(), msg = (($('#h-csmsg') || {}).value || '').trim(); try { if (nm) localStorage.setItem('fvt-student', nm); } catch (e) {}
+  const text = coachText(nm, msg), dev = c.dev || ((APP().dev && APP().dev()) || ''); c.busy = true; if (go) { go.disabled = true; go.lastChild.textContent = T(' در حال ارسال…', ' Sending…'); }
+  const fd = new FormData(); fd.append('dev', dev); fd.append('name', nm); fd.append('text', text); fd.append('img', c.files[0], c.files[0].name); if (c.files[1]) fd.append('audio', c.files[1], c.files[1].name);
+  let res = null; try { const ac2 = new AbortController(), tm = setTimeout(() => ac2.abort(), 60000); const r = await fetch(((APP().cfg && APP().cfg().bot) || COACH_BOT) + '/send', { method: 'POST', body: fd, signal: ac2.signal }); clearTimeout(tm); res = await r.json().catch(() => null); if (!r.ok && res) res.ok = false; } catch (e) { res = null; }
+  c.busy = false; H.csLast = { mode: 'bot', ok: !!(res && res.ok), res, text };
+  if (res && res.ok) {
+    if (res.to === 'coach' && !res.reply) { if (go) { go.disabled = false; go.lastChild.textContent = T(' ✓ ارسال شد', ' ✓ Sent'); go.dataset.h = 'close'; }
+      if (st) st.innerHTML = T('✅ برای مربی فرستاده شد. برای اینکه جواب مربی به تلگرام خودتان برسد، یک بار ربات را باز کنید و START را بزنید:', '✅ Sent to the coach. To receive the coach’s answer on Telegram, open the bot once and tap START:') + `<br><a class="cs-go" style="margin-top:8px;text-decoration:none" href="https://t.me/${COACH_BOT_TG}?start=${encodeURIComponent(dev)}" target="_blank" rel="noopener">${T('باز کردن ربات FVT', 'Open the FVT bot')}</a>`; return; }
+    closeSheet(); toast(res.to === 'group' ? T('✅ در گروه شما با مربی فرستاده شد.', '✅ Sent to your group with the coach.') : T('✅ برای مربی فرستاده شد؛ جواب در تلگرام می‌آید.', '✅ Sent to the coach; the answer comes on Telegram.'), 7000); return; }
+  if (go) { go.disabled = false; go.lastChild.textContent = T(' ارسال دستی با تلگرام', ' Send manually with Telegram'); go.dataset.h = 'coachshare'; }
+  if (st) st.innerHTML = res && res.err === 'limit' ? T('امروز بیش از حد ارسال شده؛ فردا دوباره امتحان کنید یا دستی بفرستید.', 'Too many sends today; try tomorrow or send manually.') : T('ارسال مستقیم ممکن نشد (اینترنت یا فیلتر). با دکمه‌ی بالا دستی در تلگرام بفرستید.', 'Direct sending failed (connection or filtering). Use the button above to send manually on Telegram.'); }
+function coachGo() { return coachBot(); }
+function coachShare() { const c = H.cs; if (!c) return;
   const nm = (($('#h-csname') || {}).value || '').trim(), msg = (($('#h-csmsg') || {}).value || '').trim(); try { if (nm) localStorage.setItem('fvt-student', nm); } catch (e) {}
   const text = coachText(nm, msg), tg = coachHandle(), st = $('#h-csst');
   try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
@@ -3686,6 +3700,7 @@ async function onClick(ev) {
     case 'tools': toolsSheet(); break;
     case 'coach': coachSheet(); break;
     case 'coachgo': coachGo(); break;
+    case 'coachshare': coachShare(); break;
     case 'micset': P.micId = v; P.src = 'mic'; saveP(); if (H.eng && H.eng.kind === 'mic') { stopEngine(); needLive(); } toolsSheet(); toast(T('میکروفون انتخاب شد.', 'Microphone selected.')); break;
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
