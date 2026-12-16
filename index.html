@@ -165,6 +165,9 @@ body.focus .lpsdf{height:90px}
 .take .ic svg{width:24px;height:24px}
 .take .mid{flex:1}.take b{display:block;font-size:15px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .take .meta{font-size:12px;color:var(--mute)}
+.take .tck{font-size:22px;font-weight:800;border:2px solid var(--line);background:transparent;color:#fff}.take.tsel{border-color:var(--blue)}.take.tsel .tck{background:var(--blue);border-color:var(--blue);color:#05050A}.ttabs{display:flex;gap:8px;margin:16px 0 4px}.ttabs button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:700 15px inherit}.ttabs button.on{border-color:var(--blue);color:#fff;background:#10233A}.ttabs span{opacity:.7;font-weight:500;margin-inline-start:4px}
+.take .cact{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;order:5}.take:has(.cact){flex-wrap:wrap}.take .cact .btn{min-height:34px;font-size:13px;padding:0 10px}.take .mv{font-size:19px}
+.take.selbar{position:sticky;top:6px;z-index:3;flex-wrap:wrap}.take.selbar .btn[disabled]{opacity:.4}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .chip{font:500 11px Mono;padding:2px 8px;border-radius:8px;background:#121829;color:var(--blue);direction:ltr}
 .chip.p{color:var(--pink)}
@@ -800,19 +803,28 @@ R.studio = () => {
   <b>${t('ضبط تازه', 'New recording')}</b><small>${t('ضبط‌کننده‌ی گوشی باز می‌شود؛ بعد از ضبط، فایل خودکار تحلیل می‌شود. برای جیتر و شیمر یک واکه‌ی کشیده‌ی ۳ ثانیه‌ای بخوان.', 'Your phone’s recorder opens; the file is analysed when you finish. For jitter and shimmer, sing a steady vowel for 3 seconds.')}</small>
   <input type="file" id="cap" accept="audio/*" capture hidden><input type="file" id="pick" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" hidden>
   <div class="row" style="width:100%;margin-top:16px"><label class="btn ghost sm" for="pick" role="button">${svg('file', 18)}${t('انتخاب فایل', 'Choose file')}</label><button class="btn ghost sm" data-a="demo">${svg('spark', 18)}${t('نمونه‌های نمایشی', 'Demo takes')}</button></div></section>
-  <div class="figbar"><h3>${t('کتابخانه‌ی ضبط‌ها', 'Your takes')}</h3><span class="eye">${faN(S.takes.length)} ${t('ضبط', 'takes')}</span></div>
-  ${S.takes.length ? S.takes.map(takeRow).join('') : `<div class="empty">${t('هنوز ضبطی نداری. اولین «آ» کشیده را ضبط کن، یا نمونه‌های نمایشی را ببین.', 'No takes yet. Record your first sustained “ah”, or try the demo takes.')}</div>`}
+  <div class="ttabs"><button data-a="ttab" data-v="mine" class="${S.ttab !== 'coach' ? 'on' : ''}">🎤 ${t('صدای من', 'My voice')} <span>${faN(S.takes.filter(x => !x.ref).length)}</span></button><button data-a="ttab" data-v="coach" class="${S.ttab === 'coach' ? 'on' : ''}">🎓 ${t('صدای مربی', 'Coach voice')} <span>${faN(S.takes.filter(x => x.ref).length)}</span></button></div>
+  <div class="figbar"><h3>${S.ttab === 'coach' ? t('صدای مربی', 'Coach voice') : t('صدای من', 'My voice')}</h3>${tabTakes().length && !S.sel ? `<button class="btn sm ghost" data-a="selon">☑ ${t('انتخاب', 'Select')}</button>` : ''}</div>
+  ${S.sel ? selBar() : ''}
+  ${tabTakes().length ? tabTakes().map(takeRow).join('') : `<div class="empty">${S.ttab === 'coach' ? t('هنوز صدای مربی ذخیره نشده. در «مقایسه» روی «▲ بالا» ضبط کنید، یا کلید «ذخیره» را بزنید، یا یک ضبط را با «→ صدای مربی» به اینجا بیاورید.', 'No coach voice yet. Record on «▲ Upper» in Compare, press Store, or move a take here with «→ Coach voice».') : t('هنوز ضبطی نداری. اولین «آ» کشیده را ضبط کن، یا نمونه‌های نمایشی را ببین.', 'No takes yet. Record your first sustained “ah”, or try the demo takes.')}</div>`}
   <p class="note-sample">${t('ضبط‌ها فقط روی همین دستگاه نگه داشته می‌شوند.', 'Takes are kept on this device only.')}</p>`;
 };
+/* v2.29.1 (Ali): select several takes, select all, delete together · «صدای مربی» = takes with ref:true, kept apart from «صدای من» */
+function tabTakes() { const c = S.ttab === 'coach'; return S.takes.filter(x => !!x.ref === c); }
+function selBar() { const n = S.sel.size, all = n === tabTakes().length && n > 0;
+  if (S.selAsk) return `<div class="take selbar" style="border-color:var(--pink)"><div class="mid"><b>${faN(n)} ${t('ضبط حذف شود؟', n === 1 ? 'take will be deleted. Sure?' : 'takes will be deleted. Sure?')}</b><span class="meta">${t('این کار برگشت ندارد.', 'This cannot be undone.')}</span></div><button class="btn sm ghost" data-a="selno">${t('نه', 'No')}</button><button class="btn sm pink" data-a="seldel">${t('حذف', 'Delete')}</button></div>`;
+  return `<div class="take selbar"><button class="btn sm ghost" data-a="selall">${all ? t('هیچ‌کدام', 'None') : t('انتخاب همه', 'Select all')}</button><span class="mid" style="text-align:center"><b>${faN(n)} ${t('انتخاب شد', 'selected')}</b></span><button class="btn sm pink" data-a="selask" ${n ? '' : 'disabled'}>${svg('del', 18)}${t('حذف', 'Delete')}</button><button class="btn sm ghost" data-a="seloff">${t('لغو', 'Cancel')}</button></div>`; }
 function takeRow(r) {
   const s = r.stats, d = new Date(r.at);
-  const when = d.toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString(L === 'fa' ? 'fa-IR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  const when = d.toLocaleDateString(L === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short' }) + (L === 'fa' ? '، ' : ' · ') + d.toLocaleTimeString(L === 'fa' ? 'fa-IR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
   if (S.renaming === r.id) return `<div class="take"><div class="mid"><div class="ren"><input id="renin" value="${esc(r.name)}" maxlength="40" aria-label="${t('نام ضبط', 'Take name')}"><button class="btn sm" data-a="rensave" data-id="${r.id}">${t('ذخیره', 'Save')}</button></div></div></div>`;
+  if (S.sel) { const on = S.sel.has(r.id); return `<div class="take ${on ? 'tsel' : ''}"><button class="ic tck" data-a="seltg" data-id="${r.id}" aria-pressed="${on}" aria-label="${t('انتخاب', 'Select')}">${on ? '✓' : ''}</button><button class="mid" data-a="seltg" data-id="${r.id}" style="text-align:start"><b>${esc(r.name)}</b><span class="meta">${when}${L === 'fa' ? '، ' : ' · '}<span class="mono">${r.dur.toFixed(1)} s</span></span></button></div>`; }
   if (S.confirmDel === r.id) return `<div class="take" style="border-color:var(--pink)"><div class="mid"><b>${t('حذف شود؟', 'Delete this take?')} ${esc(r.name)}</b></div><button class="btn sm ghost" data-a="delno">${t('نه', 'No')}</button><button class="btn sm pink" data-a="delyes" data-id="${r.id}">${t('حذف', 'Delete')}</button></div>`;
   return `<div class="take ${r.ref ? 'isref' : ''}"><button class="ic" data-open="${r.id}" aria-label="${t('تحلیل', 'Analyse')}">${svg('wave', 24)}</button>
-  <button class="mid" data-open="${r.id}" style="text-align:start"><b>${esc(r.name)}</b><span class="meta">${when} · <span class="mono">${r.dur.toFixed(1)} s</span></span>
+  <button class="mid" data-open="${r.id}" style="text-align:start"><b>${esc(r.name)}</b><span class="meta">${when}${L === 'fa' ? '، ' : ' · '}<span class="mono">${r.dur.toFixed(1)} s</span></span>
   <span class="chips"><span class="chip">${D.note(s.f0med).name}</span><span class="chip">CPP ${fx(s.cpp)}</span>${Number.isFinite(s.jitter) ? `<span class="chip p">Jit ${fx(s.jitter, 2)}%</span>` : ''}</span></button>
-  <span class="tk-act"><button class="iconbtn ${r.ref ? 'star' : ''}" data-a="refx" data-id="${r.id}" aria-label="${t('مرجع', 'Reference')}">${svg('star')}</button><button class="iconbtn" data-a="dl" data-id="${r.id}" aria-label="${t('دانلود', 'Download')}">${svg('dl')}</button>
+  ${r.ref ? `<span class="cact"><button class="btn sm" data-a="cshow" data-v="spec" data-id="${r.id}">▥ ${t('طیف‌نگار', 'Spectrogram')}</button><button class="btn sm" data-a="cshow" data-v="pitch" data-id="${r.id}">♪ ${t('پیچ', 'Pitch')}</button><button class="btn sm" data-a="cshow" data-v="cmp" data-id="${r.id}">⇅ ${t('مقایسه ▲', 'Compare ▲')}</button></span>` : ''}
+  <span class="tk-act"><button class="iconbtn mv" data-a="refx" data-id="${r.id}" aria-label="${r.ref ? t('برگرداندن به صدای من', 'Back to My voice') : t('انتقال به صدای مربی', 'Move to Coach voice')}" title="${r.ref ? t('← صدای من', '← My voice') : t('→ صدای مربی', '→ Coach voice')}">${r.ref ? '🎤' : '🎓'}</button><button class="iconbtn" data-a="dl" data-id="${r.id}" aria-label="${t('دانلود', 'Download')}">${svg('dl')}</button>
   <button class="iconbtn" data-a="ren" data-id="${r.id}" aria-label="${t('تغییر نام', 'Rename')}">${svg('edit')}</button><button class="iconbtn" data-a="del" data-id="${r.id}" aria-label="${t('حذف', 'Delete')}">${svg('del')}</button></span></div>`;
 }
 const selTake = (id, v) => `<select class="sel" data-sel="${v}" aria-label="${t('انتخاب ضبط', 'Choose take')}">${S.takes.map(r => `<option value="${r.id}" ${r.id === id ? 'selected' : ''}>${esc(r.name)} · ${r.dur.toFixed(1)}s</option>`).join('')}</select>`;
@@ -1277,7 +1289,7 @@ function render() {
   if (S.view === 'compare' && S.takes.length >= 2) drawCompare();
   if (S.view === 'progress') drawTrends();
 }
-function go(v) { if (v !== 'lab') stopLive(); stopPlay(); S.msg = v === 'studio' ? S.msg : null; S.view = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
+function go(v) { if (v !== 'lab') stopLive(); stopPlay(); if (v !== 'studio') { S.sel = null; S.selAsk = false; } S.msg = v === 'studio' ? S.msg : null; S.view = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-go],[data-a],[data-open],[data-fmax],[data-lf],[data-mc],[data-set],[data-mark],[data-tg],[data-og],[data-exlv],[data-cr],[data-src]'); if (!el) return; const d = el.dataset;
@@ -1303,6 +1315,8 @@ document.addEventListener('click', async e => {
   else if (a === 'singgo') singStart();
   else if (a === 'singstop') singStop(false);
   else if (a === 'refx') { const r = S.takes.find(x => x.id === d.id); if (r) { r.ref = !r.ref; await dbPut(r); render(); } }
+  else if (a === 'ttab') { S.ttab = d.v; S.sel = null; S.selAsk = false; S.confirmDel = null; render(); }
+  else if (a === 'cshow') { go('home'); setTimeout(() => { try { window.FVTHOME.showTake(d.id, d.v); } catch (er) {} }, 60); }
   else if (a === 'dl') { const r = S.takes.find(x => x.id === d.id); if (r) { const mime = r.mime || 'audio/wav', ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'wav'; const u = URL.createObjectURL(new Blob([r.bytes], { type: mime })), aa = document.createElement('a'); aa.href = u; aa.download = 'FVT_' + r.name.replace(/[^\p{L}\p{N}\u200c _-]/gu, '').trim().replace(/\s+/g, '_') + '.' + ext; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
   else if (a === 'devcopy' || a === 'devsend') { const id = devFmt(await deviceId()), txt = t('سلام، شناسه‌ی دستگاه من برای FVT VoxView: ', 'Hello, my FVT VoxView device ID: ') + id;
     /* sign-up only via Instagram, Telegram or email (Ali 2026-12-14): Instagram/Telegram cannot prefill, so the message is copied first */
@@ -1334,6 +1348,13 @@ document.addEventListener('click', async e => {
   else if (a === 'ren') { S.renaming = d.id; S.confirmDel = null; render(); const i = $('#renin'); if (i) { i.focus(); i.select(); } }
   else if (a === 'rensave') { const r = S.takes.find(x => x.id === d.id), v = ($('#renin').value || '').trim(); if (r && v) { r.name = v.slice(0, 40); await dbPut(r); } S.renaming = null; render(); }
   else if (a === 'del') { S.confirmDel = d.id; S.renaming = null; render(); }
+  else if (a === 'selon') { S.sel = new Set(); S.selAsk = false; S.confirmDel = null; S.renaming = null; render(); }
+  else if (a === 'seloff') { S.sel = null; S.selAsk = false; render(); }
+  else if (a === 'seltg') { if (!S.sel) return; if (S.sel.has(d.id)) S.sel.delete(d.id); else S.sel.add(d.id); S.selAsk = false; render(); }
+  else if (a === 'selall') { if (!S.sel) return; S.sel = S.sel.size === tabTakes().length ? new Set() : new Set(tabTakes().map(x => x.id)); S.selAsk = false; render(); }
+  else if (a === 'selask') { if (S.sel && S.sel.size) { S.selAsk = true; render(); } }
+  else if (a === 'selno') { S.selAsk = false; render(); }
+  else if (a === 'seldel') { if (!S.sel) return; const ids = [...S.sel]; for (const id of ids) { await dbDel(id); cache.delete(id); } S.takes = S.takes.filter(x => !S.sel.has(x.id)); if (S.sel.has(S.cur)) S.cur = null; if (S.sel.has(S.A)) S.A = null; if (S.sel.has(S.B)) S.B = null; S.sel = null; S.selAsk = false; render(); }
   else if (a === 'delno') { S.confirmDel = null; render(); }
   else if (a === 'delyes') { await dbDel(d.id); S.takes = S.takes.filter(x => x.id !== d.id); cache.delete(d.id); if (S.cur === d.id) S.cur = null; S.confirmDel = null; render(); }
   else if (a === 'f0t') { S.showF0 = !S.showF0; el.classList.toggle('on'); drawOverlay(); }
@@ -1360,7 +1381,7 @@ const hb = $('#homebtn'); if (hb) hb.addEventListener('click', () => go('home'))
 $('#lang').addEventListener('click', () => { L = L === 'fa' ? 'en' : 'fa'; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.view && R[h]) go(h); });
 
-window.FVTAPP = { cfg: () => CONFIG, dev: () => DEVID, importBytes: (b, n, o) => importBytes(b, n, o), go: v => go(v), lic: () => LICS, lang: () => L, takes: () => S.takes, ensure: id => ensure(id), checkLicence: () => checkLicence(), set: () => SET, saveSet: () => saveSet(), setLang: v => { L = v; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); } };
+window.FVTAPP = { cfg: () => CONFIG, markCoach: async (id, nm) => { const r = S.takes.find(x => x.id === id); if (!r) return null; r.ref = true; if (nm) r.name = nm; await dbPut(r); return r; }, coachCount: () => S.takes.filter(x => x.ref).length, dev: () => DEVID, importBytes: (b, n, o) => importBytes(b, n, o), go: v => go(v), lic: () => LICS, lang: () => L, takes: () => S.takes, ensure: id => ensure(id), checkLicence: () => checkLicence(), set: () => SET, saveSet: () => saveSet(), setLang: v => { L = v; try { localStorage.setItem('fvt-lang', L); } catch (e) {} render(); } };
 (async () => {
   const h = location.hash.slice(1); if (R[h]) S.view = h;
   await openDB(); S.takes = (await dbAll()).sort((a, b) => b.at - a.at);
@@ -2906,6 +2927,7 @@ async function recallTo(pane, src) {
     for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const fk = (b + 0.5) / nb * FMAX / bhz, k0 = Math.min(BIN - 2, Math.floor(fk)), fr = Math.min(1, Math.max(0, fk - k0)); u[i * nb + b] = Math.round(SP[i * BIN + k0] * (1 - fr) + SP[i * BIN + k0 + 1] * fr); }
     const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
     const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
+    if (P.view !== 'cmp' && pane !== 'top') H.curTake = o; /* v2.29.3 */
     if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = vzWin(o, false); setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
     if (P.view === 'spec') { H.specTake = o; H.vz = H.vz || {}; H.vz.spec = vzWin(o, false); setSrev(true); drawStatic(); toast('▥ ' + label); closeSheet(); return; }
     if (pane === 'top') H.cmpTop = o; else H.cmpBot = o; H.vz = H.vz || {}; H.vz.cmp = vzWin(o, false);
@@ -2938,11 +2960,14 @@ async function recToggle() {
       const n = (APP().takes ? APP().takes().length : 0) + 1, nm = (P.src === 'tab' ? T('کلاس ', 'Class ') : T('ضبط ', 'Take ')) + faN(n) + (H.sing && H.sing.ex ? ' · ' + T(H.sing.ex.fa, H.sing.ex.en) : '');
       H._pendO = null; if (P.view === 'cmp' && H.last) { const o = Object.assign({ label: nm }, H.last); if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = o; else H.cmpBot = o; H._pendO = o; H.vz = H.vz || {}; H.vz.cmp = vzWin(o, true); }
       else if (P.view === 'pitch' && H.last) { H.ptake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.pitch = vzWin(H.ptake, true); H._pendO = H.ptake; }
-      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = vzWin(H.specTake, true); H._pendO = H.specTake; } // spectrogram stays live; touching it opens the last take for review
+      else if (P.view === 'spec' && H.last) { H.specTake = Object.assign({ label: nm }, H.last); H.vz = H.vz || {}; H.vz.spec = vzWin(H.specTake, true); H._pendO = H.specTake; }
+      if (P.view !== 'cmp' && H.last) H.curTake = H._pendO || Object.assign({ label: nm }, H.last); /* v2.29.3: the same take follows to Pitch / Pitch+Spect / Spectrogram (Ali) */
+      if (P.view !== 'cmp' && H.curTake && !H._pendO) H._pendO = H.curTake; // spectrogram stays live; touching it opens the last take for review
       toast(T('در حال ذخیره و تحلیل…', 'Saving and analysing…'), 9000);
       const pit = H.pf && PF_ITEMS.find(x => x.id === H.pf.id); const nm2 = pit ? faN(pit.n) + ' · ' + T(pit.fa, pit.en) + ' · ' + H.pf.inv : nm;
       const r = APP().importBytes ? await APP().importBytes(bytes, nm2, { mime: e.rec.mimeType, stay: true }) : null;
       if (r && r.id && H._pendO) { H._pendO.take = r.id; H._pendO = null; }
+      if (r && r.id && P.view === 'cmp' && (H.cmpTarget || 'bot') === 'top' && APP().markCoach) { const cn = APP().coachCount ? APP().coachCount() + 1 : 1; await APP().markCoach(r.id, T('مربی ', 'Coach ') + faN(cn)); toast(T('صدای مربی ذخیره شد در «ضبط‌ها › صدای مربی».', 'Saved to My takes › Coach voice.')); return; } /* v2.29.1: the upper (coach) pane goes to «صدای مربی», not «صدای من» (Ali) */
       if (pit && r) { pfLink(r); H.pfSel = H.pf.id; H.pf = null; updTop(); stopEngine(); profSheet(); return; }
       toast(r ? T('ذخیره شد در «ضبط‌های من». برای شنیدن ▶ را بزنید.', 'Saved to My takes. Tap ▶ to listen.') : T('ضبط ذخیره نشد.', 'Could not save the take.'));
     };
@@ -2968,6 +2993,7 @@ function finishSess(s) {
 function saveRef() {
   if (!H.last) { toast(T('اول یک ضبط از همین صفحه انجام دهید (● را بزنید، بخوانید، دوباره ● را بزنید).', 'First record a take on this screen.')); return; }
   REF = H.last; H.refImg = null;
+  { const L = APP().takes ? APP().takes() : [], tk = L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0]; if (tk && !tk.ref && Math.abs((tk.at || 0) - (H.last.at || 0)) < 120000 && APP().markCoach) { const cn = APP().coachCount ? APP().coachCount() + 1 : 1; APP().markCoach(tk.id, T('مربی ', 'Coach ') + faN(cn)); } } /* v2.29.1: «ذخیره» also files the take under «صدای مربی» */
   try { localStorage.setItem('fvt-ref', JSON.stringify({ bins: REF.bins, c: u8b64(REF.cols), f0: REF.f0, ring: REF.ring, cl: REF.cl, ons: REF.ons, at: REF.at })); toast(T('نمونه‌ی مربی ذخیره شد. نمای «مقایسه با مربی» را ببینید.', 'Coach reference saved. Open the Coach view.')); }
   catch (e) { toast(T('حافظه پر است؛ نمونه فقط تا بستن برنامه می‌ماند.', 'Storage full; reference kept until you close the app.')); }
   setView('cmp');
@@ -3406,7 +3432,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoxView</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.29 · 2026-12-16</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoxView v2.29.3 · 2026-12-16</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoxView خودبه‌خود به هنرجو نمی‌رسد. VoxView را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoxView ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoxView playback does not reach the student by itself. Open VoxView in a Chrome tab → in Meet Present → Chrome Tab → the VoxView tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -3552,6 +3578,8 @@ async function onFile(ev) {
   if (r) { pfLink(r); toast(T('فایل ذخیره شد.', 'File saved.')); } else toast(T('این فایل باز نشد.', 'Could not open this file.'));
   if (H.pf) { H.pfSel = H.pf.id; H.pf = null; updTop(); profSheet(); }
 }
+function carryTake() { const o = H.curTake; if (!o || H.sess || (H.sing && H.sing.on) || P.view === 'cmp') return; const pv = P.view === 'pitch' || P.split, sv = P.view === 'spec' || P.split; H.vz = H.vz || {};
+  if (pv) { if (H.ptake !== o) { H.ptake = o; H.vz.pitch = vzWin(o, false); } setPrev(true); } if (sv) { if (H.specTake !== o) { H.specTake = o; H.vz.spec = vzWin(o, false); } setSrev(true); } if (pv || sv) drawStatic(); }
 function setView(v) { H.singFrozen = null; if (!VIEWS[v]) v = 'spec'; P.view = v; saveP(); updTop(); }
 function labOffer() { try { if (navigator.webdriver || localStorage.getItem('fvt-lab-offer')) return; localStorage.setItem('fvt-lab-offer', '1'); } catch (e) { return; }
   const d = document.createElement('div'); d.id = 'h-laboffer'; d.setAttribute('dir', T('rtl', 'ltr')); d.style.cssText = 'position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:9000;width:min(92vw,380px);background:#0E1116;color:#E9EDF2;border:1px solid rgba(94,230,208,.45);border-radius:14px;padding:14px 16px;font:500 14px/1.6 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35)';
@@ -3559,7 +3587,7 @@ function labOffer() { try { if (navigator.webdriver || localStorage.getItem('fvt
   d.addEventListener('click', ev => { const b = ev.target.closest('[data-o]'); if (!b) return; d.remove(); if (b.dataset.o === 'go') anatOpen('lab'); }); (document.getElementById('home') || document.body).appendChild(d); setTimeout(() => { if (d.isConnected) d.remove(); }, 15000); }
 function toast(s, ms) { const z = $('#vz-toast'); if (z) { z.textContent = s; z.style.display = document.body.classList.contains('vzon') ? 'block' : 'none'; } const t = $('#h-toast'); if (!t) return; t.textContent = s; t.style.display = 'block'; H.toastT = performance.now() + (ms || 3800); }
 /* ---------- v2.28.2 «ارسال برای مربی» (Ali 2026-12-16): the last take — full screen image + WAV + numbers — to the coach's Telegram ---------- */
-function coachTake() { const L = APP().takes ? APP().takes() : []; return L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; }
+function coachTake() { const L = (APP().takes ? APP().takes() : []).filter(x => !x.ref); /* the student's own voice, never a coach sample */ return L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; }
 function coachName() { let n = ''; try { n = localStorage.getItem('fvt-student') || ''; } catch (e) {} if (!n) { const L = APP().lic ? APP().lic() : null; if (L && L.ok && L.name) n = L.name; } return n; }
 function coachHandle() { const c = APP().cfg ? APP().cfg() : null; return (c && c.telegram) || 'fazlalipour'; }
 function coachStage(lines) { /* same picture as «عکس صفحه», with the student's details on top */
@@ -3641,8 +3669,8 @@ async function onClick(ev) {
   try { ac().resume(); } catch (e) {}
   if (a.startsWith('vz') && vzAct(a, v)) return;
   switch (a) {
-    case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } setView(v); closeSheet(); setTimeout(sizeAll, 30); break;
-    case 'dual': P.split = !P.split; if (P.split && P.view !== 'pitch' && P.view !== 'spec') setView('pitch'); saveP(); updTop(); setTimeout(sizeAll, 30); drawStatic(); toast(P.split ? T('پیچ بالا · طیف‌نگار پایین', 'Pitch above · spectrogram below') : T('نمای تکی', 'Single view'), 1500); break; /* Ali 2026-12-11 */
+    case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } setView(v); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); }, 30); break;
+    case 'dual': P.split = !P.split; if (P.split && P.view !== 'pitch' && P.view !== 'spec') setView('pitch'); saveP(); updTop(); setTimeout(() => { sizeAll(); carryTake(); }, 30); drawStatic(); toast(P.split ? T('پیچ بالا · طیف‌نگار پایین', 'Pitch above · spectrogram below') : T('نمای تکی', 'Single view'), 1500); break; /* Ali 2026-12-11 */
     case 'viewsheet': viewSheet(); break;
     case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top, xx = ev.clientX - rc.left, ar = H.a3rect; if (ar && H.a3 && H.a3.c && xx >= ar[0] && xx <= ar[0] + ar[2] && yy >= ar[1] && yy <= ar[1] + ar[2]) { H.a3.c.swap(); drawStatic(); break; } if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
     case 'vowt': P.vowT = v || null; saveP(); closeSheet(); break;
@@ -3662,7 +3690,7 @@ async function onClick(ev) {
     case 'srcset': P.src = v; saveP(); if (H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')) { stopEngine(); needLive(); } toolsSheet(); if (v === 'tab') toast(T('حالت کلاس: بعد از ● زبانه‌ی گوگل میت را انتخاب و «Share tab audio» را روشن کنید.', 'Class mode: pick the Meet tab and turn on "Share tab audio".'), 6000); break;
     case 'board': H.board = !H.board; updTop(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'res': P.res = !P.res; saveP(); toolsSheet(); toast(P.res ? T('تحلیل رزونانس روشن شد', 'Resonance analysis on') : T('تحلیل رزونانس خاموش شد', 'Resonance analysis off')); break;
-    case 'clearv': H.singFrozen = null; H.live = null; setSrev(false); setPrev(false); if (H.vz) H.vz = {}; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.fill = 0; H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
+    case 'clearv': H.curTake = null; H.singFrozen = null; H.live = null; setSrev(false); setPrev(false); if (H.vz) H.vz = {}; H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.fill = 0; H.lr = null; updRangeBadge(); { const sc = $('#h-spec'); if (sc) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } } if (P.view === 'cmp') { if ((H.cmpTarget || 'bot') === 'top') H.cmpTop = null; else H.cmpBot = null; } if (H.eng && H.eng.peak) H.eng.peak.fill(0); drawStatic(); toast(T('صفحه پاک شد', 'Cleared')); break;
     case 'grid': P.grid = !P.grid; saveP(); updTop(); drawStatic(); if (H.sheet === 'tools') toolsSheet(); break;
     case 'pfix': P.pfix = P.pfix === false; saveP(); drawStatic(); toolsSheet(); break;
     case 'lvlt': P.lvl = P.lvl === false; saveP(); drawStatic(); toolsSheet(); break;
@@ -4380,7 +4408,8 @@ function vzBoardTap(e) {
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _mri: () => H.mri ? { w: H.mri.w.map(x => Math.round(x * 100) / 100) } : null, _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
+window.FVTHOME = { _cur: () => H.curTake ? H.curTake.label : null, showTake: (id, v) => { closeSheet(); const vv = v === 'pitch' || v === 'spec' || v === 'cmp' ? v : 'spec'; if (vv === 'cmp') H.cmpSingle = false; setView(vv);
+    setTimeout(async () => { await recallTo(vv === 'cmp' ? 'top' : 'bot', { take: id }); if (vv === 'cmp') { H.cmpSingle = false; H.cmpTarget = 'bot'; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(T('صدای مربی در بالا · ● ضبط را بزنید تا صدای شما در پایین ضبط شود', 'Coach above · tap ● Record and your voice goes below'), 6000); } }, 30); }, /* v2.29.2: Compare = two panes, coach above, the student's next take below (Ali) */ _mri: () => H.mri ? { w: H.mri.w.map(x => Math.round(x * 100) / 100) } : null, _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, startDemo: () => startEngine('demo'), sing: () => singStart()
