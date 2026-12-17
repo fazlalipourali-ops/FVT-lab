@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 .num{font-family:Mono;direction:ltr;text-align:left}
 .warn{background:#2A1622;border:1px solid #FF3DAA55;color:#FFB3D9;border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px}
 [hidden]{display:none!important}
+.hdel{min-width:44px;height:40px;padding:0 10px;border-radius:12px;border:1px solid #FF8A7A66;background:transparent;color:#FF8A7A;font:700 13px Vaz,sans-serif;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -79,7 +80,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <section class="panel">
       <h1 style="font-size:16px">کدهای صادرشده</h1>
       <div class="mute" id="tot"></div>
-      <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>مدت</th><th>تا</th><th>مبلغ</th></tr></thead><tbody id="hist"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>مدت</th><th>تا</th><th>مبلغ</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+      <div id="delmsg" class="mute" style="min-height:26px;margin:8px 0"></div>
       <button class="btn ghost" id="csv">دانلود فهرست (CSV)</button>
     </section>
 
@@ -171,15 +173,26 @@ $('#make').onclick = async () => {
   const price = +String($('#price').value).replace(/[^\d]/g, '') || 0;
   const h = H0, at = Date.now(), ref = refOf(dev, String(at)); if (refBy) refBy.gift = (refBy.gift || 0) + 1; h.unshift({ at, name, dev, months, iss, exp, price, phone, cls, ref, by: refBy ? refBy.name : '' }); ls.set('fvtc-hist', h);
   const plan = (PLANS.find(p => p[0] === months) || [0, months + ' ماهه'])[1] + (cls ? ' · ' + CLS[cls] : '') + (bonus ? ' + یک ماه هدیه‌ی معرفی' : '');
-  last = { link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} FVT VoxView فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\n🎁 کد معرفی تو: ${ref}\nاگر دوستت با این کد ثبت‌نام کند، هر دو یک ماه هدیه می‌گیرید.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
+  last = { at, link, msg: `سلام ${name} عزیز 🎙️\nاشتراک ${plan} نوار صدا · FVT VoiceGraph فعال شد.\nاز ${dDate(iss)} تا ${dDate(exp)}\n\nلینک فعال‌سازی و نصب:\n${link}\n\n📱 اندروید: لینک را در Chrome باز کن ← منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحه اصلی».\n🍏 آیفون: لینک را در Safari باز کن ← دکمه‌ی اشتراک ⬆️ ← Add to Home Screen. اگر برنامه بعد از باز شدن کد خواست، همین لینک را در کادر بچسبان.\n💻 کامپیوتر: لینک را در Chrome یا Edge باز کن ← آیکن نصب در نوار آدرس.\n\nاجازه‌ی میکروفون را بده.\n\n🎁 کد معرفی تو: ${ref}\nاگر دوستت با این کد ثبت‌نام کند، هر دو یک ماه هدیه می‌گیرید.\n\nFVT – FULL VOCAL TECHNIQUE\nعلی فضل‌علی‌پور` };
   $('#out').hidden = false; $('#sum').innerHTML = `<b>${name}</b> · ${plan} · <span style="font-family:Mono,monospace;direction:ltr;unicode-bidi:isolate">${devFmt(dev)}</span><br>از ${dDate(iss)} تا ${dDate(exp)} · ${fa(price)} تومان`; $('#link').textContent = link; hist();
 };
 const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'کپی شد ✓'; setTimeout(() => btn.textContent = o, 1500); } catch (e) { btn.textContent = 'کپی نشد'; } };
 $('#cplink').onclick = e => last && copy(last.link, e.target); $('#cpmsg').onclick = e => last && copy(last.msg, e.target);
+/* delete a code that was made by mistake (Ali 2026-12-17): first tap asks, second tap deletes; «برگردان» brings the last one back */
+let delAt = 0, delT = 0, undo = null;
+function delMsg(t, u) { const d = $('#delmsg'); d.innerHTML = t + (u ? ' <button class="hdel" id="hundo" style="width:auto;padding:0 12px">برگردان</button>' : ''); }
+document.addEventListener('click', e => {
+  if (e.target.closest('#hundo') && undo) { const h = ls.get('fvtc-hist', []); h.splice(Math.min(undo.i, h.length), 0, undo.x); const g = undo.x.by && h.find(y => y.name === undo.x.by && y !== undo.x); if (g && undo.g) g.gift = (g.gift || 0) + 1; ls.set('fvtc-hist', h); undo = null; delMsg('برگشت ✓'); hist(); return; }
+  const b = e.target.closest('[data-del]'); if (!b) return; const at = +b.dataset.del; clearTimeout(delT);
+  if (delAt !== at) { delAt = at; hist(); delT = setTimeout(() => { delAt = 0; hist(); }, 4000); return; }
+  delAt = 0; const h = ls.get('fvtc-hist', []), i = h.findIndex(y => y.at === at); if (i < 0) { hist(); return; } const x = h.splice(i, 1)[0];
+  const g = x.by && h.find(y => y.name === x.by && y.gift > 0); if (g) g.gift -= 1; /* the wrong code also gave a referral gift */
+  ls.set('fvtc-hist', h); undo = { x, i, g: !!g }; if (last && last.at === at) { last = null; $('#out').hidden = true; } delMsg('«' + x.name.replace(/[<>&]/g, '') + '» پاک شد.', true); hist();
+});
 function hist() {
   const h = ls.get('fvtc-hist', []), now = new Date(), mo = h.filter(x => { const d = new Date(x.at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   $('#tot').textContent = `${fa(h.length)} کد · این ماه ${fa(mo.length)} کد و ${fa(mo.reduce((a, b) => a + (b.price || 0), 0))} تومان`;
-  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}${x.dev ? `<br><small style="font-family:Mono,monospace;opacity:.7">${devFmt(x.dev)}</small>` : ''}${x.phone ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.phone.replace(/[<>&]/g, '')}</small>` : ''}${x.cls ? `<br><small>${CLS[x.cls]}</small>` : ''}${x.ref ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.ref}</small>` : ''}${x.gift ? ` <b title="هدیه‌ی معرفی: یک ماه">🎁×${fa(x.gift)}</b>` : ''}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td></tr>`).join('');
+  $('#hist').innerHTML = h.slice(0, 60).map(x => `<tr><td>${x.name.replace(/[<>&]/g, '')}${x.dev ? `<br><small style="font-family:Mono,monospace;opacity:.7">${devFmt(x.dev)}</small>` : ''}${x.phone ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.phone.replace(/[<>&]/g, '')}</small>` : ''}${x.cls ? `<br><small>${CLS[x.cls]}</small>` : ''}${x.ref ? `<br><small style="font-family:Mono,monospace;opacity:.7">${x.ref}</small>` : ''}${x.gift ? ` <b title="هدیه‌ی معرفی: یک ماه">🎁×${fa(x.gift)}</b>` : ''}</td><td>${x.months >= 120 ? 'مربی' : fa(x.months) + ' ماه'}</td><td>${dDate(x.exp)}</td><td class="num">${(x.price || 0).toLocaleString('en-US')}</td><td><button class="hdel" data-del="${x.at}" aria-label="پاک کردن ${x.name.replace(/[<>&"]/g, '')}">${delAt === x.at ? 'پاک شود؟' : '✕'}</button></td></tr>`).join('');
 }
 const dl = (name, text, type) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
 $('#csv').onclick = () => { const h = ls.get('fvtc-hist', []); dl('FVT_codes.csv', '﻿name,device,phone,class,months,start,end,price,referral_code,referred_by,gifts_owed\n' + h.map(x => [x.name.replace(/,/g, ' '), x.dev ? devFmt(x.dev) : '', x.phone || '', x.cls ? CLS[x.cls] : '', x.months, dDate(x.iss), dDate(x.exp), x.price, x.ref || '', (x.by || '').replace(/,/g, ' '), x.gift || 0].join(',')).join('\n'), 'text/csv'); };

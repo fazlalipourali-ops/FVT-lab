@@ -1,7 +1,7 @@
 {
-  "name": "FVT VoxView",
-  "short_name": "VoxView",
-  "description": "FVT – FULL VOCAL TECHNIQUE VoxView voice laboratory. Created by Ali Fazl Alipour.",
+  "name": "نوار صدا · FVT VoiceGraph",
+  "short_name": "نوار صدا",
+  "description": "FVT – FULL VOCAL TECHNIQUE · VoiceGraph voice laboratory. Created by Ali Fazl Alipour.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
