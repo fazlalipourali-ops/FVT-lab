@@ -2077,9 +2077,9 @@ const CSS = `
 /* ==== top bar v3 (Ali 2026-12-17): brand + section name · send to coach · one Menu key (plexi.js) ==== */
 #home .hd2 .msp{flex:1;min-width:0}#home .hd.hd2{min-height:48px;box-sizing:border-box}
 #home .xbr{display:block;direction:ltr;flex:none;padding-left:4px;white-space:nowrap}
-#home .xbr strong{display:block;font:800 calc(16px / var(--tz,1))/1.15 Pop,Int,sans-serif;letter-spacing:-.045em;color:#141B33}
-#home .xbr em{display:block;font:300 calc(17px / var(--tz,1))/1.15 Pop,Int,sans-serif;letter-spacing:-.03em;font-style:normal;color:#E4551F}
-#home .xbr.xan{margin-left:6px;padding-left:16px;border-left:1.5px solid #B9BEC7}#home .xan strong{letter-spacing:-.02em}
+#home .xbr strong{display:block;font:800 calc(16px / var(--tz,1))/1.15 Pop,Int,sans-serif;letter-spacing:-.045em;color:#111318}
+#home .xbr em{display:block;font:300 calc(17px / var(--tz,1))/1.15 Pop,Int,sans-serif;letter-spacing:-.03em;font-style:normal;color:#111318}
+#home .xan{display:block;flex:none;direction:ltr;white-space:nowrap;margin:0 6px;padding:5px 16px;border-left:1.5px solid #B9BEC7;font:300 calc(21px / var(--tz,1))/1.2 Pop,Int,sans-serif;letter-spacing:-.02em;color:#D9232E}
 #home .mbar.mb3{display:flex!important;flex:none!important;direction:ltr!important;gap:10px!important;align-items:center;overflow:visible!important}
 #home .mb3 button{display:flex!important;align-items:center;gap:9px;height:36px;padding:0 16px!important;border-radius:20px!important;background:#fff!important;color:#141B33!important;box-shadow:0 1px 5px #1B244433!important;cursor:pointer;transition:transform .15s}
 #home .mb3 button:active{transform:scale(.95)}
@@ -2192,7 +2192,7 @@ function build() {
   const el = document.createElement('div'); el.id = 'home'; el.setAttribute('dir', 'ltr');
   el.innerHTML = `
 <div class="hd hd2">
- <span class="xbr"><strong>Full Vocal Technique</strong><em>Ali Fazl Alipour</em></span><span class="xbr xan"><strong>VOICE GRAPH</strong><em id="h-secn">Spectrogram</em></span><span class="msp"></span>
+ <span class="xbr"><strong>VOICE GRAPH</strong><em>FVT, Ali Fazl Alipour</em></span><span class="xan" id="h-secn">Spectrogram</span><span class="msp"></span>
  <nav class="mbar mb3"><button class="xme" data-h="menu" aria-haspopup="dialog">${FVTPLX.G.ham}<b>Menu</b><i>منو</i></button></nav>
 </div>
 <div class="screen"><div class="hb-demo" id="h-demo"><span id="h-demotx"></span><span style="display:flex;gap:2px"><button data-h="demo" id="h-demob"></button><button data-h="go" data-v="lock" id="h-actb"></button></span></div>
