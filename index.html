@@ -1105,7 +1105,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.38 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.39 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1921,6 +1921,7 @@ const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], c
 /* ---------- persisted settings ---------- */
 let P = { view: 'pitch', ov: true, hz: true, split: true, root: 0, scale: 'major', range: null, tempo: 100, dir: 'updown', guide: true, ex: 'a3', onsetGoal: 'any', custom: [] };
 try { Object.assign(P, JSON.parse(localStorage.getItem('fvt-home') || '{}')); } catch (e) {}
+if (P.view === 'art') P.view = 'spec'; /* v2.39: Articulation is its own page now */
 const saveP = () => { try { localStorage.setItem('fvt-home', JSON.stringify(P)); } catch (e) {} };
 let REF = null; try { const r = JSON.parse(localStorage.getItem('fvt-ref') || 'null'); if (r) { REF = r; REF.cols = b64u8(r.c); } } catch (e) {}
 function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
@@ -2676,7 +2677,7 @@ function loop(ts) {
       for (let q = 0; q < SUB; q++) { let mn = 0, mx = 0; for (let i = Math.floor(st0 + q * seg); i < Math.floor(st0 + (q + 1) * seg); i++) { const v = e.buf[i]; if (v < mn) mn = v; if (v > mx) mx = v; } H.wmin[H.hpos * SUB + q] = mn; H.wmax[H.hpos * SUB + q] = mx; }
       H.wpk = Math.max(pk, H.wpk * 0.998, 0.02);
       H.hpos = (H.hpos + 1) % N; H.fc = (H.fc || 0) + 1; H.fill = (H.fill || 0) + 1; }
-    if ((H.sideOn || H.artOn) && !H.hold) vowTick(e, r);
+    if ((H.sideOn || H.artOn || H.artic) && !H.hold) vowTick(e, r);
     // ring 2–4 kHz vs < 1 kHz
     const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
@@ -2798,7 +2799,7 @@ function drawFrame() {
   if (v.includes('psd')) drawPSD();
   if (v.includes('cmp')) drawCmp();
   if (v.includes('side')) drawSide(); else H.sideOn = false;
-  if (v.includes('art')) drawArt(); else { H.artOn = false; if (CAM.on) camOff(); }
+  if (v.includes('art')) drawArt(); else { H.artOn = false; if (CAM.on && !H.artic) camOff(); }
 }
 /* ---------- vowels / articulation (v2.12, Ali 2026-12-13): LPC formants → % per Persian vowel → tongue/lip estimate on a head profile ---------- */
 const VOW = [['i', 'ای', 290, 2250, 1, 1, 0], ['e', 'اِ', 450, 1850, 0.8, 0.6, 0], ['ae', 'اَ', 680, 1600, 0.6, 0.15, 0], ['a', 'آ', 660, 1050, 0.1, 0.05, 0], ['o', 'اُ', 470, 900, 0.12, 0.55, 0.7], ['u', 'او', 320, 800, 0.05, 0.95, 1]]; /* key, fa, F1, F2 (adult male), tongue front, tongue high, lip round */
@@ -2894,6 +2895,7 @@ function vowTick(e, r) {
   if (e.fd && r.f0 && r.db > -50) { const bh = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * bh; if (f > 3500) break; const q = Math.pow(10, e.fd[k] / 255 * 8); if (f >= 150 && f < 500) lo += q; else if (f >= 700) hi += q; } const df = 10 * Math.log10((lo + 1e-9) / (hi + 1e-9)), nz = clamp((df - 28) / 12, 0, 1); V.nas = V.nas == null ? nz : V.nas * 0.75 + nz * 0.25; V.ndb = df; V.nat = performance.now(); } else if (V.nas) V.nas *= 0.85;
   const F = r.f0 && r.db > -50 ? lpcF(e.buf, ac().sampleRate) : null; if (F) { V.q.push(F); if (V.q.length > 8) V.q.shift(); V.at = performance.now(); } else if (V.q.length) V.q.shift();
   if (V.cal && V.cal.on) calTick(F);
+  if (H.artic) V.f0 = r.f0 || V.f0;
   if (V.q.length < 4) return; const F1 = med(V.q.map(x => x[0])), F2 = med(V.q.map(x => x[1]));
   const d = VOW.map(v => { const R = vowRef(v[0]); return Math.hypot(Math.log(F1 / R[0]) / 0.17, Math.log(F2 / R[1]) / 0.13); }), w = d.map(x => Math.exp(-x * x / 1.6)), sw = w.reduce((a, b) => a + b, 0) || 1, pc = w.map(x => x / sw);
   const tg = { f: 0, h: 0, r: 0 }; VOW.forEach((v, i) => { tg.f += pc[i] * v[4]; tg.h += pc[i] * v[5]; tg.r += pc[i] * v[6]; });
@@ -2971,13 +2973,19 @@ async function camToggle() { if (CAM.on) { camOff(); drawArt(); return; } CAM.on
       try { CAM.fl = await m.FaceLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.fl = await m.FaceLandmarker.createFromOptions(fs, o('CPU')); } }
     if (!CAM.on) { camStop(); return; } CAM.st = 'ok'; requestAnimationFrame(camLoop); }
   catch (e) { CAM.st = 'err'; CAM.err = (e && e.name) || String(e); camStop(); } drawArt(); }
-function camLoop(t) { if (!CAM.on || CAM.st !== 'ok') return; if (!H.artOn) { camOff(); return; } const v = CAM.v;
+function camLoop(t) { if (!CAM.on || CAM.st !== 'ok') return; if (!H.artOn && !H.artic) { camOff(); return; } const v = CAM.v;
   if (v && v.readyState >= 2 && t - CAM.lt > 60) { CAM.lt = t; try { const r = CAM.fl.detectForVideo(v, performance.now()), f = r.faceLandmarks && r.faceLandmarks[0], b = {}; if (r.faceBlendshapes && r.faceBlendshapes[0]) r.faceBlendshapes[0].categories.forEach(c => { b[c.categoryName] = c.score; }); CAM.lm = f || null; CAM.bs = f ? b : null; CAM.at = performance.now(); } catch (e) {} }
   if (!H.eng) drawArt(); requestAnimationFrame(camLoop); }
 function camVals() { const b = CAM.on && CAM.st === 'ok' && CAM.bs && performance.now() - (CAM.at || 0) < 500 ? CAM.bs : null; if (!b) return null; return { j: clamp((b.jawOpen || 0) * 1.25, 0, 1), r: clamp(Math.max(b.mouthPucker || 0, b.mouthFunnel || 0) * 1.3, 0, 1), s: clamp(((b.mouthStretchLeft || 0) + (b.mouthStretchRight || 0) + (b.mouthSmileLeft || 0) + (b.mouthSmileRight || 0)) / 2, 0, 1) }; }
 function artPlayLP(frames, dur) { try { const c = ac(); c.resume(); const x = FVTTRACT.render(frames, c.sampleRate, dur), b = c.createBuffer(1, x.length, c.sampleRate); b.copyToChannel(x, 0); if (ART.src) try { ART.src.stop(); } catch (e) {} const s = c.createBufferSource(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g = c.createGain(); f1.type = f2.type = 'lowpass'; f1.frequency.value = 420; f2.frequency.value = 460; f1.Q.value = 1.6; g.gain.value = 2.2; s.buffer = b; s.connect(f1).connect(f2).connect(g).connect(c.destination); s.start(); ART.src = s; } catch (e) {} }
 function artHear() { const f0 = artPitch(); if (consOf(ART.tgt)) { toast(T('صدای نمونه‌ی حروف به‌زودی با صدای مربی اضافه می‌شود.', 'Coach recordings for consonants are coming soon.'), 4000); return; } if (ART.tgt === 'ng') return artPlayLP([{ t: 0, p: Object.assign({}, FVTTRACT.CANON.u, { lip: 1 }), f0, amp: 0.9 }], 1.6); const p = ART.tgt ? FVTTRACT.CANON[ART.tgt] : (H.vow && H.vow.disp) || FVTTRACT.CANON.a; artPlay([{ t: 0, p, f0, amp: 0.8 }], 1.6); }
-function drawArt() {
+function camFace(g, cw, ch, d) {
+    const v = CAM.v; if (CAM.st === 'ok' && v && v.videoWidth) { const lm = CAM.lm; let bx = 0.5, by = 0.6, bs = 0.75; if (lm) { let x0 = 1, x1 = 0, y0 = 1, y1 = 0; lm.forEach(q => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); bx = (x0 + x1) / 2; by = y0 + (y1 - y0) * 0.62; bs = Math.min(1, (y1 - y0) * 1.05); CAM.box = CAM.box ? { x: CAM.box.x * 0.8 + bx * 0.2, y: CAM.box.y * 0.8 + by * 0.2, s: CAM.box.s * 0.8 + bs * 0.2 } : { x: bx, y: by, s: bs }; } const B = CAM.box || { x: bx, y: by, s: bs };
+      const vw = v.videoWidth, vh = v.videoHeight, sh = B.s * vh, sw = sh * cw / ch, sx = clamp(B.x * vw - sw / 2, 0, vw - sw), sy = clamp(B.y * vh - sh / 2, 0, vh - sh);
+      g.translate(cw, 0); g.scale(-1, 1); g.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch); /* mirrored like a mirror */
+      if (lm) { const P2 = i => [(lm[i].x * vw - sx) / sw * cw, (lm[i].y * vh - sy) / sh * ch]; [[LIPO, '#F2C14E', 3], [LIPI, 'rgba(255,255,255,.8)', 1.5]].forEach(([ix, col, lw]) => { g.beginPath(); ix.forEach((i, n) => { const q = P2(i); n ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.strokeStyle = col; g.lineWidth = lw * d; g.shadowColor = col; g.shadowBlur = 6 * d; g.stroke(); g.shadowBlur = 0; }); } }
+}
+function drawArt() { if (H.artic && !curViews().includes('art')) return;
   H.artOn = true; if (!ART.ini) { ART.ini = 1; ART.tgt = P.vowT || null; } const cv = $('#h-art'); if (!cv || !cv.width) return; artUI(); const g = cv.getContext('2d'), W = cv.width, Hh = cv.height, d = dprOf(cv), V = H.vow, fa = T('a', 'b') === 'a';
   g.fillStyle = '#05050A'; g.fillRect(0, 0, W, Hh); const now = performance.now(), live = !!(V && V.pc && V.at && now - V.at < 450 && H.eng), tv = artTv(), CO = consOf(ART.tgt), TG = CO ? { j: CO[8], r: CO[9] } : ART.tgt ? ART_T[ART.tgt] : null;
   const ui = $('#h-artui'), top = ((ui && ui.offsetHeight) || 36) * d + 30 * d, bot = 18 * d, avail = Hh - top - bot, gap = 12 * d, camW = CAM.on ? Math.min(avail * 0.78, W * 0.26) : 0, S = Math.max(80 * d, Math.min(avail, (W - camW - 3 * gap) * 0.56)), infoW = W - S - camW - gap * (CAM.on ? 4 : 3);
@@ -2987,10 +2995,7 @@ function drawArt() {
   /* camera mirror */
   const cvV = camVals();
   if (CAM.on) { const cw = camW, ch = Math.min(avail, cw * 1.25), cx0 = fa ? gap : W - gap - cw, cy0 = top + (avail - ch) / 2; g.save(); g.beginPath(); g.roundRect ? g.roundRect(cx0, cy0, cw, ch, 14 * d) : g.rect(cx0, cy0, cw, ch); g.clip(); g.fillStyle = '#0B0F1E'; g.fillRect(cx0, cy0, cw, ch);
-    const v = CAM.v; if (CAM.st === 'ok' && v && v.videoWidth) { const lm = CAM.lm; let bx = 0.5, by = 0.6, bs = 0.75; if (lm) { let x0 = 1, x1 = 0, y0 = 1, y1 = 0; lm.forEach(q => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); bx = (x0 + x1) / 2; by = y0 + (y1 - y0) * 0.62; bs = Math.min(1, (y1 - y0) * 1.05); CAM.box = CAM.box ? { x: CAM.box.x * 0.8 + bx * 0.2, y: CAM.box.y * 0.8 + by * 0.2, s: CAM.box.s * 0.8 + bs * 0.2 } : { x: bx, y: by, s: bs }; } const B = CAM.box || { x: bx, y: by, s: bs };
-      const vw = v.videoWidth, vh = v.videoHeight, sh = B.s * vh, sw = sh * cw / ch, sx = clamp(B.x * vw - sw / 2, 0, vw - sw), sy = clamp(B.y * vh - sh / 2, 0, vh - sh);
-      g.translate(cx0 + cw, cy0); g.scale(-1, 1); g.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch); /* mirrored like a mirror */
-      if (lm) { const P2 = i => [(lm[i].x * vw - sx) / sw * cw, (lm[i].y * vh - sy) / sh * ch]; [[LIPO, '#F2C14E', 3], [LIPI, 'rgba(255,255,255,.8)', 1.5]].forEach(([ix, col, lw]) => { g.beginPath(); ix.forEach((i, n) => { const q = P2(i); n ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.strokeStyle = col; g.lineWidth = lw * d; g.shadowColor = col; g.shadowBlur = 6 * d; g.stroke(); g.shadowBlur = 0; }); } }
+    g.translate(cx0, cy0); camFace(g, cw, ch, d);
     g.restore(); g.fillStyle = 'rgba(5,7,15,.7)'; g.fillRect(cx0, cy0 + ch - 24 * d, cw, 24 * d); g.font = '700 ' + 11 * d + 'px Vaz, Int, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = CAM.st === 'err' ? '#FF6B6B' : '#EAF2FA';
     g.fillText(CAM.st === 'load' ? T('در حال روشن کردن دوربین…', 'Starting the camera…') : CAM.st === 'err' ? T('دوربین در دسترس نیست', 'Camera not available') : CAM.lm ? T('لب و فک · فقط روی همین گوشی', 'Lips & jaw · stays on this phone') : T('صورت را جلوی دوربین بیاورید', 'Bring your face into view'), cx0 + cw / 2, cy0 + ch - 12 * d); }
   /* info + bars */
@@ -3856,7 +3861,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.38 · 2026-12-17</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.39 · 2026-12-17</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -3964,6 +3969,21 @@ const ANAT_G = { 'THYROID': 'thy', 'HIDDEN LEVER': 'cri', 'HOURGLASS': 'aes', 'S
 function anatOpen(k) { const go = () => { try { window.FVTANAT.open(k, { lang: T('fa', 'en') }); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
   const sc = document.createElement('script'); sc.src = 'anat.js?v=2.28'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+/* v2.39 «آرتیکولاسیون»: 3D head in the look of the Anatomy (artic.js, on demand). The model shows the correct shape; the voice gives only percentages. */
+function articOpen(v) {
+  const old = () => { setView('art'); setTimeout(() => { sizeAll(); if (v === 'cam') { if (!CAM.on) camToggle(); } else onClick({ target: { closest: () => ({ dataset: { h: 'artgrp', v: v || 'v' } }) } }); }, 40); };
+  const go = () => { const live = () => !!(H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab')), k0 = P.artK || 'a', cons = consOf('c:' + k0), k = v === 'c' ? (cons ? k0 : 'alv') : v === 'v' ? (cons ? 'a' : k0) : k0;
+    try { H.artic = true; H.articMic = false; H.hold = false;
+      window.FVTART.open({ lang: T('fa', 'en'), k, camera: v === 'cam', onKey: x => { P.artK = x; saveP(); }, micOn: live,
+        mic: async on => { if (!on) { stopEngine(); H.articMic = false; return ''; } const t = $('#h-toast'); if (t) t.textContent = ''; const e = await needLive(); if (e) { H.articMic = true; return ''; } return t ? t.textContent : ''; },
+        vow: () => { const V = H.vow; if (!V || !V.pc) return null; const nw = mriNas(V); return { live: !!(live() && V.at && performance.now() - V.at < 450), pc: V.pc.map(x => x * (1 - nw)).concat(nw), F: V.F, f0: V.f0 }; },
+        hear: x => { const o = ART.tgt; ART.tgt = x; try { artHear(); } finally { ART.tgt = o; } },
+        cam: on => { if (on !== CAM.on) camToggle(); },
+        camPaint: (g, w, h, d) => { g.save(); g.fillStyle = '#0B0F1E'; g.fillRect(0, 0, w, h); camFace(g, w, h, d); g.restore(); g.fillStyle = 'rgba(5,7,15,.7)'; g.fillRect(0, h - 22 * d, w, 22 * d); g.font = '500 ' + 10 * d + 'px FvtPlexA, Vaz, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#E8ECF2'; g.fillText(CAM.st === 'load' ? T('در حال روشن شدن…', 'Starting…') : CAM.st === 'err' ? T('دوربین در دسترس نیست', 'No camera') : CAM.lm ? T('فقط روی همین گوشی', 'Stays on this phone') : T('صورت را جلو بیاورید', 'Show your face'), w / 2, h - 11 * d); },
+        onClose: () => { H.artic = false; if (CAM.on) camOff(); if (H.articMic && H.eng && !(H.eng.rec && H.eng.rec.state === 'recording')) stopEngine(); H.articMic = false; sizeAll(); } }); }
+    catch (e) { H.artic = false; old(); } };
+  if (window.FVTART) return go(); if (H.articLoading) return; H.articLoading = true; toast(T('در حال بارگذاری آرتیکولاسیون…', 'Loading Articulation…'), 2500);
+  const sc = document.createElement('script'); sc.src = 'artic.js?v=2.39'; sc.onload = () => { H.articLoading = false; go(); }; sc.onerror = () => { H.articLoading = false; toast(T('فایل آرتیکولاسیون بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The Articulation file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 function profSheet() {
   const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
   let last = '', rows = '';
@@ -4136,7 +4156,7 @@ async function onClick(ev) {
   if (a !== 'menu' && !/^plx(sub|back|soon|close)$/.test(a) && FVTPLX.isOpen()) FVTPLX.close();
   if (a.startsWith('vz') && vzAct(a, v)) return;
   switch (a) {
-    case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } if (v === 'cmp' && P.view !== 'cmp') cmpTwo(); setView(v); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); }, 30); break;
+    case 'view': if (v === 'art') { closeSheet(); articOpen('v'); break; } if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } if (v === 'cmp' && P.view !== 'cmp') cmpTwo(); setView(v); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); }, 30); break;
     case 'dual': P.split = !P.split; if (P.split && P.view !== 'pitch' && P.view !== 'spec') setView('pitch'); saveP(); updTop(); setTimeout(() => { sizeAll(); carryTake(); }, 30); drawStatic(); toast(P.split ? T('پیچ بالا · طیف‌نگار پایین', 'Pitch above · spectrogram below') : T('نمای تکی', 'Single view'), 1500); break; /* Ali 2026-12-11 */
     case 'viewsheet': viewSheet(); break;
     case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top, xx = ev.clientX - rc.left, ar = H.a3rect; if (ar && H.a3 && H.a3.c && xx >= ar[0] && xx <= ar[0] + ar[2] && yy >= ar[1] && yy <= ar[1] + ar[2]) { H.a3.c.swap(); drawStatic(); break; } if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
@@ -4202,7 +4222,7 @@ async function onClick(ev) {
     case 'plxback': FVTPLX.sub('main'); break;
     case 'plxsub': FVTPLX.sub(v); break;
     case 'plxsoon': toast(T('این بخش به‌زودی اضافه می‌شود.', 'This section is coming soon.')); break;
-    case 'plxart': setView('art'); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); if (v === 'cam') { if (!CAM.on) camToggle(); } else onClick({ target: { closest: () => ({ dataset: { h: 'artgrp', v } }) } }); }, 40); break;
+    case 'plxart': closeSheet(); articOpen(v); break;
     case 'plxvoc': if (!H.voc) vocEnter(); else vzOpen(); vzAct('vztab', v); break;
     case 'close': closeSheet(); break;
     case 'go': closeSheet(); stopSing(); stopEngine(); APP().go && APP().go(v); break;
