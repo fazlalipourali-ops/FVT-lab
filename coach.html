@@ -263,6 +263,6 @@ $('#chpw').onclick = async () => {
 };
 }
 </script>
-<script>/* coach page: allow free rotation even inside the installed app (the app manifest locks landscape) */try{screen.orientation.lock('any').catch(function(){})}catch(e){}</script>
+<script>/* the coach page stands upright on a phone, even inside the installed app, which itself lies sideways */try{screen.orientation.lock(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<640?'portrait':'any').catch(function(){})}catch(e){}</script>
 </body>
 </html>
