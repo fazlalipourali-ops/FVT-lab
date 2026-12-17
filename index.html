@@ -1105,7 +1105,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.36 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.37 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1766,7 +1766,7 @@ const chip = (g, bg, col) => `<span class="xc" style="background:${bg};color:${c
 const small = (act, v, g, e, f) => `<button class="xs" data-h="${act}" data-v="${v}">${G[g]}<b>${e}</b><i>${f}</i></button>`;
 const side = (second, col, keys) => `<div class="xside"><button class="xx" data-h="plxclose" aria-label="Close · بستن">${G.x}</button><div class="xnm"><strong>Full Vocal Technique</strong><em style="color:${col}">${second.replace('&', '&amp;')}</em>${second === 'Ali Fazl Alipour' ? '<small><b>VOICE GRAPH</b><i>نوار صدا</i></small>' : ''}<div class="xks">${keys}</div></div></div>`;
 const ON = { spec: '#FF9A56', anat: '#FF8A73', art: '#FFBBA8', voc: '#FFC93A', fig: '#CFFF4A', take: '#5FE3D4', set: '#FF9A56' };
-const html = () => `<div class="xpg on" data-p="main">${side('Ali Fazl Alipour', '#FF9A56', small('plxsub', 'set', 'gear', 'Settings', 'تنظیمات') + small('help', '', 'help', 'Help', 'راهنما'))}<div class="xls" style="--n:10">${SEC.filter(s => s[0] !== 'set').map((s, i) => row(...(!s[6] ? ['plxsoon', s[0]] : s[6].length === 1 ? s[6][0].slice(0, 2) : ['plxsub', s[0]]), chip(s[1], s[4], s[5]), s[2], s[3], i, 'sec', !s[6])).join('')}</div></div>`
+const html = () => `<div class="xpg on" data-p="main">${side('Ali Fazl Alipour', '#FF9A56', small('plxsub', 'set', 'gear', 'Settings', 'تنظیمات') + small('help', '', 'help', 'Help', 'راهنما') + small('coachpage', '', 'star', 'Coach', 'صفحهٔ مربی').replace('class="xs"', 'class="xs xcoach" hidden'))}<div class="xls" style="--n:10">${SEC.filter(s => s[0] !== 'set').map((s, i) => row(...(!s[6] ? ['plxsoon', s[0]] : s[6].length === 1 ? s[6][0].slice(0, 2) : ['plxsub', s[0]]), chip(s[1], s[4], s[5]), s[2], s[3], i, 'sec', !s[6])).join('')}</div></div>`
   + SEC.filter(s => s[6] && s[6].length > 1).map(s => `<div class="xpg" data-p="${s[0]}">${side(s[2], ON[s[0]], small('plxback', '', 'back', 'Back', 'بازگشت'))}<div class="xls sub" style="--n:${Math.max(7, s[6].length)}">${s[6].map((r, i) => row(r[0], r[1], chip(r[2], s[4], s[5]), r[3], r[4], i)).join('')}</div></div>`).join('');
 const CSS = `
 #h-plx.plx{--u:min(calc(100cqw / 1760),calc(100cqh / 1034));position:absolute;inset:0;z-index:60;visibility:hidden;pointer-events:none;direction:ltr;container-type:size;overflow:hidden;border-radius:inherit}
@@ -1790,6 +1790,8 @@ const CSS = `
 #h-plx.plx .xnm small i{font:600 calc(38 * var(--u) * var(--fn,1))/1.4 Nas,Vaz,sans-serif;font-style:normal}
 #h-plx.plx .xks{display:flex;flex-wrap:wrap;gap:calc(18 * var(--u));margin-top:calc(50 * var(--u))}
 #h-plx.plx .xs{display:flex;align-items:center;gap:calc(14 * var(--u));height:max(calc(80 * var(--u)),36px);padding:0 calc(28 * var(--u));border-radius:99px;white-space:nowrap}
+#h-plx.plx .xs[hidden]{display:none}
+#h-plx.plx .xs.xcoach{background:#FF9A56;color:#2a1200;box-shadow:inset 0 1px 0 #ffffff80}
 #h-plx.plx .xs svg{width:max(calc(36 * var(--u)),16px)}
 #h-plx.plx .xs b{font:600 calc(max(calc(30 * var(--u)),12.5px) * var(--fs,1))/1.2 Fig,Int,sans-serif}
 #h-plx.plx .xs i{font:600 calc(max(calc(29 * var(--u)),12.5px) * var(--fs,1))/1.6 Nas,Vaz,sans-serif;font-style:normal;direction:rtl}
@@ -1821,7 +1823,7 @@ function fit() {
   const side = g.querySelector('.xside'), nm = g.querySelector('.xnm'), rows = Array.from(g.querySelectorAll('.xr')), W = side.clientWidth, put = (k, v) => g.style.setProperty(k, v.toFixed(3));
   const shrink = (k, ok, min) => { let f = 1; put(k, f); while (f > min && !ok()) { f -= 0.03; put(k, f); } };
   shrink('--fn', () => Array.from(nm.querySelectorAll('strong,em,small')).every(x => x.offsetWidth <= W), 0.3);
-  shrink('--fs', () => { const k = nm.querySelector('.xks'), b = k.querySelector('.xs'); return k.offsetHeight < b.offsetHeight * 1.4 && Array.from(k.children).every(x => x.scrollWidth <= x.clientWidth + 1 && x.querySelector('i').offsetHeight <= x.clientHeight); }, 0.4);
+  shrink('--fs', () => { const k = nm.querySelector('.xks'), b = k.querySelector('.xs'); return k.offsetHeight < b.offsetHeight * 1.4 && Array.from(k.children).every(x => x.hidden || x.scrollWidth <= x.clientWidth + 1 && x.querySelector('i').offsetHeight <= x.clientHeight); }, 0.4);
   shrink('--fr', () => rows.every(x => { const b = x.querySelector('b'), i = x.querySelector('i'); const t = b.firstChild; return t.offsetWidth + i.offsetWidth * 0.12 <= b.clientWidth && i.offsetLeft + i.offsetWidth <= x.clientWidth - x.clientHeight * 0.2 && b.offsetHeight <= x.clientHeight * 0.94 && i.offsetHeight <= x.clientHeight * 1.06; }), 0.35);
 }
 function page(p) { $$('.xpg').forEach(x => x.classList.toggle('on', x.dataset.p === p)); $$('.hit').forEach(x => x.classList.remove('hit')); fit(); }
@@ -1831,7 +1833,8 @@ const API = {
     addEventListener('resize', () => { if (API.isOpen()) fit(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (API.isOpen()) fit(); });
     el.addEventListener('pointerdown', ev => { const b = ev.target.closest('.xr'); $$('.hit').forEach(x => x.classList.remove('hit')); if (b) b.classList.add('hit'); });
     ['pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => $$('.hit').forEach(x => x.classList.remove('hit')))); return el; },
-  open(cur) { clearTimeout(tmr); page('main'); $$('.xr.sec').forEach((b, i) => b.classList.toggle('xcur', SEC[i][0] === cur)); el.classList.remove('out'); el.parentElement.classList.add('plxon'); el.classList.add('on'); fit(); void el.offsetWidth; el.classList.add('in'); if (!raf) raf = requestAnimationFrame(tick); },
+  /* coach: the key to the coach page, shown only on Ali's own devices (2026-12-17); the page itself still asks for the coach password */
+  open(cur, coach) { const ck = el.querySelector('.xcoach'); if (ck) ck.hidden = !coach; clearTimeout(tmr); page('main'); $$('.xr.sec').forEach((b, i) => b.classList.toggle('xcur', SEC[i][0] === cur)); el.classList.remove('out'); el.parentElement.classList.add('plxon'); el.classList.add('on'); fit(); void el.offsetWidth; el.classList.add('in'); if (!raf) raf = requestAnimationFrame(tick); },
   close(now) { if (!el || !el.classList.contains('on')) return; el.classList.add('out'); el.classList.remove('in'); el.parentElement.classList.remove('plxon'); clearTimeout(tmr); tmr = setTimeout(() => { el.classList.remove('on', 'out'); }, now ? 0 : 240); },
   fit, sub(p) { page(p); }, isOpen: () => !!(el && el.classList.contains('in')),
   has: t => !!(el && el.contains(t))
@@ -3798,7 +3801,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.36 · 2026-12-17</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.37 · 2026-12-17</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4064,6 +4067,8 @@ async function shot() {
 }
 
 /* ---------- events ---------- */
+/* Ali's own devices: the coach page was opened here with its password, or the account is the coach's (10 years) */
+function coachHere() { let h = null; try { h = localStorage.getItem('fvtc-hist'); } catch (e) {} const l = APP().lic && APP().lic(); return h !== null || !!(l && l.ok && l.months >= 120); }
 function lockLand() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
 /* the Record key shows Stop while something runs: a recording, a playback, the sample voice or a sung exercise */
 const recBusy = () => isRec() || !!(H.eng && H.eng.kind !== 'mic' && H.eng.kind !== 'tab') || !!(H.sing && H.sing.on);
@@ -4136,7 +4141,8 @@ async function onClick(ev) {
     case 'pffile': H.pf = { inv: H.pfInv || 'A', id: H.pfSel }; $('#h-file').click(); break;
     case 'pfclr': { const inv = H.pfInv || 'A'; if (PF[inv]) delete PF[inv][H.pfSel]; savePF(); profSheet(); break; }
     case 'profx': { const e0 = H.eng; H.pf = null; if (e0 && e0.rec && e0.rec.state === 'recording') { e0.rec.onstop = null; try { e0.rec.stop(); } catch (er) {} H.sess = null; } stopEngine(); updTop(); profSheet(); break; }
-    case 'menu': closeSheet(); FVTPLX.open(secNow()); break;
+    case 'menu': closeSheet(); FVTPLX.open(secNow(), coachHere()); break;
+    case 'coachpage': stopSing(); stopEngine(); location.href = 'coach.html?app=1'; break;
     case 'plxclose': FVTPLX.close(); break;
     case 'plxback': FVTPLX.sub('main'); break;
     case 'plxsub': FVTPLX.sub(v); break;

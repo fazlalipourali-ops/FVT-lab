@@ -30,6 +30,7 @@ label{display:block;color:var(--mute);margin:14px 2px 4px;font-size:15px}input{w
 .p{height:5px;border-radius:3px;background:#eceae4;margin:0 14px;overflow:hidden}.p u{display:block;height:100%;border-radius:3px;background:var(--gr)}.ye .p u{background:var(--ye)}.re .p u{background:var(--re)}.c .e{height:12px}
 .i{padding:2px 14px 14px}.i p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:7px 2px;border-top:1px solid var(--line);flex-wrap:wrap}.i p span{color:var(--mute)}.i .m{font:600 17px/1.6 Fig,Nas;direction:ltr;unicode-bidi:isolate}.i .row{margin-top:8px}.ask{background:var(--soft);border-radius:16px;padding:10px;margin-top:8px}
 details{background:#fff;border-radius:20px;margin-top:10px}summary{list-style:none;cursor:pointer;padding:14px 16px;font:900 17px/1.5 Est,Nas;display:flex;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}summary:after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}details[open] summary:after{transform:rotate(225deg);margin-top:4px}details>div{padding:0 16px 16px}
+#toapp{display:inline-flex;align-items:center;min-height:46px;padding:4px 18px;margin:0 0 12px;border-radius:23px;background:#fff}
 .panel{background:#fff;border-radius:22px;padding:16px;margin-top:14px}.net{display:flex;gap:9px;align-items:center;background:#fff3d9;border-radius:15px;padding:10px 13px;margin-bottom:10px;font-size:15px;line-height:1.55}
 #sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}#sheet .app{padding-top:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.top button{min-width:48px;min-height:48px;border-radius:24px;background:#fff;font:600 22px/1 Fig}
 .done{background:#fff;border-radius:24px;padding:20px 16px;text-align:center;margin-top:14px}.done .pw{font:600 44px/1.3 Fig;letter-spacing:.12em;direction:ltr;margin:6px 0 2px}.done .nmv{font:900 23px/1.5 Est,Nas;overflow-wrap:anywhere}
@@ -39,6 +40,7 @@ details{background:#fff;border-radius:20px;margin-top:10px}summary{list-style:no
 </head>
 <body>
 <div class="app">
+  <button id="toapp" hidden>‹ برگشت به اپ</button>
   <section id="login">
     <h1>صفحهٔ مربی</h1><div class="sub">Full Vocal Technique</div>
     <div class="panel"><label for="pw" style="margin-top:0">رمز مربی</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
@@ -216,6 +218,8 @@ function init() {
   ['1', '3', '6'].forEach(m => $('#p' + m).value = P[m]); $('#ig').value = P.ig; $('#tg').value = P.tg; $('#ph').value = P.ph; $('#nt').value = P.nt; $('#base').value = P.base;
   $('#oplans').innerHTML = PLANS.slice(0, 3).map(([m, l]) => `<button data-om="${m}" class="${m === 1 ? 'on' : ''}">${l}</button>`).join(''); draw(); flush(); sync();
 }
+/* opened from the app's menu or inside the installed app */
+if (/[?&]app=1/.test(location.search) || matchMedia('(display-mode:standalone)').matches) { const b = $('#toapp'); b.hidden = false; b.onclick = () => location.replace('./'); }
 $('#find').oninput = () => draw(); document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY && $('#sheet').hidden) sync(); });
 const dl = (name, text, type) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
 $('#csv').onclick = () => { const z = s => '"' + String(s ?? '').replace(/"/g, '""') + '"'; dl('FVT_students.csv', '\uFEFFname,code,status,device,phone,class,months,start,end,paid,referral_code,referred_by,gifts_owed\n' + hist().map(x => [x.name, x.pw || '', light(x)[1], x.dev ? devFmt(x.dev) : '', x.phone, x.cls ? CLS[x.cls] : '', x.months, dDate(x.iss), dDate(x.exp), paid(x), x.ref, x.by, x.gift || 0].map(z).join(',')).join('\n'), 'text/csv'); };
