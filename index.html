@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="نوار صدا">
+<meta name="apple-mobile-web-app-title" content="VOICE GRAPH">
 <style>
 /* VOICE: premium vocal research laboratory — precise, calm, confident
    IDEA: a lab instrument panel: dark bench, glowing traces, readouts in mono
@@ -3602,7 +3602,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.34 · 2026-12-17</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.35 · 2026-12-17</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -3750,6 +3750,8 @@ async function onFile(ev) {
 }
 function carryTake() { const o = H.curTake; if (!o || H.sess || (H.sing && H.sing.on) || P.view === 'cmp') return; const pv = P.view === 'pitch' || P.split, sv = P.view === 'spec' || P.split; H.vz = H.vz || {};
   if (pv) { if (H.ptake !== o) { H.ptake = o; H.vz.pitch = vzWin(o, false); } setPrev(true); } if (sv) { if (H.specTake !== o) { H.specTake = o; H.vz.spec = vzWin(o, false); } setSrev(true); } if (pv || sv) drawStatic(); }
+/* «مقایسه» opens on two panes (Ali 2026-12-17): the take on the screen goes to the upper one, the lower one is ready for the next recording; «تک» makes it one */
+function cmpTwo() { H.cmpSingle = false; if (!H.cmpTop && !H.cmpBot && H.curTake) { H.cmpTop = H.curTake; H.vz = H.vz || {}; H.vz.cmpT = { cur: null }; H.vz.cmpB = { cur: null }; } if (!!H.cmpTop !== !!H.cmpBot) H.cmpTarget = H.cmpTop ? 'bot' : 'top'; applyIng(); }
 function setView(v) { H.singFrozen = null; if (!VIEWS[v]) v = 'spec'; P.view = v; saveP(); updTop(); }
 function labOffer() { try { if (navigator.webdriver || localStorage.getItem('fvt-lab-offer')) return; localStorage.setItem('fvt-lab-offer', '1'); } catch (e) { return; }
   const d = document.createElement('div'); d.id = 'h-laboffer'; d.setAttribute('dir', T('rtl', 'ltr')); d.style.cssText = 'position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:9000;width:min(92vw,380px);background:#0E1116;color:#E9EDF2;border:1px solid rgba(94,230,208,.45);border-radius:14px;padding:14px 16px;font:500 14px/1.6 inherit;box-shadow:0 10px 30px rgba(0,0,0,.35)';
@@ -3878,7 +3880,7 @@ async function onClick(ev) {
   if (a !== 'menu' && !/^plx(sub|back|soon|close)$/.test(a) && FVTPLX.isOpen()) FVTPLX.close();
   if (a.startsWith('vz') && vzAct(a, v)) return;
   switch (a) {
-    case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } setView(v); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); }, 30); break;
+    case 'view': if (P.split && (v === 'pitch' || v === 'spec')) { P.split = false; saveP(); } if (v === 'cmp' && P.view !== 'cmp') cmpTwo(); setView(v); closeSheet(); setTimeout(() => { sizeAll(); carryTake(); }, 30); break;
     case 'dual': P.split = !P.split; if (P.split && P.view !== 'pitch' && P.view !== 'spec') setView('pitch'); saveP(); updTop(); setTimeout(() => { sizeAll(); carryTake(); }, 30); drawStatic(); toast(P.split ? T('پیچ بالا · طیف‌نگار پایین', 'Pitch above · spectrogram below') : T('نمای تکی', 'Single view'), 1500); break; /* Ali 2026-12-11 */
     case 'viewsheet': viewSheet(); break;
     case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top, xx = ev.clientX - rc.left, ar = H.a3rect; if (ar && H.a3 && H.a3.c && xx >= ar[0] && xx <= ar[0] + ar[2] && yy >= ar[1] && yy <= ar[1] + ar[2]) { H.a3.c.swap(); drawStatic(); break; } if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
@@ -3925,7 +3927,7 @@ async function onClick(ev) {
     case 'pfinv': H.pfInv = v; H.pfSrc = 'inv'; profSheet(); break;
     case 'pfsrcfile': H.pfSrc = 'file'; profSheet(); break;
     case 'pfrecall': { if (H.pfSrc === 'file') { H.recallPane = v; H.pf = null; H.fileRecall = true; $('#h-file').click(); break; } const st = (PF[H.pfInv || 'A'] || {})[H.pfSel]; if (st) { closeSheet(); recallTo(v, { take: st.take }); } break; }
-    case 'cmpsingle': if (P.view !== 'cmp') setView('cmp'); H.cmpSingle = !H.cmpSingle; updTop(); drawStatic(); setTimeout(sizeAll, 30); break;
+    case 'cmpsingle': if (P.view !== 'cmp') { setView('cmp'); H.cmpSingle = true; } else H.cmpSingle = !H.cmpSingle; updTop(); drawStatic(); setTimeout(sizeAll, 30); break;
     case 'cmptg': if (P.view !== 'cmp') setView('cmp');
       if (H.cmpSingle) { const cur = (H.cmpTarget || 'bot') === 'top' ? H.cmpTop : H.cmpBot; H.cmpSingle = false; if (cur) { if (v === 'top') { H.cmpTop = cur; H.cmpBot = null; } else { H.cmpBot = cur; H.cmpTop = null; } H.vz = H.vz || {}; H.vz.cmpT = { cur: null }; H.vz.cmpB = { cur: null }; } H.cmpTarget = cur ? (v === 'top' ? 'bot' : 'top') : v; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(cur ? (v === 'top' ? T('ضبط به بالا رفت · پایین آماده‌ی مقایسه است', 'Take moved to Upper · Lower is ready') : T('ضبط به پایین رفت · بالا آماده‌ی مقایسه است', 'Take moved to Lower · Upper is ready')) : (v === 'top' ? T('ضبط بعدی در نیمه‌ی بالا', 'Next recording goes to Upper') : T('ضبط بعدی در نیمه‌ی پایین', 'Next recording goes to Lower'))); break; } /* row 11 (Voiceprint) */
       H.cmpTarget = v; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(v === 'top' ? T('ضبط بعدی در نیمه‌ی بالا', 'Next recording goes to Upper') : T('ضبط بعدی در نیمه‌ی پایین', 'Next recording goes to Lower')); break;
