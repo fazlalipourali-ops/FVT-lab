@@ -1105,7 +1105,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.45 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.46 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1787,7 +1787,7 @@ const SEC = [
   ['spec', 0, 'Spectrogram', 'طیف‌نگار', '#1B1917', '#FF8A3D', [['view', 'spec', 'board', 'Spectrogram', 'صفحه‌ی طیف‌نگار'], ['viewsheet', '', 'views', 'Views', 'نماها'], ['keysheet', '', 'key', 'Key', 'گام'], ['tools', '', 'sl', 'Time & Display', 'زمان و نمایش'], ['shot', '', 'img', 'Save Image', 'ذخیره‌ی عکس']]],
   ['anat', 2, 'Anatomy', 'آناتومی', '#DB412C', '#FFE9CF', [['anat', 'lab', 'target', '3D Larynx', 'حنجره‌ی سه‌بعدی']]],
   ['art', 3, 'Articulation', 'ادای حروف', '#FFBBA8', '#A51C3B', [['plxart', 'v', 'mouth', 'Vowels', 'واکه‌ها'], ['plxart', 'c', 'abc', 'Letters', 'حروف'], ['plxart', 'cam', 'cam', 'Camera Mirror', 'آینه‌ی دوربین']]],
-  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['plxvoc', 'range', 'list', 'Range & Exercises', 'وسعت و تمرین'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز']]],
+  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['plxvoc', 'range', 'list', 'Range & Exercises', 'وسعت و تمرین'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز'], ['tunmet', '', 'clock', 'Tuner & Metronome', 'تیونر و مترونوم']]],
   ['fig', 4, 'Figures', 'فیگورها', '#12523E', '#CFFF4A', [['profsheet', '', 'check', 'Checklist', 'چک‌لیست'], ['pathsheet', '', 'path', 'Path · 13 Modules', 'مسیر ۱۳ ماژول'], ['ng7', '', 'target', '7-Day NG Challenge', 'چالش ۷ روزه'], ['go', 'exam', 'doc', 'Exam & Report', 'آزمون و گزارش']]],
   ['qual', 'six', 'Voice Qualities', 'کیفیت‌های صدا', '#FF8B22', '#3A1500', null],
   ['yoga', 7, 'Voice Yoga', 'یوگای صدا', '#F2709C', '#3F0A1E', null],
@@ -3935,7 +3935,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.45 · 2026-12-19</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.46 · 2026-12-19</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4059,7 +4059,7 @@ function articOpen(v) {
         onClose: () => { H.artic = false; if (CAM.on) camOff(); if (H.articMic && H.eng && !(H.eng.rec && H.eng.rec.state === 'recording')) stopEngine(); H.articMic = false; sizeAll(); } }); }
     catch (e) { H.artic = false; old(); } };
   if (window.FVTART) return go(); if (H.articLoading) return; H.articLoading = true; toast(T('در حال بارگذاری آرتیکولاسیون…', 'Loading Articulation…'), 2500);
-  const sc = document.createElement('script'); sc.src = 'artic.js?v=2.42'; sc.onload = () => { H.articLoading = false; go(); }; sc.onerror = () => { H.articLoading = false; toast(T('فایل آرتیکولاسیون بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The Articulation file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+  const sc = document.createElement('script'); sc.src = 'artic.js?v=2.46'; sc.onload = () => { H.articLoading = false; go(); }; sc.onerror = () => { H.articLoading = false; toast(T('فایل آرتیکولاسیون بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The Articulation file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 function profSheet() {
   const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
   let last = '', rows = '';
@@ -4305,6 +4305,7 @@ async function onClick(ev) {
     case 'plxsub': FVTPLX.sub(v); break;
     case 'plxsoon': toast(T('این بخش به‌زودی اضافه می‌شود.', 'This section is coming soon.')); break;
     case 'plxart': closeSheet(); articOpen(v); break;
+    case 'tunmet': if (typeof FVTPLX !== 'undefined' && FVTPLX.close) try { FVTPLX.close(1); } catch (e) {} tmOpen(v || null); break;
     case 'plxvoc': if (!H.voc) vocEnter(); else vzOpen(); vzAct('vztab', v); break;
     case 'close': closeSheet(); break;
     case 'go': closeSheet(); stopSing(); stopEngine(); APP().go && APP().go(v); break;
@@ -4758,7 +4759,7 @@ function vzFrame() {
   const sm = vzSung(now); if (!s) { VZ.tr.push({ t: now, m: sm }); while (VZ.tr.length && VZ.tr[0].t < now - 6) VZ.tr.shift(); }
   if (Number.isFinite(sm)) { if (!VZ.phOn) { VZ.phOn = true; VZ.phT = now; } VZ.ph = now - VZ.phT; VZ.phGap = now; } else if (VZ.phOn && now - (VZ.phGap || 0) > 0.3) VZ.phOn = false;
   if (s) { const pb = $('#vz-prog'); if (pb) { const rs = roundSec(s.ex, s.beat), tot = rs * s.roots.length + introExtra(s.ex, s.beat), el = s.ri * rs + (s.ri > 0 ? introExtra(s.ex, s.beat) : 0) + Math.max(0, now - s.round.t); pb.style.width = Math.min(100, el / tot * 100) + '%'; const pe = $('#vz-el'); if (pe) pe.textContent = mmss(el); } }
-  vzSize(); vzReadout(now, s, sm); if (VZ.wr && VZ.wr.on && !s) { if (VZ.wr.mic) vzWSing(now); vzWrite(); } else if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm); vzPno(s, sm);
+  vzSize(); vzReadout(now, s, sm); if (VZ.wr && VZ.wr.on && !s) { if (VZ.wr.sb) vzWSB(now); else if (VZ.wr.mic) vzWSing(now); vzWrite(); } else if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm); vzPno(s, sm);
 }
 function vzArc(sm, s) {
   const c = $('#vz-arc'); if (!c || !c.width) return; const d = c.width / c.clientWidth, W = c.clientWidth, Hh = c.clientHeight, g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
@@ -4952,7 +4953,7 @@ function vzCss42() {
 #vz .vz-pno{display:none}
 body.vzon #vz.sing{grid-template-rows:auto minmax(0,1fr) auto}
 #vz.sing .vz-pno{display:flex;flex-direction:column;gap:8px;grid-column:1/-1;grid-row:3;margin:0 12px max(10px,env(safe-area-inset-bottom));padding:10px;border-radius:26px;background:#E1E4E2;box-shadow:inset 4px 4px 9px #c4c8c5,inset -4px -4px 9px #fbfdfc}
-#vz.sing .vz-pno{position:relative}#vz .vz-pal{overflow-x:auto;scrollbar-width:none}#vz .vz-pal .pb.mic{min-width:84px;background:#2f3432;color:#fff}#vz .vz-pal .pb.mic small{color:#e6e9e7}#vz .vz-pal .pb.mic.on{background:#F2603F;animation:wmic 1.2s ease-in-out infinite}@keyframes wmic{50%{box-shadow:0 0 0 6px rgba(242,96,63,.25)}}#vz .vz-nn{display:none}#vz.sing .vz-nn{display:block;position:absolute;top:-13px;right:22px;z-index:2;height:24px;padding:0 11px;border:0;border-radius:12px;background:#E6E9E7;box-shadow:3px 3px 7px #c3c7c4,-3px -3px 7px #fff;color:#3a3d3b;font:700 10.5px Vaz,Int,sans-serif;cursor:pointer}#vz.sing .vz-nn.on{background:#F2603F;color:#fff;box-shadow:inset 2px 2px 5px rgba(0,0,0,.18)}#vz.sing.wr .vz-nn{display:none}
+#vz .vz-tm{height:38px;padding:0 12px;border:0;border-radius:19px;background:#E6E9E7;box-shadow:4px 4px 9px #c3c7c4,-4px -4px 9px #fff;font-size:16px;cursor:pointer;margin-inline-end:8px}#vz:not(.sing) .vz-tm{background:rgba(255,255,255,.08);box-shadow:none}#vz.sing .vz-pno{position:relative}#vz-bdw{position:relative}#vz-ksel{position:absolute;opacity:0;cursor:pointer;z-index:3}#vz .vz-pal{overflow-x:auto;scrollbar-width:none}#vz .vz-pal .pb.mic{min-width:84px;background:#2f3432;color:#fff}#vz .vz-pal .pb.mic small{color:#e6e9e7}#vz .vz-pal .pb.mic.on{background:#F2603F;animation:wmic 1.2s ease-in-out infinite}@keyframes wmic{50%{box-shadow:0 0 0 6px rgba(242,96,63,.25)}}#vz .vz-nn{display:none}#vz.sing .vz-nn{display:block;position:absolute;top:-13px;right:22px;z-index:2;height:24px;padding:0 11px;border:0;border-radius:12px;background:#E6E9E7;box-shadow:3px 3px 7px #c3c7c4,-3px -3px 7px #fff;color:#3a3d3b;font:700 10.5px Vaz,Int,sans-serif;cursor:pointer}#vz.sing .vz-nn.on{background:#F2603F;color:#fff;box-shadow:inset 2px 2px 5px rgba(0,0,0,.18)}#vz.sing.wr .vz-nn{display:none}
 #vz.sing #vz-pnc{display:block;width:100%;height:clamp(70px,22vh,240px);touch-action:none;cursor:pointer}
 #vz.sing>.vz-ft{margin-bottom:6px!important}#vz.sing .sg2{padding-bottom:6px}
 #vz.sing .vz-ctl{flex:1 1 auto!important;min-height:0;display:grid!important;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(30px,1fr);gap:8px;align-content:stretch}
@@ -5101,12 +5102,14 @@ function vzWSing(now) { const w = VZ.wr, v = w.sv || (w.sv = { c: null, ct: 0, c
 }
 function vzWAcc(n) { return n.acc || (isB(n.m) ? (n.sp || VZ.wr.spell) : null); }
 function vzWStop() { const w = VZ.wr; if (!w || !w.ply) return; w.ply.tm.forEach(clearTimeout); w.ply = null; w.pi = null; if (w.micWas) { w.mic = true; w.sv = { c: null, ct: 0, cur: null, gap: null }; } w.micWas = false; vzPal(); }
-function vzWAdd(m) { const w = VZ.wr; w.notes.push({ m, d: w.dur, dot: false, sp: isB(m) ? w.spell : undefined }); vzPal(); }
+function vzWAdd(m) { const w = VZ.wr; w.score = null; w.notes.forEach(n => delete n.res); w.notes.push({ m, d: w.dur, dot: false, sp: isB(m) ? w.spell : undefined }); vzPal(); }
 function vzWAct(v) { const w = VZ.wr; if (!w) return; const L = w.notes[w.notes.length - 1];
   if (v.startsWith('dur:')) w.dur = +v.slice(4);
   else if (v === 'rest') w.notes.push({ m: null, d: w.dur, dot: false });
   else if (v === 'dot') { if (L && !L.bar) L.dot = !L.dot; }
   else if (v === 'mic') { w.mic = !w.mic; w.sv = { c: null, ct: 0, cur: null, gap: null }; if (w.mic) needLive().then(e => { if (!e) { w.mic = false; vzPal(); } else toast(T('بخوانید · هر نتی که نگه دارید نوشته می‌شود', 'Sing · every note you hold is written'), 2600); }); }
+  else if (v === 'sb') { if (w.sb) vzSBEnd(true); else vzSBStart(); return; }
+  else if (v === 'take') { vzTake(); return; }
   else if (v === 'nn') { P.pnames = !P.pnames; saveP(); }
   else if (v === 'tie') { if (L && L.m != null) L.tie = !L.tie; }
   else if (v === 'sh' || v === 'fl') { w.spell = v; if (L && L.m != null) { const a = vzWAcc(L); if (a) L.m += a === 'sh' ? -1 : 1; L.m += v === 'sh' ? 1 : -1; L.acc = v; delete L.sp; tone(L.m, ac().currentTime + 0.01, 0.6, 0.4); } } /* v2.45: ♯ raises the last note, ♭ lowers it (one sign per note) */
@@ -5123,42 +5126,212 @@ function vzWAct(v) { const w = VZ.wr; if (!w) return; const L = w.notes[w.notes.
     const r0 = ns[0].m, ex = { id: 'w' + Date.now().toString(36), fa: T('تمرین نوشته‌ی من', 'My written exercise'), en: 'My written exercise', p: ns.map(n => n.m - r0), d: ns.map(n => n.d * (n.dot ? 1.5 : 1)), custom: true };
     P.custom = (P.custom || []).concat([ex]); P.ex = ex.id; saveP(); toast(T('تمرین ذخیره شد · در «FVT» پیدایش می‌کنید', 'Saved · find it under FVT'), 3500); }
   vzPal(); }
-function vzPal() { const p = $('#vz-pal'), z = $('#vz'); if (!p || !z) return; const on = !!(VZ.wr && VZ.wr.on); z.classList.toggle('wr', on); const k = $('#vz-wrk'); if (k) k.classList.toggle('on', on); if (!on) { p.innerHTML = ''; return; }
+function vzPal() { const p = $('#vz-pal'), z = $('#vz'); if (!p || !z) return; const on = !!(VZ.wr && VZ.wr.on); z.classList.toggle('wr', on); const k = $('#vz-wrk'); if (k) k.classList.toggle('on', on); { const wr = $('#vz-bdw'); let sl = $('#vz-ksel'); if (on && wr && !sl) { sl = document.createElement('select'); sl.id = 'vz-ksel'; sl.setAttribute('aria-label', 'key');
+      sl.innerHTML = `<option value="auto">${T('گام: خودکار', 'Key: auto')}</option>` + ['maj', 'min'].map(md => KNM.map((k, t) => `<option value="${t}:${md}">${T(KFA[t] + (md === 'min' ? ' مینور' : ' ماژور'), k + (md === 'min' ? ' minor' : ' major'))}</option>`).join('')).join('');
+      sl.addEventListener('change', () => { VZ.wr.key = sl.value; }); wr.appendChild(sl); } if (sl) { sl.style.display = on ? 'block' : 'none'; sl.value = (VZ.wr && VZ.wr.key) || 'auto'; } }
+  if (!on) { p.innerHTML = ''; return; }
   const w = VZ.wr, L = w.notes[w.notes.length - 1], b = (v, sym, l, cls) => `<button class="pb ${cls || ''}" data-h="vzw" data-v="${v}"><span>${sym}</span><small>${l}</small></button>`;
-  p.innerHTML = `<button class="pb mic ${w.mic ? 'on' : ''}" data-h="vzw" data-v="mic"><span>🎤</span><small>${w.mic ? T('در حال گوش دادن…', 'Listening…') : T('با صدا بنویس', 'Sing to write')}</small></button><i class="sep"></i>` + [[4, '𝅝'], [2, '𝅗𝅥'], [1, '♩'], [0.5, '♪'], [0.25, '𝅘𝅥𝅯']].map(([d, sy], i) => b('dur:' + d, sy, T(...WDUR[i][3]), w.dur === d ? 'on' : '')).join('') + '<i class="sep"></i>'
+  p.innerHTML = `<button class="pb mic ${w.mic ? 'on' : ''}" data-h="vzw" data-v="mic"><span>🎤</span><small>${w.mic ? T('در حال گوش دادن…', 'Listening…') : T('با صدا بنویس', 'Sing to write')}</small></button>` + (w.sb ? b('sb', '■', T('توقف', 'Stop'), 'mic on') : b('sb', '🎯', T('دوباره بخوان', 'Sing it back'), 'mic')) + (w.take ? b('take', w.tkA ? '■' : '🎧', w.tkA ? T('توقف', 'Stop') : T('من + ملودی', 'Me + melody'), w.tkA ? 'on' : '') : '') + `<i class="sep"></i>` + [[4, '𝅝'], [2, '𝅗𝅥'], [1, '♩'], [0.5, '♪'], [0.25, '𝅘𝅥𝅯']].map(([d, sy], i) => b('dur:' + d, sy, T(...WDUR[i][3]), w.dur === d ? 'on' : '')).join('') + '<i class="sep"></i>'
     + b('rest', '𝄽', T('سکوت', 'Rest')) + b('dot', '•', T('نقطه', 'Dot'), L && L.dot ? 'on' : '') + b('tie', '‿', T('اتصال', 'Tie'), L && L.tie ? 'on' : '') + '<i class="sep"></i>'
     + b('sh', '♯', T('دیز', 'Sharp'), w.spell === 'sh' ? 'on' : '') + b('fl', '♭', T('بمل', 'Flat'), w.spell === 'fl' ? 'on' : '') + b('na', '♮', T('بکار', 'Natural')) + '<i class="sep"></i>'
     + b('bar', '𝄀', T('خط میزان', 'Bar line')) + b('ts', (w.ts === 6 ? '6/8' : w.ts + '/4'), T('میزان‌نما', 'Time'), 'ts') + '<i class="sep"></i>'
     + b('nn', 'ABC', T('نام نت‌ها', 'Note names'), P.pnames ? 'on' : '') + '<i class="sep"></i>' + b('undo', '↶', T('برگشت', 'Undo')) + b('clear', '🗑', T('پاک', 'Clear')) + (w.ply ? b('play', '■', T('توقف', 'Stop'), 'pl on') : b('play', '▶', T('پخش', 'Play'), 'pl')) + `<button class="pb sv" data-h="vzw" data-v="save" title="${T('ذخیره به‌عنوان تمرین', 'Save as exercise')}"><span>💾</span><small>${T('ذخیره تمرین', 'Save')}</small></button>`; }
+/* v2.46 (Ali 2026-12-19): key from the written notes (Krumhansl), notes split at bar lines with ties, a big tuner over the staff, sing-it-back with a score and a recording */
+const KK = { maj: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], min: [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17] };
+const KNM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], KFA = ['دو', 'دو دیز', 'ر', 'می بمل', 'می', 'فا', 'فا دیز', 'سل', 'لا بمل', 'لا', 'سی بمل', 'سی'];
+function wKeyAuto(ns) { const h = Array(12).fill(0); let c = 0; ns.forEach(n => { if (n.m != null && !n.bar) { h[pc(n.m)] += n.d * (n.dot ? 1.5 : 1); c++; } }); if (c < 3) return null;
+  const corr = (a, b) => { const ma = a.reduce((s, v) => s + v, 0) / 12, mb = b.reduce((s, v) => s + v, 0) / 12; let n = 0, da = 0, db = 0; for (let i = 0; i < 12; i++) { n += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; } return n / Math.sqrt(da * db || 1); };
+  let best = null; for (let t = 0; t < 12; t++) ['maj', 'min'].forEach(md => { const pr = KK[md].map((_, i) => KK[md][(i - t + 12) % 12]), r = corr(h, pr); if (!best || r > best.r) best = { t, md, r }; }); return best; }
+function wKey() { const w = VZ.wr; if (w.key && w.key !== 'auto') { const [t, md] = w.key.split(':'); return { t: +t, md, manual: true }; } return wKeyAuto(w.notes); }
+const wInKey = (k, m) => { if (!k) return true; const sc = k.md === 'min' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]; return sc.includes((pc(m) - k.t + 12) % 12); };
+const WPC = [[4, 4, 0], [3, 2, 1], [2, 2, 0], [1.5, 1, 1], [1, 1, 0], [0.75, 0.5, 1], [0.5, 0.5, 0], [0.25, 0.25, 0]];
+function wParts(q) { const out = []; let r = q; while (r > 0.12) { const p = WPC.find(x => x[0] <= r + 1e-6) || WPC[WPC.length - 1]; out.push(p); r -= p[0]; } return out; }
+function wLayout(w) { const f = w.ts === 6 ? 0.5 : 1, cap = w.ts === 6 ? 3 : w.ts, segs = []; let beat = 0;
+  w.notes.forEach(n => { if (n.bar) { segs.push({ bar: true }); beat = 0; return; } let q = n.d * (n.dot ? 1.5 : 1), first = true;
+    while (q > 1e-6) { const rem = (cap - beat) / f, take = Math.min(q, rem); wParts(take).forEach((p, i, a) => { const tied = q - take > 1e-6 || i < a.length - 1; segs.push({ n, d: p[1], dot: !!p[2], tie: tied && n.m != null, first, q: p[0] }); first = false; }); q -= take; beat += take * f; if (beat >= cap - 1e-6) { segs.push({ bar: true, auto: true }); beat = 0; } } });
+  return segs; }
+function vzWClick(ev) { const w = VZ.wr; if (!w || !w.on || !VZ.wtb) return; const c = $('#vz-bd'), rc = c.getBoundingClientRect(), x = ev.clientX - rc.left, y = ev.clientY - rc.top, b = VZ.wtb;
+  if (x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3] && !(H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab'))) needLive(); }
 function vzWrite() { const cv = $('#vz-bd'); if (!cv || !cv.width) return; const d = cv.width / Math.max(1, cv.clientWidth), W = cv.clientWidth, Hh = cv.clientHeight, g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
-  const INK = '#2b2e2d', OR = '#F2603F', LINE = 'rgba(60,64,62,.55)', w = VZ.wr, st = clamp(Hh / 30, 6, 16), sp = st * 2, S0 = 13, Y = p => Hh - (p - S0) * st, SL = [18, 20, 22, 24, 26, 30, 32, 34, 36, 38];
+  if (!cv.dataset.wc) { cv.dataset.wc = 1; cv.addEventListener('click', vzWClick); }
+  const INK = '#2b2e2d', OR = '#F2603F', OK = '#1FAA59', BAD = '#E5484D', LINE = 'rgba(60,64,62,.55)', w = VZ.wr, TOP = Math.min(118, Hh * 0.3), st = clamp((Hh - TOP - 8) / 27, 5, 15), sp = st * 2, S0 = 13, Y = p => Hh - (p - S0) * st, SL = [18, 20, 22, 24, 26, 30, 32, 34, 36, 38];
+  /* tuner over the staff */
+  { const th = Math.max(34, Math.min(96, Y(40) - 14)), tw = Math.min(520, W * 0.42), tx = (W - tw) / 2, ty = Math.max(6, (Y(40) - th) / 2 - 2); VZ.wtb = [tx, ty, tw, th];
+    const live = H.eng && H.m && H.m.f0 && (H.m.rawCl == null || H.m.rawCl >= 0.5), m = live ? H.m.midi : NaN, n = Number.isFinite(m) ? Math.round(m) : null, c = n != null ? (m - n) * 100 : NaN, ok = Math.abs(c) <= 10, col = n == null ? '#8b908d' : ok ? '#3DDBB0' : Math.abs(c) <= 25 ? '#FFC36B' : '#FF6F7D';
+    g.save(); g.shadowColor = 'rgba(120,126,123,.6)'; g.shadowBlur = 12; g.shadowOffsetY = 4; g.beginPath(); g.roundRect ? g.roundRect(tx, ty, tw, th, 18) : g.rect(tx, ty, tw, th); g.fillStyle = '#2f3432'; g.fill(); g.restore();
+    const big = th >= 70; g.textAlign = 'center'; g.fillStyle = n == null ? 'rgba(255,255,255,.35)' : '#fff'; g.font = '900 ' + (big ? 38 : Math.max(16, th * 0.48)) + 'px Unb, Int, sans-serif';
+    if (n == null && !(H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab'))) { g.font = '700 ' + (big ? 16 : 13) + 'px Vaz, Int, sans-serif'; g.fillStyle = '#cfd3d1'; g.fillText('🎤 ' + T('برای تیونر بزنید', 'Tap to start the tuner'), tx + tw / 2, ty + th / 2 + 5); }
+    else { g.fillText(n == null ? '–' : uName(n), tx + tw / 2, ty + (big ? 42 : th * 0.62)); if (big || th >= 44) { g.font = '600 12px Int, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#aab3af'; g.fillText(live ? (440 * Math.pow(2, (m - 69) / 12)).toFixed(1) + ' Hz' : '', tx + 16, ty + 20); g.textAlign = 'right'; g.fillStyle = col; g.font = '700 14px Int, sans-serif'; g.fillText(n == null ? '' : (c > 0 ? '+' : '') + Math.round(c) + '¢' + (ok ? ' ✓' : ''), tx + tw - 16, ty + 21); }
+      if (big) { const sx0 = tx + 40, sx1 = tx + tw - 40, sy = ty + th - 12, mid = (sx0 + sx1) / 2; g.fillStyle = 'rgba(61,219,176,.28)'; g.fillRect(mid - (sx1 - sx0) * 0.1, sy - 12, (sx1 - sx0) * 0.2, 12); g.fillStyle = '#7d8481'; for (let i = 0; i <= 10; i++) g.fillRect(sx0 + (sx1 - sx0) * i / 10 - 1, sy - (i === 5 ? 14 : 8), 2, i === 5 ? 14 : 8);
+        if (n != null) { const nx = mid + clamp(c, -50, 50) / 50 * (sx1 - sx0) / 2; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillRect(nx - 2, sy - 22, 4, 22); g.shadowBlur = 0; } } } }
+  /* key chip + score chip */
+  const K = wKey(); { const lbl = '🎼 ' + (K ? T('گام ' + KFA[K.t] + (K.md === 'min' ? ' مینور' : ' ماژور'), 'Key: ' + KNM[K.t] + (K.md === 'min' ? ' minor' : ' major')) + (K.manual ? '' : T(' · خودکار', ' · auto')) : T('گام: خودکار', 'Key: auto')); g.font = '700 12.5px Vaz, Int, sans-serif'; const cw = g.measureText(lbl).width + 26, cx = 14, cy = 12;
+    g.save(); g.shadowColor = '#c3c7c4'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 3; g.beginPath(); g.roundRect ? g.roundRect(cx, cy, cw, 30, 15) : g.rect(cx, cy, cw, 30); g.fillStyle = '#E6E9E7'; g.fill(); g.restore(); g.fillStyle = '#3a3d3b'; g.textAlign = 'left'; g.fillText(lbl, cx + 13, cy + 20);
+    const sl = $('#vz-ksel'); if (sl) Object.assign(sl.style, { left: cx + 'px', top: cy + 'px', width: cw + 'px', height: '30px' });
+    if (w.score != null) { const s = T('امتیاز ', 'Score ') + w.score + '%', sw = g.measureText(s).width + 26, sx = W - sw - 14; g.save(); g.shadowColor = '#c3c7c4'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 3; g.beginPath(); g.roundRect ? g.roundRect(sx, cy, sw, 30, 15) : g.rect(sx, cy, sw, 30); g.fillStyle = w.score >= 80 ? OK : w.score >= 50 ? '#F2A03F' : BAD; g.fill(); g.restore(); g.fillStyle = '#fff'; g.fillText(s, sx + 13, cy + 20); } }
   g.strokeStyle = LINE; g.lineWidth = 1.2; SL.forEach(k => { g.beginPath(); g.moveTo(8, Y(k)); g.lineTo(W - 8, Y(k)); g.stroke(); }); g.lineWidth = 2.4; g.beginPath(); g.moveTo(9, Y(38)); g.lineTo(9, Y(18)); g.stroke();
   g.fillStyle = INK; glyph(g, 'gClef', 18, Y(32), sp * 0.62); glyph(g, 'fClef', 18, Y(24), sp * 0.62);
   const tsx = 18 + sp * 2.4, tn = w.ts === 6 ? [6, 8] : [w.ts, 4]; [[36, 0], [32, 1], [24, 0], [20, 1]].forEach(([p, i]) => glyph(g, 'timeSig' + tn[i], tsx, Y(p), sp * 0.5));
-  const x0 = tsx + sp * 2.2, unit = Math.max(sp * 1.9, (W - x0 - 40) / 16); let x = x0, beat = 0, cap = w.ts === 6 ? 3 : w.ts; const items = []; let shift = 0;
-  w.notes.forEach(n => { if (n.bar) { items.push({ bar: true, x }); x += sp; beat = 0; return; } const dd = n.d * (n.dot ? 1.5 : 1); items.push({ n, x }); x += Math.max(sp * 1.8, unit * Math.sqrt(dd) * 1.2); beat += dd * (w.ts === 6 ? 0.5 : 1); if (beat >= cap - 1e-6) { items.push({ bar: true, x: x - sp * 0.5, auto: true }); x += sp * 0.6; beat = 0; } });
-  if (x > W - 60) shift = x - (W - 60); g.save(); g.beginPath(); g.rect(x0 - 6, 0, W - x0, Hh); g.clip(); g.translate(-shift, 0);
+  const x0 = tsx + sp * 2.2, unit = Math.max(sp * 1.9, (W - x0 - 40) / 16), segs = wLayout(w), items = []; let x = x0, shift = 0;
+  segs.forEach(s => { if (s.bar) { items.push({ bar: true, x: s.auto ? x - sp * 0.5 : x, auto: s.auto }); x += s.auto ? sp * 0.6 : sp; return; } items.push(Object.assign({ x }, s)); x += Math.max(sp * 1.8, unit * Math.sqrt(s.q) * 1.2); });
+  const focus = w.pi ? items.find(it => it.n === w.pi) : null, want = focus ? focus.x + W * 0.35 : x; if (want > W - 60) shift = want - (W - 60); g.save(); g.beginPath(); g.rect(x0 - 6, 0, W - x0, Hh); g.clip(); g.translate(-shift, 0);
   const posOf = n => { const m = n.m, a = n.acc || (isB(m) ? (n.sp || w.spell) : null), base = a === 'sh' ? m - 1 : a === 'fl' ? m + 1 : m; return { p: stPos(base), acc: a === 'sh' ? 'accidentalSharp' : a === 'fl' ? 'accidentalFlat' : null }; };
-  let prev = null;
+  const lastN = w.notes.filter(n => !n.bar).slice(-1)[0]; let prev = null;
   items.forEach((it, k) => { if (it.bar) { g.strokeStyle = LINE; g.lineWidth = 1.4; g.beginPath(); g.moveTo(it.x, Y(38)); g.lineTo(it.x, Y(18)); g.stroke(); return; }
-    const n = it.n, last = k === items.length - 1 || (k === items.length - 2 && items[items.length - 1].auto), col = last || n === w.pi ? OR : INK, ty = WDUR.find(q => q[0] === n.d) || WDUR[2]; g.fillStyle = col; g.strokeStyle = col;
-    if (n.m == null) { const rp = prev != null && prev >= 28 ? 34 : 22; glyph(g, ty[2], it.x, Y(rp), sp * 0.62); if (n.dot) glyph(g, 'augmentationDot', it.x + sp * 1.1, Y(rp + 1), sp * 0.62); return; }
+    const n = it.n, r = n.res, col = n === w.pi ? OR : r && !r.none ? (r.hit ? OK : BAD) : n === lastN && !w.sb ? OR : INK, ty = WDUR.find(q => q[0] === it.d) || WDUR[2]; g.fillStyle = col; g.strokeStyle = col;
+    if (n.m == null) { const rp = prev != null && prev >= 28 ? 34 : 22; glyph(g, ty[2], it.x, Y(rp), sp * 0.62); if (it.dot) glyph(g, 'augmentationDot', it.x + sp * 1.1, Y(rp + 1), sp * 0.62); return; }
     const { p, acc } = posOf(n), y = Y(p); prev = p;
     g.strokeStyle = LINE; g.lineWidth = 1.2; const pl = Math.round(p); if (pl <= 16) for (let l = 16; l >= pl; l -= 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (pl >= 40) for (let l = 40; l <= pl; l += 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (Math.abs(p - 28) < 0.6) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(28)); g.lineTo(it.x + sp * 1.25, Y(28)); g.stroke(); }
-    g.fillStyle = col; if (acc) glyph(g, acc, it.x - sp * 0.9, y, sp * 0.62); glyph(g, ty[1], it.x, y, sp * 0.62);
-    if (n.d < 4) { const up = p < (p >= 28 ? 34 : 22), hw = sp * 0.62 * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = up ? y - sp * 1.75 : y + sp * 1.75; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
-      if (n.d <= 0.5) glyph(g, n.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, sp * 0.62); }
-    if (n.dot) glyph(g, 'augmentationDot', it.x + sp * 1.25, Y(Math.round(p) % 2 ? p : p + 1), sp * 0.62);
-    if (n.tie) { const nx = items.slice(k + 1).find(q => q.n); if (nx) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(it.x + sp * 0.8, y + sp * 0.5); g.quadraticCurveTo((it.x + nx.x) / 2 + sp * 0.4, y + sp * 1.3, nx.x + sp * 0.2, y + sp * 0.5); g.stroke(); } }
-    g.font = '600 10px Int, sans-serif'; g.fillStyle = last ? OR : 'rgba(60,64,62,.6)'; g.textAlign = 'center'; g.fillText(uName(n.m), it.x + sp * 0.6, Y(14)); });
-  g.strokeStyle = OR; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x + 4, Y(40)); g.lineTo(x + 4, Y(16)); g.stroke(); g.setLineDash([]); g.restore();
+    g.fillStyle = col; if (acc && it.first) glyph(g, acc, it.x - sp * 0.9, y, sp * 0.62); glyph(g, ty[1], it.x, y, sp * 0.62);
+    if (it.d < 4) { const up = p < (p >= 28 ? 34 : 22), hw = sp * 0.62 * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = up ? y - sp * 1.75 : y + sp * 1.75; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
+      if (it.d <= 0.5) glyph(g, it.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, sp * 0.62); }
+    if (it.dot) glyph(g, 'augmentationDot', it.x + sp * 1.25, Y(Math.round(p) % 2 ? p : p + 1), sp * 0.62);
+    const tieOn = it.tie || (n.tie && !items.slice(k + 1).some(q => q.n === n)); if (tieOn) { const nx = items.slice(k + 1).find(q => q.n); if (nx) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(it.x + sp * 0.8, y + sp * 0.5); g.quadraticCurveTo((it.x + nx.x) / 2 + sp * 0.4, y + sp * 1.3, nx.x + sp * 0.2, y + sp * 0.5); g.stroke(); } }
+    if (it.first) { const out = K && !wInKey(K, n.m); g.font = '600 10px Int, sans-serif'; g.textAlign = 'center'; g.fillStyle = r && !r.none ? col : out ? OR : n === lastN ? OR : 'rgba(60,64,62,.6)'; g.fillText(uName(n.m) + (out ? ' ⚠' : ''), it.x + sp * 0.6, Y(14));
+      if (r && !r.none) { g.font = '700 10.5px Int, sans-serif'; g.fillText((r.hit ? '✓ ' : '✗ ') + (r.c > 0 ? '+' : '') + r.c + '¢' + (r.hit ? '' : r.c < 0 ? ' ↑' : ' ↓'), it.x + sp * 0.6, Y(14) + 14); } else if (r && r.none) { g.font = '700 10.5px Int, sans-serif'; g.fillStyle = BAD; g.fillText('—', it.x + sp * 0.6, Y(14) + 14); } } });
+  if (!w.sb) { g.strokeStyle = OR; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x + 4, Y(40)); g.lineTo(x + 4, Y(16)); g.stroke(); g.setLineDash([]); }
+  if (w.sb && w.sb.cnt) { g.font = '900 54px Unb, Int, sans-serif'; g.fillStyle = 'rgba(242,96,63,.85)'; g.textAlign = 'center'; g.fillText(String(w.sb.cnt), (x0 + W) / 2 + shift, Y(29) + 18); }
+  g.restore();
   if (!w.notes.length) { g.font = '700 14px Vaz, Int, sans-serif'; g.fillStyle = 'rgba(60,64,62,.55)'; g.textAlign = 'center'; g.fillText(T('اول دیرند را انتخاب کنید، بعد کلیدهای پیانوی پایین را بزنید', 'Pick a note length, then tap the piano keys below'), (x0 + W) / 2, Y(29) + 5); } }
+/* metronome-style click (shared with the metronome page) */
+function mClick(when, lvl, snd) { const c = ac(), o = c.createOscillator(), gn = c.createGain(), v = lvl === 's' ? 0.1 : [0, 0.22, 0.4, 0.7][lvl] || 0; if (!v) return; const kind = snd || 'wood';
+  if (kind === 'beep') { o.type = 'sine'; o.frequency.value = lvl >= 3 ? 1760 : 1320; } else if (kind === 'click') { o.type = 'square'; o.frequency.value = lvl >= 3 ? 2400 : 1800; } else { o.type = 'triangle'; o.frequency.setValueAtTime(lvl === 's' ? 1500 : lvl >= 3 ? 1250 : 900, when); o.frequency.exponentialRampToValueAtTime(lvl >= 3 ? 700 : 520, when + 0.05); }
+  gn.gain.setValueAtTime(0.0001, when); gn.gain.exponentialRampToValueAtTime(v, when + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, when + (kind === 'beep' ? 0.09 : 0.06)); o.connect(gn); gn.connect(c.destination); o.start(when); o.stop(when + 0.12); }
+/* sing it back: a reference pitch and one bar of clicks, then the student sings what is written; every note is judged and the take is recorded */
+async function vzSBStart() { const w = VZ.wr, seq = w.notes.filter(n => !n.bar); if (!seq.some(n => n.m != null)) { toast(T('اول چند نت بنویسید', 'Write some notes first'), 1800); return; }
+  const e = await needLive(); if (!e) return; vzWStop(); w.mic = false; seq.forEach(n => delete n.res); w.score = null;
+  const c = ac(); try { await c.resume(); } catch (er) {} const b = 60 / P.tempo, cap = w.ts === 6 ? 6 : w.ts, cb = w.ts === 6 ? b / 2 : b, t0 = c.currentTime + 0.15, first = seq.find(n => n.m != null);
+  tone(first.m, t0, cb * Math.min(cap, 4) * 0.9, 0.3); for (let i = 0; i < cap; i++) mClick(t0 + i * cb, i === 0 ? 3 : 1);
+  let t = t0 + cap * cb; const win = seq.map(n => { const dd = n.d * (n.dot ? 1.5 : 1) * b * (w.ts === 6 ? 0.5 : 1), o = { n, a: t, z: t + dd, s: [] }; t += dd; return o; });
+  if (P.wclick !== false) { for (let tt = t0 + cap * cb; tt < t - 1e-3; tt += cb) mClick(tt, Math.round((tt - t0) / cb) % cap === 0 ? 2 : 1); }
+  let rec = null; try { if (e.stream && window.MediaRecorder) { const ch = []; rec = new MediaRecorder(e.stream); rec.ondataavailable = ev => ev.data.size && ch.push(ev.data); rec.onstop = () => { w.take = { url: URL.createObjectURL(new Blob(ch, { type: rec.mimeType || 'audio/webm' })), lead: cap * cb + 0.15 }; vzPal(); }; rec.start(); } } catch (er) { rec = null; }
+  w.sb = { win, t0, end: t, rec, cnt: cap }; vzPal(); }
+function vzWSB(now) { const w = VZ.wr, s = w.sb; if (!s) return; const cb = (60 / P.tempo) * (w.ts === 6 ? 0.5 : 1), cap = w.ts === 6 ? 6 : w.ts;
+  s.cnt = now < s.t0 + cap * cb ? cap - Math.floor((now - s.t0) / cb) : 0; const cur = s.win.find(o => now >= o.a && now < o.z); w.pi = cur ? cur.n : null;
+  if (cur && cur.n.m != null) { const L = cur.z - cur.a; if (now > cur.a + L * 0.2 && now < cur.z - L * 0.15) cur.s.push(H.m && H.m.f0 && (H.m.rawCl == null || H.m.rawCl >= 0.5) ? H.m.midi : NaN); }
+  if (now >= s.end + 0.05) vzSBEnd(); }
+function vzSBEnd(stopped) { const w = VZ.wr, s = w.sb; if (!s) return; w.sb = null; w.pi = null; try { s.rec && s.rec.state !== 'inactive' && s.rec.stop(); } catch (er) {}
+  if (stopped) { vzPal(); return; } let hit = 0, tot = 0;
+  s.win.forEach(o => { if (o.n.m == null) return; tot++; const v = o.s.filter(Number.isFinite); if (v.length < Math.max(2, o.s.length * 0.35)) { o.n.res = { none: true }; return; } v.sort((a, b) => a - b); const md = v[Math.floor(v.length / 2)], c = Math.round((md - o.n.m) * 100); o.n.res = { c, hit: Math.abs(c) <= 50 }; if (Math.abs(c) <= 50) hit++; });
+  w.score = tot ? Math.round(hit / tot * 100) : 0; toast(T('امتیاز شما: ', 'Your score: ') + w.score + '%', 3000); vzPal(); }
+function vzTake() { const w = VZ.wr, tk = w.take; if (!tk) return; if (w.tkA) { try { w.tkA.pause(); } catch (e) {} w.tkA = null; vzWStop(); vzPal(); return; }
+  const a = new Audio(tk.url); w.tkA = a; a.onended = () => { w.tkA = null; vzWStop(); vzPal(); }; a.play().catch(() => {}); const b = 60 / P.tempo; w.ply = { tm: [] }; let t = tk.lead;
+  w.notes.filter(n => !n.bar).forEach(n => { const dd = n.d * (n.dot ? 1.5 : 1) * b * (w.ts === 6 ? 0.5 : 1); w.ply.tm.push(setTimeout(() => { w.pi = n; if (n.m != null) tone(n.m, ac().currentTime + 0.01, dd * 0.9, 0.2); }, t * 1000)); t += dd; }); vzPal(); }
+/* ---------- v2.46 (Ali 2026-12-19): Tuner (voice + instruments) and Metronome, one glass page with two panels ---------- */
+const TMI = { voice: ['Voice', 'صدا', []], chrom: ['Chromatic', 'کروماتیک', []], guitar: ['Guitar', 'گیتار', [40, 45, 50, 55, 59, 64]], bass: ['Bass', 'باس', [28, 33, 38, 43]], violin: ['Violin', 'ویولن', [55, 62, 69, 76]], ukulele: ['Ukulele', 'یوکللی', [67, 60, 64, 69]],
+  tar: ['Tar', 'تار', [60, 55, 48]], setar: ['Setar', 'سه‌تار', [60, 55, 60, 48]], oud: ['Oud', 'عود', [36, 41, 45, 50, 55, 60]] };
+const TMS = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 8], [7, 8], [12, 8]];
+const TMACC = { 2: [3, 1], 3: [3, 1, 1], 4: [3, 1, 2, 1], 5: [3, 1, 1, 2, 1], 6: [3, 1, 1, 2, 1, 1], 7: [3, 1, 2, 1, 2, 1, 1], 12: [3, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1] };
+const TM = { on: false, raf: 0, sm: NaN, lockT: 0, drone: null, run: false, timer: 0, next: 0, k: 0, bar: 0, taps: [] };
+function tmP() { const d = { inst: 'voice', ref: 440, str: -1, tun: {}, bpm: 96, ts: 2, acc: null, sub: 1, snd: 'wood', vib: false, tr: false, trInc: 2, trBars: 4, tab: 't' }; P.tm = Object.assign(d, P.tm || {}); if (!P.tm.acc || P.tm.acc.length !== TMS[P.tm.ts][0]) P.tm.acc = TMACC[TMS[P.tm.ts][0]].slice(); return P.tm; }
+const tmStr = q => (q.tun[q.inst] || TMI[q.inst][2]);
+const tmTempoName = b => b < 60 ? 'Largo' : b < 76 ? 'Adagio' : b < 108 ? 'Andante' : b < 120 ? 'Moderato' : b < 168 ? 'Allegro' : 'Presto';
+function tmCss() { if ($('#tm-css')) return; const s = document.createElement('style'); s.id = 'tm-css'; s.textContent = `
+#tm{position:fixed;inset:0;z-index:300;display:none;background:radial-gradient(circle at 30% 15%,rgba(58,63,61,.9),rgba(16,18,17,.96));backdrop-filter:blur(14px);color:#eef2f0;font-family:Int,Vaz,sans-serif;direction:ltr;overflow:auto}
+#tm.on{display:block}#tm .tt{display:flex;justify-content:center;gap:10px;padding:14px 60px 8px;position:sticky;top:0;z-index:2}
+#tm .tb{border:0;padding:11px 26px;border-radius:24px;background:rgba(255,255,255,.07);color:#cfd6d3;font:700 16px Int,Vaz,sans-serif;cursor:pointer}#tm .tb.on{background:#F2603F;color:#fff}
+#tm .tx{position:absolute;right:16px;top:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer}
+#tm .tw{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:8px 20px 24px;max-width:1560px;margin:0 auto}
+#tm .tp{border-radius:28px;background:rgba(40,44,42,.62);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);padding:22px;min-width:0}
+#tm h2{margin:0 0 12px;font:800 21px Int,Vaz,sans-serif}#tm .lb{font:700 11.5px Int,Vaz,sans-serif;color:#8fb1a3;letter-spacing:.06em;margin:14px 0 8px;text-transform:uppercase}
+#tm .cs{display:flex;gap:7px;flex-wrap:wrap}#tm .c{border:0;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);color:#d3dad7;font:600 13.5px Int,Vaz,sans-serif;cursor:pointer}#tm .c.on{background:#3DDBB0;color:#0f2a22}#tm .c.or{background:#F2603F;color:#fff}
+#tm .c small{opacity:.7;margin-inline-start:4px}#tm .gz{position:relative;width:100%;max-width:620px;margin:6px auto 0;aspect-ratio:620/330}#tm .gz svg{width:100%;height:100%;display:block}
+#tm .nn{position:absolute;left:0;right:0;top:40%;text-align:center;font:900 clamp(54px,9vw,104px)/1 Unb,Int,sans-serif}#tm .nc{position:absolute;left:50%;top:70%;transform:translateX(-50%);white-space:nowrap;text-align:center;font:800 17px Int,Vaz,sans-serif;background:rgba(30,33,32,.85);padding:4px 14px;border-radius:14px}#tm .nc:empty{display:none}#tm .nn{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#tm .hz{text-align:center;color:#aab6b1;font:600 15px Int,sans-serif;margin-top:4px}#tm .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#tm .k{border:0;padding:11px 18px;border-radius:18px;background:rgba(255,255,255,.08);color:#eef;font:700 14px Int,Vaz,sans-serif;cursor:pointer}#tm .k.on{background:#3DDBB0;color:#0f2a22}#tm .k b{color:#F2603F}
+#tm .go{display:block;width:100%;margin-top:16px;height:56px;border:0;border-radius:28px;background:linear-gradient(#FB8A62,#F2603F);color:#fff;font:800 20px Int,Vaz,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(242,96,63,.35)}#tm .go.st{background:#3a3f3d;box-shadow:none}
+#tm .bp{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0}#tm .bp .k{min-width:56px;font-size:18px}
+#tm .dial{width:clamp(170px,22vw,250px);aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;user-select:none}
+#tm .dial b{font:900 clamp(56px,6vw,88px)/1 Unb,Int,sans-serif}#tm .dial span{color:#9aa8a2;font:600 15px Int,sans-serif}#tm .dial em{color:#F2603F;font:800 13px Int,sans-serif;font-style:normal;margin-top:6px}
+#tm .dial svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tm input[type=range]{width:100%;accent-color:#F2603F;margin-top:10px}
+#tm .bts{display:flex;gap:12px;flex-wrap:wrap}#tm .bt{width:clamp(34px,4vw,56px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.12);transition:transform .06s,box-shadow .12s}
+#tm .bt[data-l="3"]{background:rgba(242,96,63,.55)}#tm .bt[data-l="2"]{background:rgba(255,255,255,.42)}#tm .bt[data-l="1"]{background:rgba(255,255,255,.2)}#tm .bt[data-l="0"]{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+#tm .bt.fl{transform:scale(1.12);box-shadow:0 0 22px #F2603F;background:#F2603F}
+@media (max-width:900px){#tm .tw{grid-template-columns:1fr}#tm[data-tab=t] .tp.m,#tm[data-tab=m] .tp.t{display:none}}`; document.head.appendChild(s); }
+function tmBuild() { tmCss(); let z = $('#tm'); if (z) return z; z = document.createElement('div'); z.id = 'tm'; document.body.appendChild(z);
+  z.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) tmAct(b.dataset.t, b.dataset.v, b); });
+  z.addEventListener('input', ev => { if (ev.target.id === 'tm-bpm') { tmP().bpm = +ev.target.value; saveP(); tmBpm(); } }); return z; }
+function tmOpen(tab) { const q = tmP(); if (tab) q.tab = tab; const z = tmBuild(); z.classList.add('on'); TM.on = true; tmRender(); if (!TM.raf) TM.raf = requestAnimationFrame(tmLoop); }
+function tmClose() { TM.on = false; const z = $('#tm'); if (z) z.classList.remove('on'); tmDrone(false); tmStop(); }
+function tmRender() { const q = tmP(), z = $('#tm'); if (!z) return; z.dataset.tab = q.tab; const I = TMI[q.inst], strs = tmStr(q), ts = TMS[q.ts];
+  const live = H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab');
+  z.innerHTML = `<div class="tt"><button class="tb ${q.tab === 't' ? 'on' : ''}" data-t="tab" data-v="t">🎸 ${T('تیونر', 'Tuner')}</button><button class="tb ${q.tab === 'm' ? 'on' : ''}" data-t="tab" data-v="m">⏱ ${T('مترونوم', 'Metronome')}</button><button class="tx" data-t="close" aria-label="close">✕</button></div>
+<div class="tw"><section class="tp t"><h2>${T('تیونر', 'Tuner')}</h2><div class="cs">${Object.keys(TMI).map(k => `<button class="c ${q.inst === k ? 'on' : ''}" data-t="inst" data-v="${k}">${k === 'voice' ? '🎤 ' : ''}${T(TMI[k][1], TMI[k][0])}</button>`).join('')}</div>
+${strs.length ? `<div class="lb">${T('سیم‌ها · سیم را انتخاب کنید و با − + کوکش را عوض کنید', 'Strings · pick one, − + to change its tuning')}</div><div class="cs"><button class="c ${q.str < 0 ? 'on' : ''}" data-t="str" data-v="-1">Auto</button>${strs.map((m, i) => `<button class="c ${q.str === i ? 'or' : ''}" data-t="str" data-v="${i}" id="tm-s${i}">${uName(m)}</button>`).join('')}${q.str >= 0 ? `<button class="c" data-t="stun" data-v="-1">−</button><button class="c" data-t="stun" data-v="1">+</button><button class="c" data-t="sres">${T('کوک استاندارد', 'Reset')}</button>` : ''}</div>` : ''}
+<div class="gz"><svg viewBox="0 0 620 330"><path d="M60 300 A250 250 0 0 1 560 300" stroke="rgba(255,255,255,.12)" stroke-width="22" fill="none" stroke-linecap="round"/><path id="tm-zone" d="" stroke="#3DDBB0" stroke-width="22" fill="none" opacity=".4"/>
+${[-50, -25, 0, 25, 50].map(c => { const a = (c / 50) * 0.78 - Math.PI / 2, x1 = 310 + 236 * Math.cos(a), y1 = 300 + 236 * Math.sin(a), x2 = 310 + 210 * Math.cos(a), y2 = 300 + 210 * Math.sin(a), tx = 310 + 268 * Math.cos(a), ty = 300 + 268 * Math.sin(a); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9aa6a1" stroke-width="2"/><text x="${tx}" y="${ty + 4}" fill="#8f9b96" font-size="13" text-anchor="middle">${c > 0 ? '+' + c : c}</text>`; }).join('')}
+<line id="tm-ndl" x1="310" y1="300" x2="310" y2="62" stroke="#8b908d" stroke-width="5" stroke-linecap="round"/><circle cx="310" cy="300" r="13" id="tm-hub" fill="#8b908d"/></svg><div class="nn" id="tm-nn">–</div><div class="nc" id="tm-nc"></div></div>
+<div class="hz" id="tm-hz">${live ? '' : ''}</div>
+${live ? '' : `<button class="go" data-t="mic">🎤 ${T('شروع تیونر (میکروفون)', 'Start the tuner (microphone)')}</button>`}
+<div class="row"><span class="k">A4 = <b id="tm-ref">${q.ref}</b> Hz</span><button class="k" data-t="ref" data-v="-1">−</button><button class="k" data-t="ref" data-v="1">+</button><button class="k ${q.ref === 440 ? 'on' : ''}" data-t="refs" data-v="440">440</button><button class="k ${q.ref === 432 ? 'on' : ''}" data-t="refs" data-v="432">432</button><button class="k ${TM.drone ? 'on' : ''}" data-t="drone">🔊 ${T('صدای مرجع', 'Drone')} <span id="tm-dn"></span></button></div></section>
+<section class="tp m"><h2>${T('مترونوم', 'Metronome')}</h2><div class="bp"><button class="k" data-t="bpm" data-v="-5">−5</button><button class="k" data-t="bpm" data-v="-1">−1</button>
+<div class="dial" data-t="tap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,.08)" stroke-width="3" fill="none"/><circle id="tm-arc" cx="50" cy="50" r="46" stroke="#F2603F" stroke-width="3.2" fill="none" stroke-linecap="round" transform="rotate(130 50 50)"/></svg><b id="tm-bv">${q.bpm}</b><span id="tm-bn">BPM · ${tmTempoName(q.bpm)}</span><em>TAP</em></div>
+<button class="k" data-t="bpm" data-v="1">+1</button><button class="k" data-t="bpm" data-v="5">+5</button></div><input type="range" id="tm-bpm" min="30" max="260" value="${q.bpm}">
+<div class="lb">${T('ضرب‌ها · برای تاکید روی هر ضرب بزنید', 'Beats · tap one to change its accent')}</div><div class="bts" id="tm-bts">${q.acc.map((l, i) => `<button class="bt" data-t="acc" data-v="${i}" data-l="${l}" aria-label="beat ${i + 1}"></button>`).join('')}</div>
+<div class="lb">${T('کسر میزان', 'Time signature')}</div><div class="cs">${TMS.map((s, i) => `<button class="c ${q.ts === i ? 'on' : ''}" data-t="ts" data-v="${i}">${s[0]}/${s[1]}</button>`).join('')}</div>
+<div class="lb">${T('تقسیم ضرب · صدا', 'Subdivision · sound')}</div><div class="cs">${[[1, '♩'], [2, '♪♪'], [3, '3'], [4, '♬♬']].map(([v, s]) => `<button class="c ${q.sub === v ? 'on' : ''}" data-t="sub" data-v="${v}">${s}</button>`).join('')}<span style="width:10px"></span>${[['wood', T('چوبی', 'Wood')], ['click', T('کلیک', 'Click')], ['beep', T('بیپ', 'Beep')]].map(([v, s]) => `<button class="c ${q.snd === v ? 'on' : ''}" data-t="snd" data-v="${v}">${s}</button>`).join('')}<button class="c ${q.vib ? 'on' : ''}" data-t="vib">📳 ${T('لرزش', 'Vibrate')}</button></div>
+<div class="lb">${T('تندشدن تدریجی', 'Speed trainer')}</div><div class="cs"><button class="c ${q.tr ? 'on' : ''}" data-t="tr">${q.tr ? T('روشن', 'On') : T('خاموش', 'Off')}</button><button class="c" data-t="trInc">+${q.trInc} BPM</button><button class="c" data-t="trBars">${T('هر ' + q.trBars + ' میزان', 'every ' + q.trBars + ' bars')}</button></div>
+<button class="go ${TM.run ? 'st' : ''}" data-t="run" id="tm-run">${TM.run ? '■ ' + T('توقف', 'Stop') : '▶ ' + T('شروع', 'Start')}</button></section></div>`; tmBpm(); }
+function tmBpm() { const q = tmP(), a = $('#tm-arc'); if ($('#tm-bv')) $('#tm-bv').textContent = q.bpm; if ($('#tm-bn')) $('#tm-bn').textContent = 'BPM · ' + tmTempoName(q.bpm); if ($('#tm-bpm') && +$('#tm-bpm').value !== q.bpm) $('#tm-bpm').value = q.bpm;
+  if (a) { const L = 2 * Math.PI * 46, f = (q.bpm - 30) / 230 * 0.78; a.setAttribute('stroke-dasharray', (L * f) + ' ' + L); } }
+function tmAct(t, v, el) { const q = tmP(); const n = Number(v);
+  switch (t) {
+    case 'close': tmClose(); return;
+    case 'tab': q.tab = v; break;
+    case 'inst': q.inst = v; q.str = -1; tmDrone(false); break;
+    case 'str': q.str = n; break;
+    case 'stun': { const a = tmStr(q).slice(); a[q.str] += n; q.tun[q.inst] = a; break; }
+    case 'sres': delete q.tun[q.inst]; break;
+    case 'mic': needLive().then(() => tmRender()); return;
+    case 'ref': q.ref = clamp(q.ref + n, 415, 466); break;
+    case 'refs': q.ref = n; break;
+    case 'drone': tmDrone(!TM.drone); break;
+    case 'bpm': q.bpm = clamp(q.bpm + n, 30, 260); saveP(); tmBpm(); return;
+    case 'tap': { const now = performance.now(); TM.taps = TM.taps.filter(x => now - x < 2500); TM.taps.push(now); if (TM.taps.length >= 2) { const d = (TM.taps[TM.taps.length - 1] - TM.taps[0]) / (TM.taps.length - 1); q.bpm = clamp(Math.round(60000 / d), 30, 260); saveP(); tmBpm(); } mClick(ac().currentTime + 0.005, 2, q.snd); return; }
+    case 'acc': q.acc[n] = (q.acc[n] + 3) % 4; el.dataset.l = q.acc[n]; saveP(); return;
+    case 'ts': q.ts = n; q.acc = TMACC[TMS[n][0]].slice(); break;
+    case 'sub': q.sub = n; break;
+    case 'snd': q.snd = v; mClick(ac().currentTime + 0.005, 3, v); break;
+    case 'vib': q.vib = !q.vib; break;
+    case 'tr': q.tr = !q.tr; break;
+    case 'trInc': q.trInc = { 1: 2, 2: 5, 5: 1 }[q.trInc] || 2; break;
+    case 'trBars': q.trBars = { 2: 4, 4: 8, 8: 2 }[q.trBars] || 4; break;
+    case 'run': TM.run ? tmStop() : tmStart(); break;
+  } saveP(); tmRender(); }
+/* the tuner: the nearest note (or the chosen / nearest string), cents against A4 = ref; voice mode is smoother and kinder */
+function tmLoop() { TM.raf = 0; if (!TM.on) return; TM.raf = requestAnimationFrame(tmLoop); const q = tmP(), nd = $('#tm-ndl'); if (!nd) return;
+  const ok0 = H.eng && H.m && H.m.f0 && (H.m.rawCl == null || H.m.rawCl >= 0.5) && Number.isFinite(H.m.midi), voice = q.inst === 'voice';
+  let mr = NaN; if (ok0) { const f = 440 * Math.pow(2, (H.m.midi - 69) / 12); mr = 69 + 12 * Math.log2(f / q.ref); }
+  if (Number.isFinite(mr)) TM.sm = Number.isFinite(TM.sm) && Math.abs(mr - TM.sm) < 0.8 ? TM.sm + (mr - TM.sm) * (voice ? 0.15 : 0.35) : mr; else if (!TM.hold || performance.now() - TM.hold > 600) TM.sm = NaN; if (Number.isFinite(mr)) TM.hold = performance.now();
+  const m = TM.sm, strs = tmStr(q); let tgt = null;
+  if (Number.isFinite(m)) { if (strs.length) { const cand = q.str >= 0 ? [strs[q.str]] : strs; let best = null; cand.forEach((s, i) => { const d = ((m - s) % 12 + 18) % 12 - 6; if (!best || Math.abs(d) < Math.abs(best.d)) best = { s, d, i: q.str >= 0 ? q.str : i }; }); tgt = best; strs.forEach((_, i) => { const b = $('#tm-s' + i); if (b) b.classList.toggle('or', i === best.i); }); }
+    else { const r = Math.round(m); tgt = { s: r, d: m - r }; } }
+  const c = tgt ? tgt.d * 100 : NaN, zone = voice ? 15 : 5, ok = Math.abs(c) <= zone, col = !tgt ? '#8b908d' : ok ? '#3DDBB0' : Math.abs(c) <= 25 ? '#FFC36B' : '#FF6F7D';
+  const a = (Number.isFinite(c) ? clamp(c, -50, 50) / 50 * 0.78 : 0) - Math.PI / 2; nd.setAttribute('x2', 310 + 238 * Math.cos(a)); nd.setAttribute('y2', 300 + 238 * Math.sin(a)); nd.setAttribute('stroke', col); $('#tm-hub').setAttribute('fill', col); nd.style.filter = ok ? 'drop-shadow(0 0 8px #3DDBB0)' : '';
+  const za = zone / 50 * 0.78, zp = (s) => (310 + 250 * Math.cos(s - Math.PI / 2)).toFixed(1) + ' ' + (300 + 250 * Math.sin(s - Math.PI / 2)).toFixed(1), zz = $('#tm-zone'); if (zz && zz.dataset.z !== String(zone)) { zz.dataset.z = zone; zz.setAttribute('d', 'M' + zp(-za) + ' A250 250 0 0 1 ' + zp(za)); }
+  if (ok) { if (!TM.lockT) TM.lockT = performance.now(); } else TM.lockT = 0; const locked = ok && performance.now() - TM.lockT > 500; if (locked && !TM.buzz) { TM.buzz = 1; try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} } if (!ok) TM.buzz = 0;
+  const nn = $('#tm-nn'), nc = $('#tm-nc'), hz = $('#tm-hz'); if (nn) { const s = tgt ? uName(strs.length ? tgt.s + 12 * Math.round((m - tgt.s) / 12) : tgt.s) : '–'; if (nn.textContent !== s) nn.textContent = s; nn.style.color = tgt ? '#fff' : 'rgba(255,255,255,.3)'; }
+  if (nc) { nc.style.color = col; nc.textContent = !tgt ? '' : (c > 0 ? '+' : '') + Math.round(c) + '¢' + (locked ? T(' · کوک است 🔒', ' · IN TUNE 🔒') : Math.abs(c) > zone ? (c < 0 ? T(' · بالا ببرید ↑', ' · tune up ↑') : T(' · پایین بیاورید ↓', ' · tune down ↓')) : ''); }
+  if (hz) hz.textContent = Number.isFinite(m) ? (q.ref * Math.pow(2, (m - 69) / 12)).toFixed(2) + ' Hz' : (H.eng ? T('یک نت بزنید یا بخوانید…', 'Play or sing a note…') : '');
+  const dn = $('#tm-dn'); if (dn) dn.textContent = TM.drone ? uName(TM.drone.m) : ''; }
+function tmDrone(on) { const c = ac(); if (TM.drone) { const d = TM.drone; TM.drone = null; try { d.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); setTimeout(() => { try { d.o.forEach(o => o.stop()); } catch (e) {} }, 400); } catch (e) {} }
+  if (!on) { const b = $('#tm [data-t=drone]'); if (b) b.classList.remove('on'); return; } const q = tmP(), strs = tmStr(q), m = q.str >= 0 ? strs[q.str] : Number.isFinite(TM.sm) ? Math.round(TM.sm) : strs[0] || 57, f = q.ref * Math.pow(2, (m - 69) / 12);
+  try { c.resume(); } catch (e) {} const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination); const o = [[1, 'sine', 0.16], [2, 'triangle', 0.04]].map(([k, ty, v]) => { const x = c.createOscillator(), gg = c.createGain(); x.type = ty; x.frequency.value = f * k; gg.gain.value = v; x.connect(gg); gg.connect(g); x.start(); return x; });
+  g.gain.setTargetAtTime(1, c.currentTime, 0.08); TM.drone = { o, g, m }; }
+/* the metronome: a look-ahead scheduler on the audio clock; beats flash in time */
+function tmStart() { const c = ac(); try { c.resume(); } catch (e) {} TM.run = true; TM.k = 0; TM.bar = 0; TM.next = c.currentTime + 0.08; clearInterval(TM.timer); TM.timer = setInterval(tmTick, 25); tmTick(); }
+function tmStop() { TM.run = false; clearInterval(TM.timer); TM.timer = 0; }
+function tmTick() { const q = tmP(), c = ac(), ts = TMS[q.ts], n = ts[0], unit = 60 / q.bpm * (ts[1] === 8 ? 0.5 : 1), sub = q.sub;
+  while (TM.next < c.currentTime + 0.12) { const bi = Math.floor(TM.k / sub) % n, si = TM.k % sub, when = TM.next;
+    if (si === 0) { const l = q.acc[bi] || 0; mClick(when, l, q.snd); const dl = Math.max(0, (when - c.currentTime) * 1000); setTimeout(() => { const b = $('#tm-bts') && $('#tm-bts').children[bi]; if (b) { b.classList.add('fl'); setTimeout(() => b.classList.remove('fl'), 110); } if (bi === 0 && q.vib) try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, dl); }
+    else mClick(when, 's', q.snd);
+    TM.k++; TM.next += unit / sub; if (TM.k % (n * sub) === 0) { TM.bar++; if (q.tr && TM.bar % q.trBars === 0) { q.bpm = clamp(q.bpm + q.trInc, 30, 260); saveP(); setTimeout(tmBpm, Math.max(0, (when - c.currentTime) * 1000)); } } } }
 function vzBuild() {
   let z = document.getElementById('vz'); if (z) return z; vzCss(); vzCss28(); vzCss42();
   z = document.createElement('div'); z.id = 'vz'; z.innerHTML = `<canvas class="vz-wm" id="vz-wm"></canvas>
 <header class="vz-top"><div class="vz-l"><button class="vz-gear" data-h="vzset" aria-label="settings">⚙</button><div class="vz-logo"><b>FVT</b><span>ALI FAZLALIPOUR</span></div></div>
 <div class="vz-tabs" id="vz-tabs"></div>
-<div class="vz-r"><div class="vz-info" id="vz-info"></div><button class="vz-coach" data-h="coach" aria-label="send to coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 4.1 2.9 11c-1.2.5-1.2 1.2 0 1.5l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5z" fill="#fff"/></svg><span>${T('ارسال برای مربی', 'Send to coach')}</span></button><button class="vz-x" data-h="vocexit" aria-label="close">✕</button></div></header>
+<div class="vz-r"><div class="vz-info" id="vz-info"></div><button class="vz-tm" data-h="tunmet" aria-label="tuner and metronome" title="${T('تیونر و مترونوم', 'Tuner & Metronome')}">🎸⏱</button><button class="vz-coach" data-h="coach" aria-label="send to coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 4.1 2.9 11c-1.2.5-1.2 1.2 0 1.5l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5z" fill="#fff"/></svg><span>${T('ارسال برای مربی', 'Send to coach')}</span></button><button class="vz-x" data-h="vocexit" aria-label="close">✕</button></div></header>
 <div class="vz-pg" id="vz-pg"></div><footer class="vz-ft"><div class="vz-ro" id="vz-ro"><div class="ro-n"><b id="vz-ron">–</b><span class="rok" id="vz-rok"></span><div class="ro-t">${[...Array(11).keys()].map(i => `<i style="left:${i * 10}%" class="${i === 5 ? 'c' : ''}"></i>`).join('')}<em id="vz-rnd"></em></div></div><div class="ro-s"></div>
 <dl><dt>${T('زمان', 'Time')} <small>(sec)</small></dt><dd id="vz-rtm">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="vz-rhz">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="vz-rdb">–</dd><dt class="ph" id="vz-rpt">${T('زمان صدا', 'Voicing')} <small>(sec)</small></dt><dd class="ph" id="vz-rph">–</dd></dl></div><div class="vz-ctl" id="vz-ctl"></div><div class="vz-navk" id="vz-nav"></div></footer><div class="vz-pno" id="vz-pno"><div class="vz-pal" id="vz-pal"></div><button class="vz-nn" data-h="vznn" id="vz-nn">ABC · ${T('نام نت‌ها', 'Note names')}</button><canvas id="vz-pnc"></canvas></div><div class="sh" id="vz-sh" data-h="vzshx"><div class="shb" id="vz-shb"></div></div><div class="toast" id="vz-toast"></div>`;
   document.body.appendChild(z); z.addEventListener('click', ev => { const b = ev.target.closest('[data-h]'); if (b && b.dataset.h === 'vzshx' && ev.target !== b) return; onClick(ev); });
