@@ -1105,7 +1105,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.46 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.47 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1787,7 +1787,7 @@ const SEC = [
   ['spec', 0, 'Spectrogram', 'طیف‌نگار', '#1B1917', '#FF8A3D', [['view', 'spec', 'board', 'Spectrogram', 'صفحه‌ی طیف‌نگار'], ['viewsheet', '', 'views', 'Views', 'نماها'], ['keysheet', '', 'key', 'Key', 'گام'], ['tools', '', 'sl', 'Time & Display', 'زمان و نمایش'], ['shot', '', 'img', 'Save Image', 'ذخیره‌ی عکس']]],
   ['anat', 2, 'Anatomy', 'آناتومی', '#DB412C', '#FFE9CF', [['anat', 'lab', 'target', '3D Larynx', 'حنجره‌ی سه‌بعدی']]],
   ['art', 3, 'Articulation', 'ادای حروف', '#FFBBA8', '#A51C3B', [['plxart', 'v', 'mouth', 'Vowels', 'واکه‌ها'], ['plxart', 'c', 'abc', 'Letters', 'حروف'], ['plxart', 'cam', 'cam', 'Camera Mirror', 'آینه‌ی دوربین']]],
-  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['plxvoc', 'range', 'list', 'Range & Exercises', 'وسعت و تمرین'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز'], ['tunmet', '', 'clock', 'Tuner & Metronome', 'تیونر و مترونوم']]],
+  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['plxvoc', 'range', 'list', 'Range & Exercises', 'وسعت و تمرین'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز'], ['plxvoc', 'rhy', 'path', 'Rhythm', 'ریتم'], ['tunmet', '', 'clock', 'Tuner & Metronome', 'تیونر و مترونوم']]],
   ['fig', 4, 'Figures', 'فیگورها', '#12523E', '#CFFF4A', [['profsheet', '', 'check', 'Checklist', 'چک‌لیست'], ['pathsheet', '', 'path', 'Path · 13 Modules', 'مسیر ۱۳ ماژول'], ['ng7', '', 'target', '7-Day NG Challenge', 'چالش ۷ روزه'], ['go', 'exam', 'doc', 'Exam & Report', 'آزمون و گزارش']]],
   ['qual', 'six', 'Voice Qualities', 'کیفیت‌های صدا', '#FF8B22', '#3A1500', null],
   ['yoga', 7, 'Voice Yoga', 'یوگای صدا', '#F2709C', '#3F0A1E', null],
@@ -3935,7 +3935,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.46 · 2026-12-19</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.47 · 2026-12-19</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4243,7 +4243,7 @@ async function onClick(ev) {
     case 'viewsheet': viewSheet(); break;
     case 'sidetap': { const rc = $('#h-side').getBoundingClientRect(), yy = ev.clientY - rc.top, xx = ev.clientX - rc.left, ar = H.a3rect; if (ar && H.a3 && H.a3.c && xx >= ar[0] && xx <= ar[0] + ar[2] && yy >= ar[1] && yy <= ar[1] + ar[2]) { H.a3.c.swap(); drawStatic(); break; } if (H.vowRect && yy >= H.vowRect[0] && yy <= H.vowRect[1]) vowSheet(); break; }
     case 'vowt': P.vowT = v || null; saveP(); closeSheet(); break;
-    case 'anat': anatOpen(v); break;
+    case 'anat': anatOpen(v); { const sub = NAV.sub; navPush('anat', () => { try { window.FVTANAT && FVTANAT.close(); } catch (e) {} navMenu(sub); }); } break;
     case 'arttg': ART.tgt = v || null; if (!consOf(ART.tgt)) { P.vowT = ART.tgt; saveP(); } drawArt(); break;
     case 'arthear': artHear(); break;
     case 'artcam': camToggle(); break;
@@ -4298,15 +4298,18 @@ async function onClick(ev) {
     case 'pffile': H.pf = { inv: H.pfInv || 'A', id: H.pfSel }; $('#h-file').click(); break;
     case 'pfclr': { const inv = H.pfInv || 'A'; if (PF[inv]) delete PF[inv][H.pfSel]; savePF(); profSheet(); break; }
     case 'profx': { const e0 = H.eng; H.pf = null; if (e0 && e0.rec && e0.rec.state === 'recording') { e0.rec.onstop = null; try { e0.rec.stop(); } catch (er) {} H.sess = null; } stopEngine(); updTop(); profSheet(); break; }
-    case 'menu': closeSheet(); FVTPLX.open(secNow(), coachHere()); break;
+    case 'menu': closeSheet(); FVTPLX.open(secNow(), coachHere()); NAV.sub = null; navPush('plx', () => FVTPLX.close()); break;
     case 'coachpage': stopSing(); stopEngine(); location.href = 'https://fullvocaltechnique.com/register/#panel'; break; /* v2.41: the coach key opens the new sign-up panel (Ali 2026-12-18) */
-    case 'plxclose': FVTPLX.close(); break;
-    case 'plxback': FVTPLX.sub('main'); break;
-    case 'plxsub': FVTPLX.sub(v); break;
+    case 'plxclose': FVTPLX.close(); navDrop('plx'); break;
+    case 'plxback': if (NAV.st.length && NAV.st[NAV.st.length - 1].id === 'plxsub') navBack(); else FVTPLX.sub('main'); NAV.sub = null; break;
+    case 'plxsub': FVTPLX.sub(v); NAV.sub = v; navPush('plxsub', () => { FVTPLX.sub('main'); NAV.sub = null; }); break;
     case 'plxsoon': toast(T('این بخش به‌زودی اضافه می‌شود.', 'This section is coming soon.')); break;
-    case 'plxart': closeSheet(); articOpen(v); break;
-    case 'tunmet': if (typeof FVTPLX !== 'undefined' && FVTPLX.close) try { FVTPLX.close(1); } catch (e) {} tmOpen(v || null); break;
-    case 'plxvoc': if (!H.voc) vocEnter(); else vzOpen(); vzAct('vztab', v); break;
+    case 'plxart': closeSheet(); articOpen(v); { const sub = NAV.sub; navPush('art', () => { try { window.FVTART && FVTART.isOpen() && FVTART.close(); } catch (e) {} if (H.artic) H.artic = false; navMenu(sub); }); } break;
+    case 'tunmet': if (typeof FVTPLX !== 'undefined' && FVTPLX.close) try { FVTPLX.close(1); } catch (e) {} tmOpen(v || null); { const sub = NAV.sub, inVz = document.body.classList.contains('vzon'); navPush('tm', () => { tmClose(); if (!inVz) navMenu(sub); }); } break;
+    case 'navback': navBack(); break;
+    case 'dockmet': if (H.sing && H.sing.on) { P.met = P.met === false; saveP(); updVoc(); } else if (TM.run) tmStop(); else { tmP().bpm = P.tempo; TM.dock = true; tmStart(); } vzDock(); break;
+    case 'dockpat': { const q = tmP(), o = ['q', 'ee', 'ssss', 't3'], k = o[(o.indexOf(q.dpat || 'q') + 1) % o.length], n = TMS[q.ts][0]; q.dpat = k; q.rc = Array(n).fill(k); q.rOn = k !== 'q'; saveP(); vzDock(); toast(T('ریتم مترونوم: ', 'Metronome rhythm: ') + T(RC[k][5], RC[k][4]), 1500); break; }
+    case 'plxvoc': { const sub = NAV.sub; if (!H.voc) vocEnter(); else vzOpen(); navPush('vz', () => { if (VZ.ry) rStop(); vocExit(); navMenu(sub); }); vzAct('vztab', v); } break;
     case 'close': closeSheet(); break;
     case 'go': closeSheet(); stopSing(); stopEngine(); APP().go && APP().go(v); break;
     case 'lang': closeSheet(); stopEngine(); stopSing(); APP().setLang && APP().setLang(T('en', 'fa')); rebuild(); break;
@@ -4337,7 +4340,7 @@ async function onClick(ev) {
     case 'demo': if (H.eng && H.eng.kind === 'demo') { stopSing(); stopEngine(); } else { stopSing(); await startEngine('demo'); } updTop(); break;
     case 'singsheet': if (!H.voc) vocEnter(); else vzOpen(); break;
     case 'vocsheet': singSheet(v); break;
-    case 'vocexit': vocExit(); break;
+    case 'vocexit': if (VZ.ry) { rStop(); VZ.ry.on = false; } tmStop(); vocExit(); navDrop('*'); break;
     case 'vocplay': if (H.sing && H.sing.on) singStop(true); else { if (!P.range) P.range = { lo: 45, hi: 64 }; singStart(); } updVoc(); break;
     case 'vloop1': P.loop1 = !P.loop1; saveP(); updVoc(); break;
     case 'vguide': P.guide = !P.guide; saveP(); updVoc(); toast(P.guide ? T('پیانوی راهنما روشن', 'Piano guide on') : T('پیانوی راهنما خاموش', 'Piano guide off')); break;
@@ -4685,11 +4688,13 @@ function vzChange(ev) {
 }
 function vzAct(a, v) { /* returns true when handled */
   switch (a) {
-    case 'vztab': if (VZ.rec && v !== 'range') vzRecStop(); VZ.tab = v; VZ.set = false; VZ.make = false; const sh = $('#vz-sh'); if (sh) sh.classList.remove('on'); vzRender(); return true;
+    case 'vztab': if (VZ.rec && v !== 'range') vzRecStop(); if (v === 'rhy') { ryState().on = true; if (VZ.wr) VZ.wr.on = false; v = 'sing'; } else if (VZ.ry) { VZ.ry.on = false; rStop(); }
+      if (v === 'sing') navPush('vztab', () => vzAct('vztab', 'range')); else if (NAV.st.length && NAV.st[NAV.st.length - 1].id === 'vztab' && !NAV.inPop) navDrop('vztab'); VZ.tab = v; VZ.set = false; VZ.make = false; const sh = $('#vz-sh'); if (sh) sh.classList.remove('on'); vzRender(); return true;
     case 'vzset': vzSettings(); return true;
     case 'vznn': { P.pnames = !P.pnames; saveP(); const b = $('#vz-nn'); if (b) b.classList.toggle('on', !!P.pnames); vzPal(); break; }
-    case 'vzwr': { VZ.wr = VZ.wr || { on: false, dur: 1, notes: [], ts: 4, spell: 'sh' }; VZ.wr.on = !VZ.wr.on; if (!VZ.wr.on) { vzWStop(); VZ.wr.mic = false; } if (VZ.wr.on && H.sing && H.sing.on) singStop(false); vzNav(); vzHead(); vzPal(); setTimeout(vzSize, 30); return true; }
+    case 'vzwr': { VZ.wr = VZ.wr || { on: false, dur: 1, notes: [], ts: 4, spell: 'sh' }; VZ.wr.on = !VZ.wr.on; if (!VZ.wr.on) { vzWStop(); VZ.wr.mic = false; if (NAV.st.length && NAV.st[NAV.st.length - 1].id === 'wr') navDrop('wr'); } else { if (VZ.ry && VZ.ry.on) { VZ.ry.on = false; rStop(); } navPush('wr', () => { if (VZ.wr && VZ.wr.on) vzAct('vzwr'); }); } if (VZ.wr.on && H.sing && H.sing.on) singStop(false); vzNav(); vzHead(); vzPal(); setTimeout(vzSize, 30); return true; }
     case 'vzw': vzWAct(v); return true;
+    case 'vzr': vzRyAct(v); return true;
     case 'vztmp': { P.tempo = clamp(P.tempo + +v, 40, 200); P.tempo0 = null; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzRender(); vzHead(); if (VZ.set) vzSettings(); return true; }
     case 'vzkb': VZ.kb = !VZ.kb; vzRender(); return true;
     case 'vzsrch': VZ.srch = !VZ.srch; if (!VZ.srch) VZ.q = ''; vzRender(); if (VZ.srch) setTimeout(() => { const q = $('#vz-q'); q && q.focus(); }, 30); return true;
@@ -4759,7 +4764,7 @@ function vzFrame() {
   const sm = vzSung(now); if (!s) { VZ.tr.push({ t: now, m: sm }); while (VZ.tr.length && VZ.tr[0].t < now - 6) VZ.tr.shift(); }
   if (Number.isFinite(sm)) { if (!VZ.phOn) { VZ.phOn = true; VZ.phT = now; } VZ.ph = now - VZ.phT; VZ.phGap = now; } else if (VZ.phOn && now - (VZ.phGap || 0) > 0.3) VZ.phOn = false;
   if (s) { const pb = $('#vz-prog'); if (pb) { const rs = roundSec(s.ex, s.beat), tot = rs * s.roots.length + introExtra(s.ex, s.beat), el = s.ri * rs + (s.ri > 0 ? introExtra(s.ex, s.beat) : 0) + Math.max(0, now - s.round.t); pb.style.width = Math.min(100, el / tot * 100) + '%'; const pe = $('#vz-el'); if (pe) pe.textContent = mmss(el); } }
-  vzSize(); vzReadout(now, s, sm); if (VZ.wr && VZ.wr.on && !s) { if (VZ.wr.sb) vzWSB(now); else if (VZ.wr.mic) vzWSing(now); vzWrite(); } else if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm); vzPno(s, sm);
+  vzSize(); vzReadout(now, s, sm); if (VZ.ry && VZ.ry.on && !s) { vzRyFrame(now); vzRyDraw(now); } else if (VZ.wr && VZ.wr.on && !s) { if (VZ.wr.sb) vzWSB(now); else if (VZ.wr.mic) vzWSing(now); vzWrite(); } else if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm); vzPno(s, sm); vzDockTick();
 }
 function vzArc(sm, s) {
   const c = $('#vz-arc'); if (!c || !c.width) return; const d = c.width / c.clientWidth, W = c.clientWidth, Hh = c.clientHeight, g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
@@ -4836,8 +4841,8 @@ ${list ? `<div class="vz-scroll vlist" id="vz-xl"></div>` : `<div class="vwh" id
 <div class="gseg vdir">${[['up', '↑'], ['down', '↓'], ['updown', '↑↓']].map(([k, l]) => `<button data-h="vzseg" data-v="dir:${k}" class="${dir === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('')}</div>
 <div class="vtg"><span>${T('واکه‌ها (آ، او، ای…)', 'Vowels')}</span><button class="gsw ${on('vow', true) ? 'on' : ''}" data-h="vztog" data-v="vow:1" aria-label="vowels"></button></div>
 <div class="vtg"><span>${T('مترونوم', 'Metronome')}</span><button class="gsw ${on('met', true) ? 'on' : ''}" data-h="vztog" data-v="met:1" aria-label="metronome"></button></div>
-<div class="vtiles"><button class="gt vti" data-h="vzloop"><span class="rg2"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#33363c" stroke-width="6"/><circle cx="36" cy="36" r="30" fill="none" stroke="#F36B4E" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c3 * Math.max(0.06, loopN / 2)).toFixed(1)} ${c3.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><b>${['–', T('پرده', 'Key'), T('کل', 'All')][loopN]}</b></span><small>${T('تکرار', 'Repeat')}</small></button>
-<button class="gt vti" data-h="vzinst"><span class="rg2 ic">${I === 'strings' ? '🎻' : I === 'both' ? '🎹🎻' : '🎹'}</span><small>${I === 'strings' ? T('زهی', 'Strings') : I === 'both' ? T('هر دو', 'Both') : T('پیانو', 'Piano')}</small></button></div></section>`;
+<div class="vtiles"><button class="gt vti" data-h="vzloop"><span class="rg2"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#33363c" stroke-width="6"/><circle cx="36" cy="36" r="30" fill="none" stroke="#F36B4E" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c3 * Math.max(0.06, loopN / 2)).toFixed(1)} ${c3.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><b>${['–', T('پرده', 'Key'), T('کل', 'All')][loopN]}</b></span><small>${[T('تکرار: خاموش', 'Repeat: off'), T('تکرار: همین پرده', 'Repeat: this key'), T('تکرار: کل تمرین', 'Repeat: whole exercise')][loopN]}</small></button>
+<button class="gt vti" data-h="vzinst"><span class="rg2 ic">${I === 'strings' ? '🎻' : I === 'both' ? '🎹🎻' : '🎹'}</span><small>${T('ساز همراه: ', 'Guide: ')}${I === 'strings' ? T('زهی', 'Strings') : I === 'both' ? T('پیانو و زهی', 'Piano + strings') : T('پیانو', 'Piano')}</small></button></div><div class="vtiles vt2"><button class="gt vti" data-h="tunmet" data-v="m"><span class="rg2 ic">⏱</span><small>${T('مترونوم', 'Metronome')}</small></button><button class="gt vti" data-h="tunmet" data-v="t"><span class="rg2 ic">🎸</span><small>${T('تیونر', 'Tuner')}</small></button></div></section>`;
   pg.innerHTML = `<div class="vpk">${rangeP}${midP}${setP}</div>`;
   if (VZ.kb) vzRkb(); if (list) vzList(); else vzWheel();
 }
@@ -4891,7 +4896,7 @@ function vzCss42() {
 #vz .vchips .vch:not(.on){background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}
 #vz .rkb.in{margin:0;width:100%;height:78px;border-radius:12px;padding:0}#vz .vhint{font-size:11px;color:#8a8d93;text-align:center}
 #vz .rnow{min-height:28px;margin:0;font-size:20px}#vz .rst{font-size:11.5px;color:#cfd0d3;text-align:center}
-#vz .vmid{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+#vz .vmid{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}#vz .vmid{overflow:hidden}#vz .vmid .vcats{max-width:100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);padding-right:44px!important}#vz .vmid .chips{max-width:100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:40px}
 #vz .vcats{display:flex;gap:6px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:2px 4px 6px;flex:none}#vz .vcats::-webkit-scrollbar{display:none}
 #vz .vmid .srch{margin:0 6px;width:auto;border:0;color:#e9e9ea}
 #vz .vwh{flex:1;min-height:150px;position:relative;overflow:hidden;touch-action:none;cursor:grab;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
@@ -4935,7 +4940,7 @@ function vzCss42() {
 #vz .vvb{display:flex;flex-direction:column;align-items:center;gap:6px}#vz .vvb .gbar{flex:1;width:clamp(40px,5.5vh,58px);min-height:90px}#vz .vvb small{font:400 11px Vaz,Int;color:#8a8d93;text-align:center}#vz .vvb small b{color:#d6d7da;font:600 12px Int}
 #vz .vdir{flex:none}#vz .vdir button{font:600 clamp(16px,2.6vh,22px) Int,sans-serif;height:clamp(34px,5.6vh,52px)}
 #vz .vset .vtg{font-size:clamp(11px,1.7vh,16px);color:#c9cbd0;flex:none}
-#vz .vtiles{flex:1;min-height:0;display:flex;gap:12px}#vz .vti{flex:1;cursor:pointer;justify-content:center;min-height:0;color:#e9e9ea!important}
+#vz .vtiles{flex:1;min-height:0;display:flex;gap:12px}#vz .vtiles .vti small{text-align:center;line-height:1.3}#vz .vti{flex:1;cursor:pointer;justify-content:center;min-height:0;color:#e9e9ea!important}
 #vz .rg2{position:relative;width:clamp(48px,9vh,84px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}
 #vz .rg2 svg{position:absolute;inset:0;width:100%;height:100%}#vz .rg2 b{position:relative;font:600 clamp(12px,2vh,18px) Int,Vaz}#vz .rg2.ic{font-size:clamp(20px,3.4vh,30px)}#vz .vti small{font:400 clamp(10px,1.5vh,14px) Vaz,Int;color:#8a8d93}
 #vz .vti{background:#27292e!important;box-shadow:6px 6px 14px #16171a,-5px -5px 12px #34373d!important}
@@ -4953,6 +4958,14 @@ function vzCss42() {
 #vz .vz-pno{display:none}
 body.vzon #vz.sing{grid-template-rows:auto minmax(0,1fr) auto}
 #vz.sing .vz-pno{display:flex;flex-direction:column;gap:8px;grid-column:1/-1;grid-row:3;margin:0 12px max(10px,env(safe-area-inset-bottom));padding:10px;border-radius:26px;background:#E1E4E2;box-shadow:inset 4px 4px 9px #c4c8c5,inset -4px -4px 9px #fbfdfc}
+#vz .vz-back{width:40px;height:38px;border:0;border-radius:19px;background:#E6E9E7;box-shadow:4px 4px 9px #c3c7c4,-4px -4px 9px #fff;font:700 26px/1 Int,sans-serif;color:#F2603F;cursor:pointer;margin-inline-end:6px}#vz:not(.sing) .vz-back{background:rgba(255,255,255,.08);box-shadow:none}
+#vz .vz-dock{position:absolute;top:10px;right:12px;z-index:4;display:flex;gap:8px;align-items:center;direction:ltr;pointer-events:auto}#vz .vz-dock>div{display:flex;align-items:center;gap:7px;height:44px;padding:0 10px;border-radius:16px;background:#2f3432;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.22)}
+#vz .vz-dock b{font:900 19px Int,sans-serif;min-width:30px;text-align:center}#vz .vz-dock small{font:600 10px Int,sans-serif;color:#aab3af}#vz .vz-dock button{height:30px;min-width:30px;padding:0 8px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font:700 14px Int,sans-serif;cursor:pointer}#vz .vz-dock button.on{background:#F2603F}
+#vz .vz-dock .dd{display:flex;gap:4px}#vz .vz-dock .dd i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}#vz .vz-dock .dd i.a{background:#F2603F;box-shadow:0 0 8px #F2603F}
+#vz .vz-dock .dbar{position:relative;width:74px;height:5px;border-radius:3px;background:rgba(255,255,255,.15)}#vz .vz-dock .dbar em{position:absolute;left:40%;width:20%;top:0;height:5px;background:rgba(61,219,176,.4)}#vz .vz-dock .dbar i{position:absolute;top:-7px;width:3px;height:19px;margin-left:-1.5px;border-radius:2px}
+#vz .vz-dock.wr .dt{display:none}@media (max-width:900px){#vz .vz-dock .dt{display:none}#vz .vz-dock small{display:none}}
+#vz.ry .vz-pal .pb.rc{min-width:70px}#vz.ry .vz-pal .pb.rc span{font-size:20px}#vz.ry .vz-pal .pb.rc.les{box-shadow:inset 0 0 0 2px rgba(242,96,63,.55),4px 4px 9px #c3c7c4,-4px -4px 9px #fff}#vz .vz-pal .pb.ls{position:relative;min-width:76px}#vz .vz-pal .pb.ls select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.rghost{position:fixed;z-index:500;transform:translate(-50%,-60%);padding:10px 14px;border-radius:16px;background:#F2603F;color:#fff;font:700 26px Int,sans-serif;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 #vz .vz-tm{height:38px;padding:0 12px;border:0;border-radius:19px;background:#E6E9E7;box-shadow:4px 4px 9px #c3c7c4,-4px -4px 9px #fff;font-size:16px;cursor:pointer;margin-inline-end:8px}#vz:not(.sing) .vz-tm{background:rgba(255,255,255,.08);box-shadow:none}#vz.sing .vz-pno{position:relative}#vz-bdw{position:relative}#vz-ksel{position:absolute;opacity:0;cursor:pointer;z-index:3}#vz .vz-pal{overflow-x:auto;scrollbar-width:none}#vz .vz-pal .pb.mic{min-width:84px;background:#2f3432;color:#fff}#vz .vz-pal .pb.mic small{color:#e6e9e7}#vz .vz-pal .pb.mic.on{background:#F2603F;animation:wmic 1.2s ease-in-out infinite}@keyframes wmic{50%{box-shadow:0 0 0 6px rgba(242,96,63,.25)}}#vz .vz-nn{display:none}#vz.sing .vz-nn{display:block;position:absolute;top:-13px;right:22px;z-index:2;height:24px;padding:0 11px;border:0;border-radius:12px;background:#E6E9E7;box-shadow:3px 3px 7px #c3c7c4,-3px -3px 7px #fff;color:#3a3d3b;font:700 10.5px Vaz,Int,sans-serif;cursor:pointer}#vz.sing .vz-nn.on{background:#F2603F;color:#fff;box-shadow:inset 2px 2px 5px rgba(0,0,0,.18)}#vz.sing.wr .vz-nn{display:none}
 #vz.sing #vz-pnc{display:block;width:100%;height:clamp(70px,22vh,240px);touch-action:none;cursor:pointer}
 #vz.sing>.vz-ft{margin-bottom:6px!important}#vz.sing .sg2{padding-bottom:6px}
@@ -5083,7 +5096,7 @@ function vzPno(s, sm) { const c = $('#vz-pnc'); if (!c || !c.width || VZ.tab !==
       if (Y < PKB.kh * 0.6) for (let k = PKB.lo + 1; k < PKB.hi; k++) if (isB(k) && PKB.xi[k - 1] != null) { const bx = PKB.xi[k - 1] + PKB.ww * 0.66; if (X >= bx && X <= bx + PKB.ww * 0.68) m = k; }
       if (m == null) for (let k = PKB.lo; k <= PKB.hi; k++) if (!isB(k) && X >= PKB.xi[k] && X < PKB.xi[k] + PKB.ww) m = k; if (m == null) return;
       try { ac().resume(); } catch (e) {} tone(m, ac().currentTime + 0.01, VZ.wr && VZ.wr.on ? Math.min(1.6, 60 / P.tempo * VZ.wr.dur) : 0.8, 0.4); PKB.snd = (PKB.snd || []).filter(q => q[0] !== m); PKB.down = { m, t: performance.now(), hold: true }; const up = () => { if (PKB.down) PKB.down.hold = false; window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-      if (VZ.wr && VZ.wr.on) vzWAdd(m); }); } }
+      if (VZ.ry && VZ.ry.on) rPianoKey(m); else if (VZ.wr && VZ.wr.on) vzWAdd(m); }); } }
 /* writing: durations in beats (quarter = 1) */
 const WDUR = [[4, 'noteheadWhole', 'restWhole', ['گرد', 'Whole']], [2, 'noteheadHalf', 'restHalf', ['سفید', 'Half']], [1, 'noteheadBlack', 'restQuarter', ['سیاه', 'Quarter']], [0.5, 'noteheadBlack', 'rest8th', ['چنگ', 'Eighth']], [0.25, 'noteheadBlack', 'rest16th', ['دولاچنگ', '16th']]];
 /* v2.45 (Ali 2026-12-19): sing to write — every note the student holds is written, its length rounded to the tempo; silences become rests */
@@ -5126,7 +5139,7 @@ function vzWAct(v) { const w = VZ.wr; if (!w) return; const L = w.notes[w.notes.
     const r0 = ns[0].m, ex = { id: 'w' + Date.now().toString(36), fa: T('تمرین نوشته‌ی من', 'My written exercise'), en: 'My written exercise', p: ns.map(n => n.m - r0), d: ns.map(n => n.d * (n.dot ? 1.5 : 1)), custom: true };
     P.custom = (P.custom || []).concat([ex]); P.ex = ex.id; saveP(); toast(T('تمرین ذخیره شد · در «FVT» پیدایش می‌کنید', 'Saved · find it under FVT'), 3500); }
   vzPal(); }
-function vzPal() { const p = $('#vz-pal'), z = $('#vz'); if (!p || !z) return; const on = !!(VZ.wr && VZ.wr.on); z.classList.toggle('wr', on); const k = $('#vz-wrk'); if (k) k.classList.toggle('on', on); { const wr = $('#vz-bdw'); let sl = $('#vz-ksel'); if (on && wr && !sl) { sl = document.createElement('select'); sl.id = 'vz-ksel'; sl.setAttribute('aria-label', 'key');
+function vzPal() { const p = $('#vz-pal'), z = $('#vz'); if (!p || !z) return; const ryOn = !!(VZ.ry && VZ.ry.on && VZ.tab === 'sing'), on = !!(VZ.wr && VZ.wr.on) && !ryOn; z.classList.toggle('wr', on || ryOn); z.classList.toggle('ry', ryOn); if (ryOn) { const sl = $('#vz-ksel'); if (sl) sl.style.display = 'none'; vzRyPal(p); return; } const k = $('#vz-wrk'); if (k) k.classList.toggle('on', on); { const wr = $('#vz-bdw'); let sl = $('#vz-ksel'); if (on && wr && !sl) { sl = document.createElement('select'); sl.id = 'vz-ksel'; sl.setAttribute('aria-label', 'key');
       sl.innerHTML = `<option value="auto">${T('گام: خودکار', 'Key: auto')}</option>` + ['maj', 'min'].map(md => KNM.map((k, t) => `<option value="${t}:${md}">${T(KFA[t] + (md === 'min' ? ' مینور' : ' ماژور'), k + (md === 'min' ? ' minor' : ' major'))}</option>`).join('')).join('');
       sl.addEventListener('change', () => { VZ.wr.key = sl.value; }); wr.appendChild(sl); } if (sl) { sl.style.display = on ? 'block' : 'none'; sl.value = (VZ.wr && VZ.wr.key) || 'auto'; } }
   if (!on) { p.innerHTML = ''; return; }
@@ -5247,6 +5260,7 @@ function tmCss() { if ($('#tm-css')) return; const s = document.createElement('s
 #tm .bts{display:flex;gap:12px;flex-wrap:wrap}#tm .bt{width:clamp(34px,4vw,56px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.12);transition:transform .06s,box-shadow .12s}
 #tm .bt[data-l="3"]{background:rgba(242,96,63,.55)}#tm .bt[data-l="2"]{background:rgba(255,255,255,.42)}#tm .bt[data-l="1"]{background:rgba(255,255,255,.2)}#tm .bt[data-l="0"]{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 #tm .bt.fl{transform:scale(1.12);box-shadow:0 0 22px #F2603F;background:#F2603F}
+#tm .tbk{right:auto;left:16px;font-size:26px;line-height:1}
 @media (max-width:900px){#tm .tw{grid-template-columns:1fr}#tm[data-tab=t] .tp.m,#tm[data-tab=m] .tp.t{display:none}}`; document.head.appendChild(s); }
 function tmBuild() { tmCss(); let z = $('#tm'); if (z) return z; z = document.createElement('div'); z.id = 'tm'; document.body.appendChild(z);
   z.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) tmAct(b.dataset.t, b.dataset.v, b); });
@@ -5255,7 +5269,7 @@ function tmOpen(tab) { const q = tmP(); if (tab) q.tab = tab; const z = tmBuild(
 function tmClose() { TM.on = false; const z = $('#tm'); if (z) z.classList.remove('on'); tmDrone(false); tmStop(); }
 function tmRender() { const q = tmP(), z = $('#tm'); if (!z) return; z.dataset.tab = q.tab; const I = TMI[q.inst], strs = tmStr(q), ts = TMS[q.ts];
   const live = H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab');
-  z.innerHTML = `<div class="tt"><button class="tb ${q.tab === 't' ? 'on' : ''}" data-t="tab" data-v="t">🎸 ${T('تیونر', 'Tuner')}</button><button class="tb ${q.tab === 'm' ? 'on' : ''}" data-t="tab" data-v="m">⏱ ${T('مترونوم', 'Metronome')}</button><button class="tx" data-t="close" aria-label="close">✕</button></div>
+  z.innerHTML = `<div class="tt"><button class="tb ${q.tab === 't' ? 'on' : ''}" data-t="tab" data-v="t">🎸 ${T('تیونر', 'Tuner')}</button><button class="tb ${q.tab === 'm' ? 'on' : ''}" data-t="tab" data-v="m">⏱ ${T('مترونوم', 'Metronome')}</button><button class="tx" data-t="close" aria-label="close">✕</button><button class="tx tbk" data-t="back" aria-label="back">‹</button></div>
 <div class="tw"><section class="tp t"><h2>${T('تیونر', 'Tuner')}</h2><div class="cs">${Object.keys(TMI).map(k => `<button class="c ${q.inst === k ? 'on' : ''}" data-t="inst" data-v="${k}">${k === 'voice' ? '🎤 ' : ''}${T(TMI[k][1], TMI[k][0])}</button>`).join('')}</div>
 ${strs.length ? `<div class="lb">${T('سیم‌ها · سیم را انتخاب کنید و با − + کوکش را عوض کنید', 'Strings · pick one, − + to change its tuning')}</div><div class="cs"><button class="c ${q.str < 0 ? 'on' : ''}" data-t="str" data-v="-1">Auto</button>${strs.map((m, i) => `<button class="c ${q.str === i ? 'or' : ''}" data-t="str" data-v="${i}" id="tm-s${i}">${uName(m)}</button>`).join('')}${q.str >= 0 ? `<button class="c" data-t="stun" data-v="-1">−</button><button class="c" data-t="stun" data-v="1">+</button><button class="c" data-t="sres">${T('کوک استاندارد', 'Reset')}</button>` : ''}</div>` : ''}
 <div class="gz"><svg viewBox="0 0 620 330"><path d="M60 300 A250 250 0 0 1 560 300" stroke="rgba(255,255,255,.12)" stroke-width="22" fill="none" stroke-linecap="round"/><path id="tm-zone" d="" stroke="#3DDBB0" stroke-width="22" fill="none" opacity=".4"/>
@@ -5268,15 +5282,22 @@ ${live ? '' : `<button class="go" data-t="mic">🎤 ${T('شروع تیونر (م
 <div class="dial" data-t="tap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,.08)" stroke-width="3" fill="none"/><circle id="tm-arc" cx="50" cy="50" r="46" stroke="#F2603F" stroke-width="3.2" fill="none" stroke-linecap="round" transform="rotate(130 50 50)"/></svg><b id="tm-bv">${q.bpm}</b><span id="tm-bn">BPM · ${tmTempoName(q.bpm)}</span><em>TAP</em></div>
 <button class="k" data-t="bpm" data-v="1">+1</button><button class="k" data-t="bpm" data-v="5">+5</button></div><input type="range" id="tm-bpm" min="30" max="260" value="${q.bpm}">
 <div class="lb">${T('ضرب‌ها · برای تاکید روی هر ضرب بزنید', 'Beats · tap one to change its accent')}</div><div class="bts" id="tm-bts">${q.acc.map((l, i) => `<button class="bt" data-t="acc" data-v="${i}" data-l="${l}" aria-label="beat ${i + 1}"></button>`).join('')}</div>
-<div class="lb">${T('کسر میزان', 'Time signature')}</div><div class="cs">${TMS.map((s, i) => `<button class="c ${q.ts === i ? 'on' : ''}" data-t="ts" data-v="${i}">${s[0]}/${s[1]}</button>`).join('')}</div>
+${tmRKeys()}<div class="lb">${T('کسر میزان', 'Time signature')}</div><div class="cs">${TMS.map((s, i) => `<button class="c ${q.ts === i ? 'on' : ''}" data-t="ts" data-v="${i}">${s[0]}/${s[1]}</button>`).join('')}</div>
 <div class="lb">${T('تقسیم ضرب · صدا', 'Subdivision · sound')}</div><div class="cs">${[[1, '♩'], [2, '♪♪'], [3, '3'], [4, '♬♬']].map(([v, s]) => `<button class="c ${q.sub === v ? 'on' : ''}" data-t="sub" data-v="${v}">${s}</button>`).join('')}<span style="width:10px"></span>${[['wood', T('چوبی', 'Wood')], ['click', T('کلیک', 'Click')], ['beep', T('بیپ', 'Beep')]].map(([v, s]) => `<button class="c ${q.snd === v ? 'on' : ''}" data-t="snd" data-v="${v}">${s}</button>`).join('')}<button class="c ${q.vib ? 'on' : ''}" data-t="vib">📳 ${T('لرزش', 'Vibrate')}</button></div>
 <div class="lb">${T('تندشدن تدریجی', 'Speed trainer')}</div><div class="cs"><button class="c ${q.tr ? 'on' : ''}" data-t="tr">${q.tr ? T('روشن', 'On') : T('خاموش', 'Off')}</button><button class="c" data-t="trInc">+${q.trInc} BPM</button><button class="c" data-t="trBars">${T('هر ' + q.trBars + ' میزان', 'every ' + q.trBars + ' bars')}</button></div>
-<button class="go ${TM.run ? 'st' : ''}" data-t="run" id="tm-run">${TM.run ? '■ ' + T('توقف', 'Stop') : '▶ ' + T('شروع', 'Start')}</button></section></div>`; tmBpm(); }
+<button class="go ${TM.run ? 'st' : ''}" data-t="run" id="tm-run">${TM.run ? '■ ' + T('توقف', 'Stop') : '▶ ' + T('شروع', 'Start')}</button></section></div>`; tmBpm(); requestAnimationFrame(tmRStrip); }
 function tmBpm() { const q = tmP(), a = $('#tm-arc'); if ($('#tm-bv')) $('#tm-bv').textContent = q.bpm; if ($('#tm-bn')) $('#tm-bn').textContent = 'BPM · ' + tmTempoName(q.bpm); if ($('#tm-bpm') && +$('#tm-bpm').value !== q.bpm) $('#tm-bpm').value = q.bpm;
   if (a) { const L = 2 * Math.PI * 46, f = (q.bpm - 30) / 230 * 0.78; a.setAttribute('stroke-dasharray', (L * f) + ' ' + L); } }
 function tmAct(t, v, el) { const q = tmP(); const n = Number(v);
   switch (t) {
-    case 'close': tmClose(); return;
+    case 'close': tmClose(); navDrop('tm'); return;
+    case 'back': if (NAV.st.length && NAV.st[NAV.st.length - 1].id === 'tm') navBack(); else tmClose(); return;
+    case 'rcell': { const n = TMS[q.ts][0]; if (!q.rc || q.rc.length !== n) q.rc = Array(n).fill('q'); q.rc[TM.rs || 0] = v; q.rOn = true; TM.rs = ((TM.rs || 0) + 1) % n; if (!TM.run) { const c = ac(); try { c.resume(); } catch (e) {} const b = 60 / q.bpm, t0 = c.currentTime + 0.05; let tt = 0; RC[v][1].forEach(e => { if (!e[1]) rHit(t0 + tt * b); tt += e[0]; }); mClick(t0, 2, q.snd); } break; }
+    case 'rOn': q.rOn = !q.rOn; break;
+    case 'gap': q.gap = !q.gap; break;
+    case 'rnew': { const n = TMS[q.ts][0], pool = ['q', 'ee', 'ssss', 'ess', 'sse', 't3', 'er']; q.rc = Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]); q.rOn = true; break; }
+    case 'syl': q.syl = (q.syl || T('fa', 'en')) === 'fa' ? 'en' : 'fa'; break;
+    case 'rpage': { const cells = (q.rc || ['q', 'q', 'q', 'q']).concat(q.rc || []).map(k => ({ k })); tmClose(); navDrop('tm'); if (!H.voc) vocEnter(); else vzOpen(); vzAct('vztab', 'rhy'); const R = ryState(); R.cells = rNorm(cells); R.res = null; R.score = null; vzPal(); return; }
     case 'tab': q.tab = v; break;
     case 'inst': q.inst = v; q.str = -1; tmDrone(false); break;
     case 'str': q.str = n; break;
@@ -5313,23 +5334,154 @@ function tmLoop() { TM.raf = 0; if (!TM.on) return; TM.raf = requestAnimationFra
   const nn = $('#tm-nn'), nc = $('#tm-nc'), hz = $('#tm-hz'); if (nn) { const s = tgt ? uName(strs.length ? tgt.s + 12 * Math.round((m - tgt.s) / 12) : tgt.s) : '–'; if (nn.textContent !== s) nn.textContent = s; nn.style.color = tgt ? '#fff' : 'rgba(255,255,255,.3)'; }
   if (nc) { nc.style.color = col; nc.textContent = !tgt ? '' : (c > 0 ? '+' : '') + Math.round(c) + '¢' + (locked ? T(' · کوک است 🔒', ' · IN TUNE 🔒') : Math.abs(c) > zone ? (c < 0 ? T(' · بالا ببرید ↑', ' · tune up ↑') : T(' · پایین بیاورید ↓', ' · tune down ↓')) : ''); }
   if (hz) hz.textContent = Number.isFinite(m) ? (q.ref * Math.pow(2, (m - 69) / 12)).toFixed(2) + ' Hz' : (H.eng ? T('یک نت بزنید یا بخوانید…', 'Play or sing a note…') : '');
-  const dn = $('#tm-dn'); if (dn) dn.textContent = TM.drone ? uName(TM.drone.m) : ''; }
+  const dn = $('#tm-dn'); if (dn) dn.textContent = TM.drone ? uName(TM.drone.m) : ''; if (TM.run) tmRStrip(); }
 function tmDrone(on) { const c = ac(); if (TM.drone) { const d = TM.drone; TM.drone = null; try { d.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.05); setTimeout(() => { try { d.o.forEach(o => o.stop()); } catch (e) {} }, 400); } catch (e) {} }
   if (!on) { const b = $('#tm [data-t=drone]'); if (b) b.classList.remove('on'); return; } const q = tmP(), strs = tmStr(q), m = q.str >= 0 ? strs[q.str] : Number.isFinite(TM.sm) ? Math.round(TM.sm) : strs[0] || 57, f = q.ref * Math.pow(2, (m - 69) / 12);
   try { c.resume(); } catch (e) {} const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination); const o = [[1, 'sine', 0.16], [2, 'triangle', 0.04]].map(([k, ty, v]) => { const x = c.createOscillator(), gg = c.createGain(); x.type = ty; x.frequency.value = f * k; gg.gain.value = v; x.connect(gg); gg.connect(g); x.start(); return x; });
   g.gain.setTargetAtTime(1, c.currentTime, 0.08); TM.drone = { o, g, m }; }
 /* the metronome: a look-ahead scheduler on the audio clock; beats flash in time */
 function tmStart() { const c = ac(); try { c.resume(); } catch (e) {} TM.run = true; TM.k = 0; TM.bar = 0; TM.next = c.currentTime + 0.08; clearInterval(TM.timer); TM.timer = setInterval(tmTick, 25); tmTick(); }
-function tmStop() { TM.run = false; clearInterval(TM.timer); TM.timer = 0; }
+function tmStop() { TM.run = false; TM.dock = false; TM.cb = null; clearInterval(TM.timer); TM.timer = 0; }
 function tmTick() { const q = tmP(), c = ac(), ts = TMS[q.ts], n = ts[0], unit = 60 / q.bpm * (ts[1] === 8 ? 0.5 : 1), sub = q.sub;
   while (TM.next < c.currentTime + 0.12) { const bi = Math.floor(TM.k / sub) % n, si = TM.k % sub, when = TM.next;
-    if (si === 0) { const l = q.acc[bi] || 0; mClick(when, l, q.snd); const dl = Math.max(0, (when - c.currentTime) * 1000); setTimeout(() => { const b = $('#tm-bts') && $('#tm-bts').children[bi]; if (b) { b.classList.add('fl'); setTimeout(() => b.classList.remove('fl'), 110); } if (bi === 0 && q.vib) try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, dl); }
-    else mClick(when, 's', q.snd);
+    const mute = q.gap && TM.bar % 2 === 1;
+    if (si === 0) { const l = q.acc[bi] || 0; if (!mute) mClick(when, l, q.snd); if (q.rOn && ts[1] === 4 && !mute) { const C = RC[(q.rc || [])[bi] || 'q']; let tt = 0; C[1].forEach(e => { if (!e[1]) rHit(when + tt * unit); tt += e[0]; }); }
+      const dl = Math.max(0, (when - c.currentTime) * 1000); setTimeout(() => { TM.cb = bi; TM.cbt = when; const b = $('#tm-bts') && $('#tm-bts').children[bi]; if (b) { b.classList.add('fl'); setTimeout(() => b.classList.remove('fl'), 110); } if (bi === 0 && q.vib && !mute) try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, dl); }
+    else if (!mute) mClick(when, 's', q.snd);
     TM.k++; TM.next += unit / sub; if (TM.k % (n * sub) === 0) { TM.bar++; if (q.tr && TM.bar % q.trBars === 0) { q.bpm = clamp(q.bpm + q.trInc, 30, 260); saveP(); setTimeout(tmBpm, Math.max(0, (when - c.currentTime) * 1000)); } } } }
+/* ---------- v2.47 (Ali 2026-12-19): rhythm reading — cells with Kodály and Persian syllables on a staff, listen, clap or tap with timing feedback, 12 lessons ---------- */
+const RC = { q: [1, [[1]], ['TA'], ['دام'], 'Quarter', 'سیاه', '♩'], ee: [1, [[.5], [.5]], ['TI', 'TI'], ['دا', 'دام'], 'Two eighths', 'دو چنگ', '♫'],
+  ssss: [1, [[.25], [.25], [.25], [.25]], ['TI', 'KA', 'TI', 'KA'], ['دا', 'کا', 'دا', 'کا'], 'Four 16ths', 'چهار دولاچنگ', '♬♬'], ess: [1, [[.5], [.25], [.25]], ['TI', 'TI', 'KA'], ['دا', 'دا', 'کا'], 'Eighth + 2 16ths', 'چنگ + ۲ دولاچنگ', '♪♬'],
+  sse: [1, [[.25], [.25], [.5]], ['TI', 'KA', 'TI'], ['دا', 'کا', 'دام'], '2 16ths + eighth', '۲ دولاچنگ + چنگ', '♬♪'], t3: [1, [[1 / 3], [1 / 3], [1 / 3]], ['TRI', 'O', 'LA'], ['تری', 'او', 'لا'], 'Triplet', 'سه‌تایی', '³♫'],
+  r: [1, [[1, 1]], ['–'], ['–'], 'Rest', 'سکوت', '𝄽'], er: [1, [[.5, 1], [.5]], ['', 'TI'], ['', 'دا'], 'Off-beat', 'ضدضرب', '𝄾♪'],
+  h: [2, [[2]], ['TA-A'], ['دام‌م'], 'Half', 'سفید', '𝅗𝅥'], dq: [2, [[1.5], [.5]], ['TA-I', 'TI'], ['دام‌م', 'دا'], 'Dotted + eighth', 'نقطه‌دار + چنگ', '♩.♪'],
+  syn: [2, [[.5], [1], [.5]], ['TI', 'TA', 'TI'], ['دا', 'دام', 'دا'], 'Syncopa', 'سنکوپ', '♪♩♪'], w: [4, [[4]], ['TA-A-A-A'], ['دام‌م‌م‌م'], 'Whole', 'گرد', '𝅝'] };
+const RLES = [['سیاه', 'Ta · quarter', ['q']], ['چنگ', 'Ti-Ti · eighths', ['q', 'ee']], ['سفید و سکوت', 'Half & rest', ['q', 'ee', 'h', 'r']], ['گرد', 'Whole', ['q', 'h', 'w', 'r']], ['دولاچنگ', 'Sixteenths', ['q', 'ee', 'ssss']],
+  ['دولاچنگ ترکیبی', 'Mixed 16ths', ['ee', 'ssss', 'ess', 'sse']], ['نقطه‌دار', 'Dotted', ['q', 'ee', 'dq']], ['سنکوپ', 'Syncopa', ['q', 'ee', 'syn']], ['سه‌تایی', 'Triplets', ['q', 'ee', 't3']], ['ضدضرب', 'Off-beats', ['q', 'er', 'r', 'ee']],
+  ['مرور', 'Review', ['q', 'ee', 'ssss', 'h', 'r', 'dq', 'syn', 't3']], ['چالش', 'Challenge', ['ess', 'sse', 'syn', 't3', 'er', 'dq', 'ssss']]];
+const RW = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81];
+function rGen(set, bars) { const out = []; for (let b = 0; b < (bars || 4); b++) { let pos = 0; while (pos < 4) { const ok = set.filter(k => RC[k][0] <= 4 - pos && (RC[k][0] < 2 || pos % 2 === 0) && (RC[k][0] < 4 || pos === 0)); const pool = ok.length ? ok : ['q']; const k = pool[Math.floor(Math.random() * pool.length)]; out.push({ k }); pos += RC[k][0]; } } return out; }
+function rNorm(cells) { const out = []; let pos = 0; cells.forEach(c => { const b = RC[c.k][0]; while (b > 4 - pos || (b === 2 && pos % 2) || (b === 4 && pos)) { out.push({ k: 'r' }); pos = (pos + 1) % 4; } out.push(c); pos = (pos + b) % 4; }); return out; }
+function rFlat(cells, m0) { const ev = []; let t = 0; cells.forEach((c, ci) => { let ni = 0; RC[c.k][1].forEach((e, ei) => { const r = !!e[1]; ev.push({ t, d: e[0], r, ci, ei, k: c.k, ni: r ? -1 : ni, m: r ? null : (c.m && c.m[ni] != null ? c.m[ni] : m0 || 67) }); if (!r) ni++; t += e[0]; }); }); return ev; }
+const rLen = cells => cells.reduce((s, c) => s + RC[c.k][0], 0);
+/* draws a rhythm: one line (metronome) or the treble staff (rhythm page); returns the events with their x for tapping */
+function rDraw(g, cells, o) { const ev = rFlat(cells, o.m0), tot = rLen(cells), beats = Math.max(o.minBeats || 4, Math.ceil(tot / 4) * 4), v0 = o.v0 || 0, vb = Math.min(beats - v0, o.vb || beats), bw = (o.x1 - o.x0) / vb, sp = o.sp, hs = sp / 2, GS = sp * 0.62, hw = GS * 1.18, OR = '#F2603F', INK = o.ink || '#2b2e2d', X = t => o.x0 + (t - v0) * bw + bw * 0.16;
+  g.strokeStyle = o.lineCol || 'rgba(60,64,62,.55)'; g.lineWidth = 1.2; const L = o.five ? [-2, -1, 0, 1, 2] : [0]; L.forEach(i => { g.beginPath(); g.moveTo(o.xs != null ? o.xs : o.x0, o.y + i * sp); g.lineTo(o.x1, o.y + i * sp); g.stroke(); });
+  const bh = o.five ? 2 * sp : sp; g.lineWidth = 1.5; for (let b = 4; b <= beats; b += 4) { if (b <= v0 || b > v0 + vb + 0.01) continue; const x = o.x0 + (b - v0) * bw - bw * 0.06; g.beginPath(); g.moveTo(x, o.y - bh); g.lineTo(x, o.y + bh); g.stroke(); }
+  const Yof = m => o.five ? o.y - (stPos(m) - 34) * hs : o.y; const vis = e => e.t >= v0 - 1e-6 && e.t < v0 + vb - 1e-6;
+  const colOf = (e, i) => { if (o.cur != null && o.cur >= e.t && o.cur < e.t + e.d) return OR; if (o.sel === i) return OR; const r = o.res && o.res[i]; return r ? ({ g: '#1FAA59', y: '#E0A100', r: '#E5484D', m: '#E5484D' })[r.c] : INK; };
+  ev.forEach((e, i) => { e.x = X(e.t); e.y = e.r ? o.y : Yof(e.m); e.col = colOf(e, i); });
+  if (o.cur != null && o.cur >= v0 && o.cur <= v0 + vb) { const x = X(o.cur) - bw * 0.16 + 2; g.strokeStyle = 'rgba(242,96,63,.5)'; g.lineWidth = 1.4; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x, o.y - bh - 14); g.lineTo(x, o.y + bh + 14); g.stroke(); g.setLineDash([]); }
+  const cellsIdx = {}; ev.forEach((e, i) => { (cellsIdx[e.ci] = cellsIdx[e.ci] || []).push(i); });
+  Object.keys(cellsIdx).forEach(ci => { const ids = cellsIdx[ci], E = ids.map(i => ev[i]); if (!vis(E[0])) return; const k = E[0].k, beam = ['ee', 'ssss', 'ess', 'sse', 't3'].includes(k), notes = E.filter(e => !e.r);
+    const up = !o.five || (notes.reduce((s, e) => s + stPos(e.m), 0) / Math.max(1, notes.length) < 34), stemL = sp * 1.75 * 1.1;
+    const yEnd = beam ? (up ? Math.min(...notes.map(e => e.y)) - stemL : Math.max(...notes.map(e => e.y)) + stemL) : 0;
+    E.forEach(e => { g.fillStyle = e.col; g.strokeStyle = e.col;
+      if (e.r) { const nm = e.d >= 4 ? 'restWhole' : e.d >= 2 ? 'restHalf' : e.d >= 1 ? 'restQuarter' : e.d >= .5 ? 'rest8th' : 'rest16th'; glyph(g, nm, e.x, o.five ? o.y + (e.d >= 2 ? (e.d >= 4 ? -sp : 0) : 0) : o.y, GS); return; }
+      if (o.five) { const p = Math.round(stPos(e.m)); g.strokeStyle = 'rgba(60,64,62,.55)'; g.lineWidth = 1.2; if (p <= 28) for (let l = 28; l >= p; l -= 2) { const yl = o.y - (l - 34) * hs; g.beginPath(); g.moveTo(e.x - sp * 0.35, yl); g.lineTo(e.x + hw + sp * 0.35, yl); g.stroke(); } if (p >= 40) for (let l = 40; l <= p; l += 2) { const yl = o.y - (l - 34) * hs; g.beginPath(); g.moveTo(e.x - sp * 0.35, yl); g.lineTo(e.x + hw + sp * 0.35, yl); g.stroke(); } g.strokeStyle = e.col; if (isB(e.m)) glyph(g, 'accidentalSharp', e.x - sp * 0.9, e.y, GS); }
+      const head = e.d >= 4 ? 'noteheadWhole' : e.d >= 2 ? 'noteheadHalf' : 'noteheadBlack'; g.fillStyle = e.col; glyph(g, head, e.x, e.y, GS);
+      if (Math.abs(e.d - 1.5) < .01 || Math.abs(e.d - 3) < .01) glyph(g, 'augmentationDot', e.x + hw + sp * 0.3, o.five ? e.y - (Math.round(stPos(e.m)) % 2 ? 0 : hs) : e.y - hs, GS);
+      if (e.d < 4) { const sx = up ? e.x + hw - 0.8 : e.x + 0.6, ye = beam ? yEnd : (up ? e.y - stemL : e.y + stemL); g.lineWidth = 1.6; g.beginPath(); g.moveTo(sx, e.y + (up ? -1 : 1)); g.lineTo(sx, ye); g.stroke(); e.sx = sx;
+        if (!beam && e.d < 1) glyph(g, up ? 'flag8thUp' : 'flag8thDown', sx - (up ? 0.7 : 0), ye, GS); } });
+    if (beam && notes.length > 1) { const th = sp * 0.48, dir = up ? 1 : -1, bar = (a, b, lvl) => { const y = yEnd + dir * lvl * sp * 0.75; g.fillStyle = notes[0].col === OR || notes.some(n => n.col === OR) ? OR : INK; g.beginPath(); g.moveTo(a, y); g.lineTo(b, y); g.lineTo(b, y + dir * th); g.lineTo(a, y + dir * th); g.closePath(); g.fill(); };
+      bar(notes[0].sx, notes[notes.length - 1].sx + 1.6, 0); if (k === 'ssss') bar(notes[0].sx, notes[3].sx + 1.6, 1); if (k === 'ess') bar(notes[1].sx, notes[2].sx + 1.6, 1); if (k === 'sse') bar(notes[0].sx, notes[1].sx + 1.6, 1);
+      if (k === 't3') { g.font = '800 ' + Math.round(sp * 0.9) + 'px Int, sans-serif'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText('3', (notes[0].sx + notes[2].sx) / 2, yEnd + (up ? -sp * 0.45 : sp * 1.3)); } } });
+  if (o.syl) { const sy = o.y + bh + (o.five ? sp * 2.6 : sp * 1.9); g.textAlign = 'center'; ev.forEach((e, i) => { if (!vis(e)) return; const s = RC[e.k][o.syl === 'fa' ? 3 : 2][e.ei]; if (!s) return; g.font = '800 ' + Math.round(Math.max(10, Math.min(15, bw * 0.3))) + 'px ' + (o.syl === 'fa' ? 'Vaz, ' : '') + 'Int, sans-serif'; g.fillStyle = e.col === INK ? '#6b706d' : e.col; g.fillText(s, e.x + hw / 2, sy);
+      const r = o.res && o.res[i]; if (r) { g.font = '700 10.5px Int, sans-serif'; g.fillText(r.c === 'm' ? '—' : (r.dt > 0 ? '+' : '') + Math.round(r.dt * 1000) + 'ms', e.x + hw / 2, sy + 15); } }); }
+  return ev; }
+/* the second sound of the metronome: a short high woodblock for the written rhythm */
+function rHit(when, v) { const c = ac(), o = c.createOscillator(), gn = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(2100, when); o.frequency.exponentialRampToValueAtTime(1200, when + 0.04); gn.gain.setValueAtTime(0.0001, when); gn.gain.exponentialRampToValueAtTime(v || 0.35, when + 0.002); gn.gain.exponentialRampToValueAtTime(0.0001, when + 0.07); o.connect(gn); gn.connect(c.destination); o.start(when); o.stop(when + 0.1); }
+/* the rhythm page (a mode of the Sing page): the cells palette, the staff, listen and clap */
+function ryState() { if (!VZ.ry) VZ.ry = { on: false, cells: [], les: 0, m0: 67, syl: T('fa', 'en'), sel: -1, res: null, score: null }; if (!VZ.ry.init) { VZ.ry.init = 1; VZ.ry.cells = rGen(RLES[VZ.ry.les][2]); } return VZ.ry; }
+function vzRyDraw(now) { const cv = $('#vz-bd'); if (!cv || !cv.width) return; const R = ryState(), d = cv.width / Math.max(1, cv.clientWidth), W = cv.clientWidth, Hh = cv.clientHeight, g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
+  if (!cv.dataset.ry) { cv.dataset.ry = 1; cv.addEventListener('pointerdown', vzRyDown); }
+  const sp = clamp(Hh / 14, 9, 22), y = Hh * 0.46, x0 = 30 + sp * 5.2, x1 = W - 24, P0 = R.play, cur = P0 && now >= P0.t0 ? (now - P0.t0) / P0.b : null, tot = rLen(R.cells), beats = Math.max(4, Math.ceil(tot / 4) * 4), vb = Math.min(beats, Math.max(4, Math.floor((x1 - x0) / (sp * 3.4) / 4) * 4)), v0 = cur != null ? clamp(Math.floor(cur / vb) * vb, 0, Math.max(0, beats - vb)) : Math.max(0, beats - vb);
+  g.fillStyle = '#2b2e2d'; glyph(g, 'gClef', 26, y + sp, sp * 0.62); [[y - sp, 4], [y + sp, 4]].forEach(([yy, n]) => glyph(g, 'timeSig' + n, 26 + sp * 2.6, yy, sp * 0.62));
+  R.ev = rDraw(g, R.cells, { x0, x1, xs: 18, y, sp, five: true, cur, res: R.res, syl: R.syl, sel: R.sel, m0: R.m0, v0, vb }); R.vw = { x0, x1, v0, vb, sp, y };
+  g.textAlign = 'left'; g.font = '800 14px Vaz, Int, sans-serif'; g.fillStyle = '#3a3d3b'; const L = RLES[R.les]; g.fillText(T('درس ' + faN(R.les + 1) + ' · ' + L[0], 'Lesson ' + (R.les + 1) + ' · ' + L[1]) + '   ♩ = ' + P.tempo + (beats > vb ? '   ' + T('صفحه ', 'page ') + (Math.floor(v0 / vb) + 1) + '/' + Math.ceil(beats / vb) : ''), 18, 26);
+  if (R.score != null) { const s = T('امتیاز ', 'Score ') + R.score + '%'; g.font = '800 14px Vaz, Int, sans-serif'; const sw = g.measureText(s).width + 24; g.fillStyle = R.score >= 80 ? '#1FAA59' : R.score >= 50 ? '#E0A100' : '#E5484D'; g.beginPath(); g.roundRect ? g.roundRect(W - sw - 16, 10, sw, 28, 14) : g.rect(W - sw - 16, 10, sw, 28); g.fill(); g.fillStyle = '#fff'; g.fillText(s, W - sw - 4, 29); }
+  if (P0 && P0.cnt) { g.font = '900 64px Unb, Int, sans-serif'; g.fillStyle = 'rgba(242,96,63,.85)'; g.textAlign = 'center'; g.fillText(String(P0.cnt), W / 2, y + 22); }
+  if (P0 && P0.clap) { g.font = '800 15px Vaz, Int, sans-serif'; g.fillStyle = '#F2603F'; g.textAlign = 'center'; g.fillText(T('👏 دست بزنید، یا اینجا / کلید فاصله را بزنید', '👏 Clap — or tap here / press Space'), W / 2, Hh - 14); }
+  else if (!P0 && R.sel < 0) { g.font = '600 12.5px Vaz, Int, sans-serif'; g.fillStyle = 'rgba(60,64,62,.5)'; g.textAlign = 'center'; g.fillText(T('روی کارت بزنید تا بشنوید و اضافه شود · کارت را روی حامل بکشید · نت را بالا و پایین بکشید یا با پیانو صدایش را عوض کنید', 'Tap a card to hear and add it · drag it onto the staff · drag a note up or down, or set it with the piano'), W / 2, Hh - 14); } }
+function vzRyDown(ev) { const R = VZ.ry; if (!R || !R.on) return; const cv = $('#vz-bd'), rc = cv.getBoundingClientRect(), x = ev.clientX - rc.left, y = ev.clientY - rc.top;
+  if (R.play && R.play.clap) { rTap(ac().currentTime - 0.02); return; } if (R.play) return; let best = -1, bd = 1e9; (R.ev || []).forEach((e, i) => { if (e.r || e.x == null || e.x < R.vw.x0 - 12) return; const dd = Math.abs(x - e.x - 6) + Math.abs(y - e.y) * 0.3; if (dd < bd) { bd = dd; best = i; } });
+  if (best < 0 || bd > 46) { R.sel = -1; return; } R.sel = best; const e = R.ev[best]; tone(e.m, ac().currentTime + 0.01, 0.35, 0.35); const st = R.vw.sp / 2, y0 = y, m0 = e.m;
+  const mv = me => { const steps = Math.round((y0 - (me.clientY - rc.top)) / st); let i = RW.indexOf(m0); if (i < 0) i = RW.indexOf(67); const ni = clamp(i + steps, 0, RW.length - 1), nm = RW[ni]; if (nm !== R.ev[best].m) { rSetPitch(best, nm); tone(nm, ac().currentTime + 0.01, 0.25, 0.3); } };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); }
+function rSetPitch(i, m) { const R = VZ.ry, e = R.ev && R.ev[i]; if (!e || e.r) return; const c = R.cells[e.ci]; c.m = c.m || []; c.m[e.ni] = m; e.m = m; R.res = null; R.score = null; }
+function rPianoKey(m) { const R = VZ.ry; if (R.sel >= 0) { rSetPitch(R.sel, m); const n = R.ev.findIndex((e, i) => i > R.sel && !e.r); R.sel = n; } else { R.m0 = m; toast(T('نت پیش‌فرض: ', 'Default pitch: ') + T(faName(m), uName(m)), 1500); } vzPal(); }
+function rAdd(k, at) { const R = ryState(); R.res = null; R.score = null; let cells = R.cells.slice(); const c = { k, m: RC[k][1].filter(e => !e[1]).map(() => R.m0) };
+  if (at == null) cells.push(c); else { let t = 0, idx = cells.length; for (let i = 0; i < cells.length; i++) { if (t >= at - 1e-6) { idx = i; break; } t += RC[cells[i].k][0]; } cells.splice(idx, 0, c); }
+  R.cells = rNorm(cells); rPreview(k, c.m); }
+function rPreview(k, ms) { const c = ac(); try { c.resume(); } catch (e) {} const b = 60 / P.tempo, t0 = c.currentTime + 0.05; let t = 0, ni = 0; RC[k][1].forEach(e => { if (!e[1]) { tone((ms && ms[ni]) || VZ.ry.m0 || 67, t0 + t * b, e[0] * b * 0.85, 0.35); ni++; } t += e[0]; }); for (let i = 0; i < RC[k][0]; i++) mClick(t0 + i * b, 1); }
+function rStop() { const R = VZ.ry; if (!R || !R.play) return; R.play.tm.forEach(clearTimeout); cancelAnimationFrame(R.play.raf || 0); R.play = null; vzPal(); }
+async function rStart(clap) { const R = ryState(); rStop(); if (!R.cells.length) return; const c = ac(); try { await c.resume(); } catch (e) {} let live = false; if (clap) { try { const e = H.eng && (H.eng.kind === 'mic' || H.eng.kind === 'tab') ? H.eng : await needLive(); live = !!(e && e.an); } catch (e) {} }
+  const b = 60 / P.tempo, t0 = c.currentTime + 0.2, mus = t0 + 4 * b, ev = rFlat(R.cells, R.m0), tot = rLen(R.cells), end = mus + Math.ceil(tot / 4) * 4 * b;
+  for (let i = 0; i < 4; i++) mClick(t0 + i * b, i ? 1 : 3); for (let i = 0; mus + i * b < end - 1e-3; i++) mClick(mus + i * b, i % 4 ? 1 : 2);
+  if (!clap) ev.forEach(e => { if (!e.r) tone(e.m, mus + e.t * b, e.d * b * 0.85, 0.32); });
+  R.res = null; R.score = null; R.sel = -1; R.play = { t0: mus, b, end, clap, taps: [], tm: [], cnt: 4, live, ev, t00: t0, clickPk: 0, env: 0, last: 0 };
+  R.play.tm.push(setTimeout(() => { if (R.play && R.play.clap) rScore(); else rStop(); }, (end - c.currentTime + 0.35) * 1000));
+  if (clap) { const kd = e => { if (e.code === 'Space' && R.play && R.play.clap) { e.preventDefault(); rTap(ac().currentTime - 0.02); } }; addEventListener('keydown', kd); R.play.kd = kd; if (live) rOnsets(); } vzPal(); }
+function rTap(t) { const p = VZ.ry.play; if (p && p.clap && t > p.t0 - 0.3) p.taps.push(t); }
+function rOnsets() { const p = VZ.ry.play; if (!p || !p.clap) return; const e = H.eng; if (!e || !e.an) return; const buf = p.buf || (p.buf = new Float32Array(e.an.fftSize)); e.an.getFloatTimeDomainData(buf); let s = 0; for (let i = buf.length - 512; i < buf.length; i++) s += buf[i] * buf[i]; const rms = Math.sqrt(s / 512), now = ac().currentTime;
+  if (now < p.t0 - 0.05) p.clickPk = Math.max(p.clickPk, rms); else { const thr = Math.max(0.03, p.clickPk * 1.6, p.env * 2.2); if (rms > thr && now - p.last > 0.1) { p.last = now; rTap(now - 0.035); } }
+  p.env = p.env * 0.9 + rms * 0.1; p.raf = requestAnimationFrame(rOnsets); }
+function rScore() { const R = VZ.ry, p = R.play; if (!p) return; if (p.kd) removeEventListener('keydown', p.kd); const exp = p.ev.map((e, i) => ({ i, at: p.t0 + e.t * p.b, r: e.r })).filter(x => !x.r), used = new Set(), res = {};
+  let minGap = 1; exp.forEach((x, j) => { if (j) minGap = Math.min(minGap, x.at - exp[j - 1].at); }); const win = Math.min(0.2, Math.max(0.06, minGap * 0.5)); let cr = 0;
+  exp.forEach(x => { let bi = -1, bd = 1e9; p.taps.forEach((t, k) => { if (used.has(k)) return; const dd = Math.abs(t - x.at); if (dd < bd) { bd = dd; bi = k; } }); if (bi >= 0 && bd <= win) { used.add(bi); const dt = p.taps[bi] - x.at, a = Math.abs(dt); const c = a <= 0.06 ? 'g' : a <= 0.12 ? 'y' : 'r'; res[x.i] = { dt, c }; cr += c === 'g' ? 1 : c === 'y' ? 0.6 : 0.2; } else res[x.i] = { c: 'm' }; });
+  const extra = p.taps.filter((t, k) => !used.has(k) && t >= p.t0 - 0.1 && t <= p.end).length; R.res = res; R.score = exp.length ? Math.round(100 * cr / (exp.length + extra * 0.5)) : 0; rStop(); toast(T('امتیاز ریتم: ', 'Rhythm score: ') + R.score + '%', 3000); }
+function vzRyFrame(now) { const R = VZ.ry, p = R && R.play; if (!p) return; p.cnt = now < p.t0 ? Math.max(1, Math.ceil((p.t0 - now) / p.b)) : 0; }
+function vzRyPal(p) { const R = ryState(), pl = R.play, b = (v, sym, l, cls) => `<button class="pb ${cls || ''}" data-h="vzr" data-v="${v}"><span>${sym}</span><small>${l}</small></button>`;
+  p.innerHTML = (pl && !pl.clap ? b('stop', '■', T('توقف', 'Stop'), 'mic on') : b('listen', '▶', T('گوش بده', 'Listen'), 'mic')) + (pl && pl.clap ? b('stop', '■', T('توقف', 'Stop'), 'mic on') : b('clap', '👏', T('دست بزن', 'Clap / tap'), 'mic'))
+    + b('new', '🎲', T('ریتم تازه', 'New rhythm')) + `<label class="pb ls"><span>📚</span><small>${T('درس', 'Lesson')}</small><select id="vz-rles">${RLES.map((L, i) => `<option value="${i}" ${i === R.les ? 'selected' : ''}>${i + 1} · ${T(L[0], L[1])}</option>`).join('')}</select></label><i class="sep"></i>`
+    + Object.keys(RC).map(k => `<button class="pb rc ${RLES[R.les][2].includes(k) ? 'les' : ''}" data-h="vzr" data-v="add:${k}" data-k="${k}"><span>${RC[k][6]}</span><small>${T(RC[k][5], RC[k][4])}</small></button>`).join('') + '<i class="sep"></i>'
+    + b('syl', R.syl === 'fa' ? 'دام' : 'TA', T('هجا', 'Syllables')) + b('pitch', T(FAS[pc(R.m0)] || faName(R.m0), uName(R.m0)), T('نت', 'Pitch')) + b('undo', '↶', T('برگشت', 'Undo')) + b('clear', '🗑', T('پاک', 'Clear'));
+  const sl = $('#vz-rles'); if (sl) sl.onchange = () => { R.les = +sl.value; R.cells = rGen(RLES[R.les][2]); R.res = null; R.score = null; vzPal(); };
+  if (!p.dataset.rdrag) { p.dataset.rdrag = 1; p.addEventListener('pointerdown', ev => { const cb = ev.target.closest('.pb.rc'); if (!cb || !VZ.ry || !VZ.ry.on) return; const sx = ev.clientX, sy = ev.clientY, k = cb.dataset.k; let gh = null;
+    const mv = e => { if (!gh && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { gh = document.createElement('div'); gh.className = 'rghost'; gh.textContent = RC[k][6]; document.body.appendChild(gh); } if (gh) { gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; } };
+    const up = e => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!gh) return; gh.remove(); VZ.ry.noClick = Date.now(); const cv = $('#vz-bd'), rc = cv.getBoundingClientRect(); if (e.clientX >= rc.left && e.clientX <= rc.right && e.clientY >= rc.top && e.clientY <= rc.bottom) { const V = VZ.ry.vw, bw = (V.x1 - V.x0) / V.vb, at = Math.max(0, Math.round((e.clientX - rc.left - V.x0) / bw) + V.v0); rAdd(k, at); vzPal(); } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); }); } }
+function vzRyAct(v) { const R = ryState(); if (R.noClick && Date.now() - R.noClick < 400) return; if (v.startsWith('add:')) { if (R.play) return; rAdd(v.slice(4)); }
+  else if (v === 'listen') rStart(false); else if (v === 'clap') rStart(true); else if (v === 'stop') rStop();
+  else if (v === 'new') { rStop(); R.cells = rGen(RLES[R.les][2]); R.res = null; R.score = null; R.sel = -1; }
+  else if (v === 'syl') R.syl = R.syl === 'fa' ? 'en' : 'fa';
+  else if (v === 'pitch') { const i = RW.indexOf(R.m0); R.m0 = RW[(i + 1) % 8] || 67; if (R.sel >= 0) rSetPitch(R.sel, R.m0); tone(R.m0, ac().currentTime + 0.01, 0.3, 0.3); }
+  else if (v === 'undo') { if (R.cells.length) R.cells.pop(); else if (R.bak) { R.cells = R.bak; R.bak = null; } R.res = null; R.score = null; R.sel = -1; }
+  else if (v === 'clear') { if (R.cells.length) { R.bak = R.cells; R.cells = []; } R.res = null; R.score = null; R.sel = -1; }
+  vzPal(); }
+/* ---------- v2.47 back navigation: every opened page is one step; the ‹ Back key and the phone's back button go one step back; ✕ still closes everything ---------- */
+const NAV = { st: [], skip: 0 };
+function navPush(id, back) { const top = NAV.st[NAV.st.length - 1]; if (top && top.id === id) { top.back = back; return; } NAV.st.push({ id, back }); try { history.pushState({ fvt: NAV.st.length }, ''); } catch (e) {} }
+function navBack() { if (NAV.st.length) history.back(); }
+function navDrop(id) { let n = 0; if (id === '*') n = NAV.st.length; else { const i = NAV.st.map(x => x.id).lastIndexOf(id); if (i >= 0) n = NAV.st.length - i; } if (!n) return; NAV.st.length -= n; NAV.skip += n; try { history.go(-n); } catch (e) { NAV.skip = 0; } }
+addEventListener('popstate', () => { if (NAV.skip > 0) { NAV.skip--; return; } const t = NAV.st.pop(); if (t) try { t.back(); } catch (e) {} });
+const navMenu = sub => { try { FVTPLX.open(secNow(), coachHere()); if (sub) FVTPLX.sub(sub); } catch (e) {} };
+/* ---------- v2.47 the metronome page learns rhythm: one cell per beat, drawn on one line, played with a second sound; gap bars ---------- */
+function tmRStrip() { const q = tmP(), cv = $('#tm-rc'); if (!cv) return; const ts = TMS[q.ts]; if (ts[1] !== 4) return; const n = ts[0]; if (!q.rc || q.rc.length !== n) q.rc = Array(n).fill('q');
+  const d = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, Hh); g.direction = 'ltr';
+  g.fillStyle = '#EEF1EF'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, Hh, 18) : g.rect(0, 0, W, Hh); g.fill(); const x0 = 54, x1 = W - 14, bw = (x1 - x0) / n, sel = TM.rs || 0;
+  g.fillStyle = 'rgba(242,96,63,.12)'; g.fillRect(x0 + sel * bw - 4, 8, bw - 2, Hh - 16); g.fillStyle = '#2b2e2d'; g.font = '900 20px Int, sans-serif'; g.textAlign = 'center'; g.fillText(String(n), 26, Hh * 0.5 - 2); g.fillText('4', 26, Hh * 0.5 + 18);
+  const cur = TM.run && TM.cb != null ? TM.cb + Math.min(0.999, Math.max(0, (ac().currentTime - TM.cbt) / (60 / q.bpm))) : null;
+  rDraw(g, q.rc.map(k => ({ k })), { x0, x1, y: Hh * 0.48, sp: clamp(Hh / 10, 8, 14), five: false, minBeats: n, syl: q.syl || T('fa', 'en'), cur: q.rOn ? cur : null });
+  if (!cv.dataset.on) { cv.dataset.on = 1; cv.addEventListener('pointerdown', ev => { const rc = cv.getBoundingClientRect(), i = Math.floor((ev.clientX - rc.left - x0) / ((rc.width - 14 - x0) / n)); if (i >= 0 && i < n) { TM.rs = i; tmRStrip(); } }); } }
+function tmRKeys() { const q = tmP(), ts = TMS[q.ts]; if (ts[1] !== 4) return `<div class="lb">${T('ریتم روی ضرب‌ها فقط در کسرهای /۴', 'Beat rhythms work in /4 meters')}</div>`;
+  return `<div class="lb">${T('ریتم هر ضرب · روی یک ضرب بزنید و شکلش را انتخاب کنید', 'Rhythm per beat · tap a beat, then pick its figure')}</div><canvas id="tm-rc" style="width:100%;height:150px;display:block;border-radius:18px"></canvas>
+<div class="cs" style="margin-top:10px">${['q', 'ee', 'ssss', 'ess', 'sse', 't3', 'er', 'r'].map(k => `<button class="c" data-t="rcell" data-v="${k}"><b style="font-size:16px">${RC[k][6]}</b> ${T(RC[k][5], RC[k][4])}</button>`).join('')}</div>
+<div class="cs" style="margin-top:8px"><button class="c ${q.rOn ? 'on' : ''}" data-t="rOn">🥁 ${T('صدای ریتم', 'Rhythm sound')} ${q.rOn ? T('روشن', 'on') : T('خاموش', 'off')}</button><button class="c ${q.gap ? 'on' : ''}" data-t="gap">🔇 ${T('میزان بی‌صدا', 'Gap bar')}</button><button class="c" data-t="rnew">🎲 ${T('ریتم تازه', 'New rhythm')}</button><button class="c" data-t="syl">${(q.syl || T('fa', 'en')) === 'fa' ? 'دام / دادام' : 'TA / TI-TI'}</button><button class="c" data-t="rpage">🎼 ${T('تمرین روی حامل', 'Practise on the staff')}</button></div>`; }
+/* ---------- v2.47 a small metronome and tuner over the staff of the Sing page ---------- */
+function vzDock() { const bw = $('#vz-bdw'); if (!bw) return; let d = $('#vz-dock'); if (!d) { d = document.createElement('div'); d.id = 'vz-dock'; d.className = 'vz-dock'; bw.appendChild(d); d.addEventListener('click', ev => ev.stopPropagation()); }
+  const q = tmP(), pat = q.dpat || 'q', run = H.sing && H.sing.on ? P.met !== false : TM.run;
+  d.innerHTML = `<div class="dm"><span class="di">⏱</span><b id="vz-dbpm">${P.tempo}</b><small>BPM</small><span class="dd" id="vz-ddots">${[0, 1, 2, 3].map(i => `<i></i>`).join('')}</span><button data-h="dockpat" title="${T('ریتم مترونوم', 'Metronome rhythm')}">${RC[pat][6]}</button><button class="${run ? 'on' : ''}" data-h="dockmet" aria-label="metronome">${run ? '■' : '▶'}</button><button data-h="tunmet" data-v="m" aria-label="open the metronome">⤢</button></div>
+<div class="dt" id="vz-dtun"><span class="di">🎸</span><b id="vz-dnote">–</b><span class="dbar"><em></em><i id="vz-dndl"></i></span><small id="vz-dc"></small><button data-h="tunmet" data-v="t" aria-label="open the tuner">⤢</button></div>`; }
+function vzDockTick() { const d = $('#vz-dock'); if (!d) return; const on = VZ.tab === 'sing' && !(VZ.ry && VZ.ry.on); d.style.display = on ? 'flex' : 'none'; if (!on) return; d.classList.toggle('wr', !!(VZ.wr && VZ.wr.on));
+  const bp = $('#vz-dbpm'); if (bp && bp.textContent !== String(P.tempo)) bp.textContent = P.tempo; if (TM.run && TM.dock && tmP().bpm !== P.tempo) tmP().bpm = P.tempo;
+  const dots = $('#vz-ddots'); if (dots) { const k = TM.run ? (TM.cb || 0) % 4 : -1; [...dots.children].forEach((x, i) => x.classList.toggle('a', i === k)); }
+  const live = H.eng && H.m && H.m.f0 && (H.m.rawCl == null || H.m.rawCl >= 0.5) && Number.isFinite(H.m.midi), m = live ? H.m.midi : NaN, n = Number.isFinite(m) ? Math.round(m) : null, c = n != null ? (m - n) * 100 : 0, col = n == null ? '#8b908d' : Math.abs(c) <= 10 ? '#3DDBB0' : Math.abs(c) <= 25 ? '#FFC36B' : '#FF6F7D';
+  const nt = $('#vz-dnote'); if (nt) { const s = n == null ? (H.eng ? '–' : '🎤') : uName(n); if (nt.textContent !== s) nt.textContent = s; } const nd = $('#vz-dndl'); if (nd) { nd.style.left = (50 + clamp(c, -50, 50)) + '%'; nd.style.background = col; nd.style.opacity = n == null ? 0.3 : 1; } const dc = $('#vz-dc'); if (dc) { dc.textContent = n == null ? '' : (c > 0 ? '+' : '') + Math.round(c) + '¢'; dc.style.color = col; } }
 function vzBuild() {
   let z = document.getElementById('vz'); if (z) return z; vzCss(); vzCss28(); vzCss42();
   z = document.createElement('div'); z.id = 'vz'; z.innerHTML = `<canvas class="vz-wm" id="vz-wm"></canvas>
-<header class="vz-top"><div class="vz-l"><button class="vz-gear" data-h="vzset" aria-label="settings">⚙</button><div class="vz-logo"><b>FVT</b><span>ALI FAZLALIPOUR</span></div></div>
+<header class="vz-top"><div class="vz-l"><button class="vz-back" data-h="navback" aria-label="back">‹</button><button class="vz-gear" data-h="vzset" aria-label="settings">⚙</button><div class="vz-logo"><b>FVT</b><span>ALI FAZLALIPOUR</span></div></div>
 <div class="vz-tabs" id="vz-tabs"></div>
 <div class="vz-r"><div class="vz-info" id="vz-info"></div><button class="vz-tm" data-h="tunmet" aria-label="tuner and metronome" title="${T('تیونر و مترونوم', 'Tuner & Metronome')}">🎸⏱</button><button class="vz-coach" data-h="coach" aria-label="send to coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 4.1 2.9 11c-1.2.5-1.2 1.2 0 1.5l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5z" fill="#fff"/></svg><span>${T('ارسال برای مربی', 'Send to coach')}</span></button><button class="vz-x" data-h="vocexit" aria-label="close">✕</button></div></header>
 <div class="vz-pg" id="vz-pg"></div><footer class="vz-ft"><div class="vz-ro" id="vz-ro"><div class="ro-n"><b id="vz-ron">–</b><span class="rok" id="vz-rok"></span><div class="ro-t">${[...Array(11).keys()].map(i => `<i style="left:${i * 10}%" class="${i === 5 ? 'c' : ''}"></i>`).join('')}<em id="vz-rnd"></em></div></div><div class="ro-s"></div>
@@ -5383,7 +5535,7 @@ function vzCss28() {
 }
 function vzNav() {
   const z = $('#vz'); if (z) { z.classList.toggle('sing', VZ.tab === 'sing'); z.classList.toggle('ptm', !!P.ptimer); }
-  $('#vz-nav').innerHTML = ''; { const tb = $('#vz-tabs'); if (tb) tb.innerHTML = [['range', T('۱ · وسعت و تمرین', '1 · Range & exercises')], ['sing', T('۲ · آواز', '2 · Sing')]].map(([k, l]) => `<button class="vtab ${(VZ.tab === k || (k === 'range' && VZ.tab === 'ex')) ? 'on' : ''}" data-h="vztab" data-v="${k}">${l}</button>`).join(''); }
+  $('#vz-nav').innerHTML = ''; { const tb = $('#vz-tabs'); if (tb) tb.innerHTML = [['range', T('۱ · وسعت و تمرین', '1 · Range & exercises')], ['sing', T('۲ · آواز', '2 · Sing')], ['rhy', T('۳ · ریتم', '3 · Rhythm')]].map(([k, l]) => { const ry = !!(VZ.ry && VZ.ry.on && VZ.tab === 'sing'); return `<button class="vtab ${(k === 'rhy' ? ry : k === 'sing' ? VZ.tab === 'sing' && !ry : (VZ.tab === k || (k === 'range' && VZ.tab === 'ex'))) ? 'on' : ''}" data-h="vztab" data-v="${k}">${l}</button>`; }).join(''); }
   const c = $('#vz-ctl'); if (!c) return;
   c.innerHTML = VZ.tab !== 'sing' ? '' : `<button class="vk" data-h="vzset" id="vz-tmp" title="${T('تمپو و تنظیمات', 'Tempo & settings')}">♩ ${P.tempo}</button><button class="vk ar" data-h="sskip" data-v="-1" aria-label="previous key">‹</button><button class="vk k" id="vz-key" data-h="vzset">–</button><button class="vk ar" data-h="sskip" data-v="1" aria-label="next key">›</button>
 <button class="vk ar" data-h="vzexs" data-v="-1" id="vz-exp" aria-label="previous exercise" title="${T('تمرین قبلی', 'Previous exercise')}">⏮</button><button class="vk" data-h="vocplay" id="vz-play" style="min-width:86px">▶ ${T('شروع', 'Start')}</button><button class="vk ar" data-h="vzexs" data-v="1" id="vz-exn" aria-label="next exercise" title="${T('تمرین بعدی', 'Next exercise')}">⏭</button><button class="vk" data-h="vzinst" id="vz-inst"></button><button class="vk ${P.loop1 || P.loopAll ? 'on' : ''}" data-h="vzloop" id="vz-loop">${vzLoopLbl()}</button>
@@ -5416,7 +5568,7 @@ function vzRender() {
   } else {
     pg.innerHTML = `<div class="sg2"><div class="bd" id="vz-bdw"><canvas id="vz-bd"></canvas></div></div>`;
     const bw = $('#vz-bdw'); if (bw) bw.onclick = vzBoardTap;
-    vzSize(); vzHead();
+    vzSize(); vzHead(); vzDock();
   }
   if (VZ.set) vzSettings(); else if (VZ.make) vzMake();
 }
@@ -5544,7 +5696,7 @@ function vzStaff(now, s, sm) {
   for (let k = k0; k <= k1; k++) { const l = ((k % 7) + 7) % 7; if (l === 2 || l === 6) continue; const isT = tg != null && isB(tg) && Math.abs(stPos(tg) - (k + 0.5)) < 0.01; g.fillStyle = isT ? GOLD : '#16171C'; g.fillRect(PX, Y(k + 0.5) - st * 0.3, PW * 0.58, st * 0.6); }
   g.font = '600 8px Int, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#7a5a4d'; for (let k = k0; k <= k1; k++) if (((k % 7) + 7) % 7 === 0) g.fillText('C' + Math.floor(k / 7), W - 2, Y(k) + 3); }
 }
-function vzBoardTap(e) {
+function vzBoardTap(e) { if ((VZ.ry && VZ.ry.on) || (VZ.wr && VZ.wr.on)) return;
   const w = $('#vz-bdw'), rc = w.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; let m = null;
   if (P.vview === 'piano') { if (x < rc.width - 48 || !VZ.Y) return; m = Math.round(VZ.Yinv(y)); }
   else { if (VZ.PX == null || x < VZ.PX) return; const p = VZ.S0 + (rc.height - y) / VZ.st, kf = Math.floor(p), l = ((kf % 7) + 7) % 7; if (x < VZ.PX + VZ.PW * 0.58 && Math.abs(p - (kf + 0.5)) < 0.3 && l !== 2 && l !== 6) m = stMidi(kf) + 1; else m = stMidi(Math.round(p)); }
@@ -5555,7 +5707,7 @@ window.FVTHOME = { _truck: () => truckGo($('#h-sendbtn')), _cam: () => ({ on: CA
     setTimeout(async () => { await recallTo(vv === 'cmp' ? 'top' : 'bot', { take: id }); if (vv === 'cmp') { H.cmpSingle = false; H.cmpTarget = 'bot'; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(T('صدای مربی در بالا · ● ضبط را بزنید تا صدای شما در پایین ضبط شود', 'Coach above · tap ● Record and your voice goes below'), 6000); } }, 30); }, /* v2.29.2: Compare = two panes, coach above, the student's next take below (Ali) */ _mri: () => H.mri ? { w: H.mri.w.map(x => Math.round(x * 100) / 100) } : null, _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); /* v2.42: the app opens on the menu (Ali 2026-12-18) */ if (!H.menu0) { H.menu0 = 1; setTimeout(() => { try { if (!FVTPLX.isOpen() && !document.body.classList.contains('vzon')) FVTPLX.open(secNow(), coachHere()); } catch (e) {} }, 60); } },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
-  _H: H, _P: P, _VZ: VZ, startDemo: () => startEngine('demo'), sing: () => singStart()
+  _H: H, _P: P, _VZ: VZ, _ac: () => ac(), startDemo: () => startEngine('demo'), sing: () => singStart()
 };
 if (window.FVTWAIT) { window.FVTWAIT = false; if (document.body.classList.contains('home')) window.FVTHOME.show(); }
 })();
