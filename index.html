@@ -727,7 +727,7 @@ G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, f
 const D = window.FVTDSP;
 const $ = s => document.querySelector(s);
 const V = $('#view'), TT = $('#title'), TB = $('#tabs');
-let L = 'en'; try { L = localStorage.getItem('fvt-lang') || 'en'; } catch (e) {}
+let L = 'en'; /* v2.44 (Ali 2026-12-18): the app always opens in English; Persian is chosen from the menu */
 const t = (fa, en) => L === 'fa' ? fa : en;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const faN = x => L === 'fa' ? String(x).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) : String(x);
@@ -1105,7 +1105,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.43 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.44 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1787,7 +1787,7 @@ const SEC = [
   ['spec', 0, 'Spectrogram', 'طیف‌نگار', '#1B1917', '#FF8A3D', [['view', 'spec', 'board', 'Spectrogram', 'صفحه‌ی طیف‌نگار'], ['viewsheet', '', 'views', 'Views', 'نماها'], ['keysheet', '', 'key', 'Key', 'گام'], ['tools', '', 'sl', 'Time & Display', 'زمان و نمایش'], ['shot', '', 'img', 'Save Image', 'ذخیره‌ی عکس']]],
   ['anat', 2, 'Anatomy', 'آناتومی', '#DB412C', '#FFE9CF', [['anat', 'lab', 'target', '3D Larynx', 'حنجره‌ی سه‌بعدی']]],
   ['art', 3, 'Articulation', 'ادای حروف', '#FFBBA8', '#A51C3B', [['plxart', 'v', 'mouth', 'Vowels', 'واکه‌ها'], ['plxart', 'c', 'abc', 'Letters', 'حروف'], ['plxart', 'cam', 'cam', 'Camera Mirror', 'آینه‌ی دوربین']]],
-  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['singsheet', '', 'range', 'Range', 'وسعت'], ['plxvoc', 'ex', 'list', 'Exercises', 'تمرین‌ها'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز']]],
+  ['voc', 1, 'Vocalizer', 'وکالایزر', '#FFC93A', '#5A2300', [['plxvoc', 'range', 'list', 'Range & Exercises', 'وسعت و تمرین'], ['plxvoc', 'sing', 'mic', 'Sing', 'آواز']]],
   ['fig', 4, 'Figures', 'فیگورها', '#12523E', '#CFFF4A', [['profsheet', '', 'check', 'Checklist', 'چک‌لیست'], ['pathsheet', '', 'path', 'Path · 13 Modules', 'مسیر ۱۳ ماژول'], ['ng7', '', 'target', '7-Day NG Challenge', 'چالش ۷ روزه'], ['go', 'exam', 'doc', 'Exam & Report', 'آزمون و گزارش']]],
   ['qual', 'six', 'Voice Qualities', 'کیفیت‌های صدا', '#FF8B22', '#3A1500', null],
   ['yoga', 7, 'Voice Yoga', 'یوگای صدا', '#F2709C', '#3F0A1E', null],
@@ -1971,8 +1971,9 @@ const ONS = { glottal: ['گلوتال', 'Glottal', 'og'], aspirate: ['هوادا
 const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], chrom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
 
 /* ---------- persisted settings ---------- */
-let P = { view: 'pitch', ov: true, hz: true, split: true, root: 0, scale: 'major', range: null, tempo: 100, dir: 'updown', guide: true, ex: 'a3', onsetGoal: 'any', custom: [] };
+let P = { view: 'pitch', ov: true, hz: true, split: true, root: 0, scale: 'major', range: null, tempo: 120, dir: 'updown', guide: true, ex: 'a3', onsetGoal: 'any', custom: [] };
 try { Object.assign(P, JSON.parse(localStorage.getItem('fvt-home') || '{}')); } catch (e) {}
+if (!P.t120) { if (P.tempo === 100) P.tempo = 120; P.t120 = 1; } /* v2.44: the reference tempo is 120 */
 if (P.view === 'art') P.view = 'spec'; /* v2.39: Articulation is its own page now */
 const saveP = () => { try { localStorage.setItem('fvt-home', JSON.stringify(P)); } catch (e) {} };
 let REF = null; try { const r = JSON.parse(localStorage.getItem('fvt-ref') || 'null'); if (r) { REF = r; REF.cols = b64u8(r.c); } } catch (e) {}
@@ -3606,7 +3607,7 @@ function singStart() {
 }
 const CHB = 2; /* the key chord lasts two beats, like the reference recording (Ali 2026-12-12) */
 function exBeats(ex) { /* every note one beat (or the exercise's own length); the last note too — no hold, no silence (Ali 2026-12-12) */
-  const len = ex.len || 1; return ex.p.map((iv, i) => ex.d ? ex.d[i] : len);
+  const len = ex.len || 1, a = ex.p.map((iv, i) => ex.d ? ex.d[i] : len); if (!ex.d && len === 1 && a.length > 1) a[a.length - 1] = 2; /* v2.44 (Ali 2026-12-18, his reference recording): the last note is held two beats, then the next key's chord */ return a;
 }
 const exMinor = ex => ex.cat === 'min' || (ex.p.includes(3) && !ex.p.includes(4));
 const ACC = () => P.acc || 'pad';
@@ -3657,7 +3658,7 @@ function singTick(r, midi) {
   const s = H.sing, c = ac(), now = c.currentTime; if (!s || !s.on) return;
   if (P.met !== false) { if (s.metT == null) s.metT = s.cueAt; while (s.metT < now + 0.25 && s.metT < s.round.end + 0.01) { if (s.metT >= now - 0.02 && !inTurn(s, s.metT, 0.02)) metClick(s.metT, s.metK % 4 === 0); s.metT += s.beat; s.metK++; } } /* metronome all through the exercise (Ali 2026-12-11) */
   (s.round.intro || []).forEach(e => { if (!e.done && now > e.t - 0.2) { e.done = true; if (e.chord) playChord(s.ex, s.round.root, e.t, e.d); else e.ms.forEach(m => tone(m, e.t, e.d * 0.92, e.v || 0.2)); } }); s.cueDone = true;
-  while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) s.sched++; /* the student sings alone: no piano, no strings under the voice (Ali 2026-12-12) */
+  while (s.sched < s.notes.length && s.notes[s.sched].t < now + 0.25) { const n = s.notes[s.sched]; if (P.pmode !== 'call' && P.mel !== false && n.t >= now - 0.05) tone(n.m, n.t, n.d * 0.9, 0.16); s.sched++; } /* v2.44: the piano plays the notes with the singer, like Ali's reference recording */ /* the student sings alone: no piano, no strings under the voice (Ali 2026-12-12) */
   { const inCue = now >= s.cueAt - 0.02 && now <= (s.introEnd || s.cueAt + s.beat * 2) - s.beat * 0.6 && (P.pmode !== 'off' || P.cue !== false), pre = (s.round.calls || []).some(c => now >= c[0] && now < c[1]); /* while only the piano sounds, learn how loud it reaches the mic */
     if ((inCue || pre) && Number.isFinite(r.db) && r.db < -22) s.bl = Math.max(s.bl == null ? -90 : s.bl, r.db); /* re-learned every round; a very loud sound here is a person, not bleed */
     const n0 = s.round.notes[0], pianoOn = inCue || pre || (n0 && now >= n0.t - 0.02 && now < n0.t + 0.3); /* first 0.3 s: the chord's tail may still ring */
@@ -3929,7 +3930,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.43 · 2026-12-18</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.44 · 2026-12-19</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4645,7 +4646,7 @@ function vzRkb() {
     P.sstart = 0; saveP(); vzRender(); };
 }
 function vzSize() {
-  [['#vz-bd', '#vz-bdw'], ['#vz-stf', '#vz-stfw']].forEach(([c, w]) => { const cv = $(c), wr = $(w); if (!cv || !wr) return; const d = window.devicePixelRatio || 1, W = wr.clientWidth, Hh = wr.clientHeight; if (W && Hh && (cv.width !== Math.round(W * d) || cv.height !== Math.round(Hh * d))) { cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); } });
+  [['#vz-bd', '#vz-bdw'], ['#vz-stf', '#vz-stfw'], ['#vz-pnc', '#vz-pnc']].forEach(([c, w]) => { const cv = $(c), wr = $(w); if (!cv || !wr) return; const d = window.devicePixelRatio || 1, W = wr.clientWidth, Hh = wr.clientHeight; if (W && Hh && (cv.width !== Math.round(W * d) || cv.height !== Math.round(Hh * d))) { cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); } });
   const a = $('#vz-arc'); if (a) { const d = window.devicePixelRatio || 1; a.width = Math.round(a.clientWidth * d); a.height = Math.round(a.clientHeight * d); }
 }
 const VZON = () => document.body.classList.contains('vzon');
@@ -4667,18 +4668,20 @@ ${(P.custom || []).length ? `<div class="ch" style="margin:16px 0 4px">${T('تم
 
 function vzInput(ev) {
   const t = ev.target; if (t.id === 'vz-bname' && H.build) H.build.name = t.value; else if (t.id === 'vz-rtn' && VZ.rtEd) VZ.rtEd.name = t.value; else if (t.id === 'vz-q') { VZ.q = t.value; vzList(); }
-  else if (t.id === 'vz-tp') { const e = $('#vz-tpv'); if (e) e.textContent = '♩ ' + t.value; }
-  else if (t.id === 'vz-vl') { P.pvol = +t.value / 100; pianoBus(); const e = $('#vz-vlv'); if (e) e.textContent = t.value + '%'; }
+  else if (t.id === 'vz-tp') { const e = $('#vz-tpv'); if (e) e.textContent = t.value; }
+  else if (t.id === 'vz-vl') { P.pvol = +t.value / 100; pianoBus(); const e = $('#vz-vlv'); if (e) e.textContent = t.value + '%'; const f = t.parentElement && t.parentElement.querySelector('i'); if (f) f.style.height = Math.min(100, +t.value / 2) + '%'; }
 }
 function vzChange(ev) {
-  const t = ev.target; if (t.id === 'vz-tp') { P.tempo = +t.value; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzHead(); }
+  const t = ev.target; if (t.id === 'vz-tp') { P.tempo = +t.value; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzHead(); if (VZ.set) vzSettings(); }
   else if (t.id === 'vz-vl') { saveP(); tone(60, ac().currentTime + 0.02, 0.7, 0.4); }
 }
 function vzAct(a, v) { /* returns true when handled */
   switch (a) {
     case 'vztab': if (VZ.rec && v !== 'range') vzRecStop(); VZ.tab = v; VZ.set = false; VZ.make = false; const sh = $('#vz-sh'); if (sh) sh.classList.remove('on'); vzRender(); return true;
     case 'vzset': vzSettings(); return true;
-    case 'vztmp': { P.tempo = clamp(P.tempo + +v, 40, 200); P.tempo0 = null; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzRender(); vzHead(); return true; }
+    case 'vzwr': { VZ.wr = VZ.wr || { on: false, dur: 1, notes: [], ts: 4, spell: 'sh' }; VZ.wr.on = !VZ.wr.on; if (VZ.wr.on && H.sing && H.sing.on) singStop(false); vzNav(); vzHead(); vzPal(); setTimeout(vzSize, 30); return true; }
+    case 'vzw': vzWAct(v); return true;
+    case 'vztmp': { P.tempo = clamp(P.tempo + +v, 40, 200); P.tempo0 = null; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzRender(); vzHead(); if (VZ.set) vzSettings(); return true; }
     case 'vzkb': VZ.kb = !VZ.kb; vzRender(); return true;
     case 'vzsrch': VZ.srch = !VZ.srch; if (!VZ.srch) VZ.q = ''; vzRender(); if (VZ.srch) setTimeout(() => { const q = $('#vz-q'); q && q.focus(); }, 30); return true;
     case 'vzgo': { const id = VZ.sel || P.ex; vzGoEx(id, true); return true; }
@@ -4747,7 +4750,7 @@ function vzFrame() {
   const sm = vzSung(now); if (!s) { VZ.tr.push({ t: now, m: sm }); while (VZ.tr.length && VZ.tr[0].t < now - 6) VZ.tr.shift(); }
   if (Number.isFinite(sm)) { if (!VZ.phOn) { VZ.phOn = true; VZ.phT = now; } VZ.ph = now - VZ.phT; VZ.phGap = now; } else if (VZ.phOn && now - (VZ.phGap || 0) > 0.3) VZ.phOn = false;
   if (s) { const pb = $('#vz-prog'); if (pb) { const rs = roundSec(s.ex, s.beat), tot = rs * s.roots.length + introExtra(s.ex, s.beat), el = s.ri * rs + (s.ri > 0 ? introExtra(s.ex, s.beat) : 0) + Math.max(0, now - s.round.t); pb.style.width = Math.min(100, el / tot * 100) + '%'; const pe = $('#vz-el'); if (pe) pe.textContent = mmss(el); } }
-  vzSize(); vzReadout(now, s, sm); if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm);
+  vzSize(); vzReadout(now, s, sm); if (VZ.wr && VZ.wr.on && !s) vzWrite(); else if (P.vview === 'piano') vzBoard(now, s, sm); else vzStaff(now, s, sm); vzPno(s, sm);
 }
 function vzArc(sm, s) {
   const c = $('#vz-arc'); if (!c || !c.width) return; const d = c.width / c.clientWidth, W = c.clientWidth, Hh = c.clientHeight, g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
@@ -4803,28 +4806,29 @@ function vzDial(lo, hi, live) { const A0 = 36, A1 = 86, f = m => clamp((m - A0) 
 function vzPick(pg) {
   pg.classList.add('pk'); const r = P.range, rr = r || { lo: 45, hi: 64 }, vt = vzVT(), L = H.lr, live = VZ.rec && L && Number.isFinite(L.lo), lo = live ? L.lo : rr.lo, hi = live ? L.hi : rr.hi;
   const my = myRange(), M = vtMatch(r || my), MY = vtMatch(my), mine = !!(my && r && my.lo === r.lo && my.hi === r.hi);
-  const chipsVT = `<button data-h="vzmy" class="vch ${mine ? 'on' : ''}">${T('صدای من', 'My voice')}${my ? `<u>${mName(my.lo)}–${mName(my.hi)}</u>` : ''}</button>` + VTYPES.map(v => `<button data-h="vzvt" data-v="${v[2]}:${v[3]}" class="vch ${vt === v ? 'on' : ''} ${M.lit.includes(v) && vt !== v ? 'lit' : ''}">${T(v[0], v[1])}<u>${mName(v[2])}–${mName(v[3])}</u></button>`).join('');
-  const rangeP = `<section class="vp n vrng"><div class="vh"><b>${T('وسعت صدای شما', 'Your vocal range')}</b><small>Range</small></div>
-<div class="vrow"><div class="vdial in" id="vz-dial">${vzDial(lo, hi, live)}<div class="dv"><b id="vz-rng">${uName(lo)}<span>–</span>${uName(hi)}</b><small id="vz-rngf">${vt ? T(vt[0], vt[1]) : r ? vtLabel(vtMatch(rr).lit) : ''}</small></div></div>
-<div class="vcol"><button class="vpill ${VZ.rec ? 'rec' : 'in'}" data-h="vzrec">${VZ.rec ? '■ ' + T('پایان', 'Done') : '● ' + T('ضبط وسعت', 'Record range')}</button><button class="vpill ${VZ.kb ? 'on' : 'n'}" data-h="vzkb">🎹 ${T('روی پیانو', 'On the piano')}</button></div></div>
+  const chipsVT = `<button data-h="vzmy" class="vtl ${mine ? 'on' : ''}">${T('صدای من', 'My voice')}<u>${my ? mName(my.lo) + '–' + mName(my.hi) : T('اول ضبط کنید', 'record first')}</u></button>` + VTYPES.map(v => `<button data-h="vzvt" data-v="${v[2]}:${v[3]}" class="vtl ${vt === v ? 'on' : ''} ${M.lit.includes(v) && vt !== v ? 'lit' : ''}">${T(v[0], v[1])}<u>${mName(v[2])}–${mName(v[3])}</u></button>`).join('');
+  const rangeP = `<section class="vp vrng"><div class="vh"><b>${T('وسعت صدای شما', 'Your vocal range')}</b><small>RANGE</small></div>
+<div class="vdw"><div class="vdial" id="vz-dial">${vzDial(lo, hi, live)}<div class="dv"><b id="vz-rng">${uName(lo)}<span>–</span>${uName(hi)}</b><small id="vz-rngf">${vt ? T(vt[0], vt[1]) : r ? vtLabel(vtMatch(rr).lit) : ''}</small></div></div></div>
+<div class="vrow2"><button class="vpill ${VZ.rec ? 'rec' : 'in2'}" data-h="vzrec">${VZ.rec ? '■ ' + T('پایان', 'Done') : '● ' + T('ضبط وسعت', 'Record range')}</button><button class="vpill ${VZ.kb ? 'on' : 'up'}" data-h="vzkb">🎹 ${T('روی پیانو', 'On the piano')}</button></div>
 ${VZ.rec ? `<div class="rnow" id="vz-rnow"><em>${T('گوش می‌دهم…', 'Listening…')}</em></div><div class="rst" id="vz-rst"></div>` : ''}
-${VZ.kb ? `<div class="vhint" id="vz-rh">${VZ.pick === 'hi' ? T('حالا زیرترین نت را بزنید', 'Now tap your highest note') : T('اول بم‌ترین، بعد زیرترین نت را بزنید', 'Tap your lowest, then your highest note')}</div><canvas class="rkb in" id="vz-rkb"></canvas>` : `<div class="vchips">${chipsVT}</div>`}</section>`;
+${VZ.kb ? `<div class="vhint" id="vz-rh">${VZ.pick === 'hi' ? T('حالا زیرترین نت را بزنید', 'Now tap your highest note') : T('اول بم‌ترین، بعد زیرترین نت را بزنید', 'Tap your lowest, then your highest note')}</div><canvas class="rkb" id="vz-rkb"></canvas>` : `<div class="vgrid">${chipsVT}</div>`}</section>`;
   const cats = [['all', T('همه', 'All')], ['rt', T('روتین‌ها', 'Routines')]].concat(LIBCAT.map(c => [c[0], c[0] === 'rel' ? 'REL' : T(c[3].replace(/^(تمرین‌های|گام‌های) /, ''), c[4])]));
   const list = VZ.cat === 'rt' || VZ.rtEd || VZ.q.trim();
   const midP = `<section class="vmid"><div class="vcats"><button class="vch ${VZ.srch ? 'on' : 'in'}" data-h="vzsrch" aria-label="search">⌕</button>${cats.map(([k, l]) => `<button data-h="vzcat" data-v="${k}" class="vch ${VZ.cat === k ? 'on' : 'in'}">${l}</button>`).join('')}<button class="vch in" data-h="buildsheet" aria-label="new exercise">＋</button></div>
 ${VZ.srch ? `<input class="srch in" id="vz-q" type="search" placeholder="${T('جست‌وجو: «دو ر می»، «آرپژ»…', 'Search: Do Re Mi, arpeggio…')}" value="${esc(VZ.q)}">` : ''}
 ${list ? `<div class="vz-scroll vlist" id="vz-xl"></div>` : `<div class="vwh" id="vz-wh" tabindex="0" aria-label="${T('چرخ تمرین‌ها', 'Exercise wheel')}"></div>`}
 <button class="vgo" data-h="vzgo">▶ ${T('شروع تمرین · برو به آواز', 'Start · go to Sing')}</button></section>`;
-  const vol = Math.round((P.pvol == null ? 1 : P.pvol) * 100), dir = P.dir || 'updown', on = (k, d) => (P[k] == null ? d : P[k]);
-  const loopN = P.loopAll ? 2 : P.loop1 ? 1 : 0, ring = (v, max) => { const c2 = 2 * Math.PI * 24; return `<svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="24" fill="none" stroke="#33363c" stroke-width="4"/><circle cx="31" cy="31" r="24" fill="none" stroke="#F36B4E" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c2 * clamp(v / max, 0.02, 1)).toFixed(1)} ${c2.toFixed(1)}" transform="rotate(-90 31 31)"/></svg>`; };
-  const setP = `<section class="vp n vset"><div class="vh"><b>${T('تنظیمات تمرین', 'Exercise settings')}</b><button class="vmore" data-h="vzset" aria-label="more settings">⚙</button></div>
-<div class="vrow st"><div class="vcol" style="flex:1">
- <div class="vmini in"><span>${T('جهت', 'Direction')}</span><div class="vseg in">${[['up', '↑'], ['down', '↓'], ['updown', '↑↓']].map(([k, l]) => `<button data-h="vzseg" data-v="dir:${k}" class="${dir === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('')}</div></div>
- <div class="vtg"><span>${T('واکه‌ها (آ، او، ای…)', 'Vowels')}</span><button class="tg2 ${on('vow', true) ? 'on' : ''}" data-h="vztog" data-v="vow:1" aria-label="vowels"></button></div>
- <div class="vtg"><span>${T('مترونوم', 'Metronome')}</span><button class="tg2 ${on('met', true) ? 'on' : ''}" data-h="vztog" data-v="met:1" aria-label="metronome"></button></div>
-</div><label class="vvol"><span class="vbar in"><i style="height:${Math.min(100, vol / 2)}%"></i><input type="range" id="vz-vl" min="0" max="200" step="10" value="${vol}" aria-label="volume"></span><small>${T('صدای پیانو', 'Piano')}<br><b id="vz-vlv">${vol}%</b></small></label></div>
-<div class="vrow rings"><div class="vring"><button class="vpm" data-h="vztmp" data-v="-5" aria-label="slower">−</button><div class="rg in">${ring(P.tempo - 40, 160)}<b>${P.tempo}</b></div><button class="vpm" data-h="vztmp" data-v="5" aria-label="faster">+</button><small>${T('سرعت', 'Tempo')} · BPM</small></div>
-<div class="vring"><button class="rg in" data-h="vzloop" style="cursor:pointer">${ring(loopN || 0.1, 2)}<b>${['–', T('پرده', 'Key'), T('کل', 'All')][loopN]}</b></button><small>${T('تکرار', 'Repeat')}</small></div></div></section>`;
+  const vol = Math.round((P.pvol == null ? 1 : P.pvol) * 100), dir = P.dir || 'updown', on = (k, d) => (P[k] == null ? d : P[k]), fr = clamp((P.tempo - 40) / 160, 0, 1), c2 = 2 * Math.PI * 70;
+  const loopN = P.loopAll ? 2 : P.loop1 ? 1 : 0, c3 = 2 * Math.PI * 30, I = INST();
+  const setP = `<section class="vp vset"><div class="vh"><b>${T('تنظیمات تمرین', 'Exercise settings')}</b><button class="vmore" data-h="vzset" aria-label="more settings">⚙</button></div>
+<div class="vtop"><div class="vtk"><div class="gdial"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="#33363c" stroke-width="10" stroke-dasharray="3 7"/><circle cx="90" cy="90" r="70" fill="none" stroke="#F36B4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c2 * 0.82 * fr).toFixed(1)} ${c2.toFixed(1)}" transform="rotate(125 90 90)"/><circle cx="90" cy="90" r="52" fill="#2a2c31"/></svg><b>${P.tempo}</b></div>
+ <div class="gpm"><button data-h="vztmp" data-v="-5" aria-label="slower">−</button><small>BPM</small><button data-h="vztmp" data-v="5" aria-label="faster">+</button></div></div>
+ <label class="vvb"><span class="gbar"><i style="height:${Math.min(100, vol / 2)}%"></i><input type="range" id="vz-vl" min="0" max="200" step="10" value="${vol}" aria-label="volume"></span><small>${T('پیانو', 'Piano')} <b id="vz-vlv">${vol}%</b></small></label></div>
+<div class="gseg vdir">${[['up', '↑'], ['down', '↓'], ['updown', '↑↓']].map(([k, l]) => `<button data-h="vzseg" data-v="dir:${k}" class="${dir === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('')}</div>
+<div class="vtg"><span>${T('واکه‌ها (آ، او، ای…)', 'Vowels')}</span><button class="gsw ${on('vow', true) ? 'on' : ''}" data-h="vztog" data-v="vow:1" aria-label="vowels"></button></div>
+<div class="vtg"><span>${T('مترونوم', 'Metronome')}</span><button class="gsw ${on('met', true) ? 'on' : ''}" data-h="vztog" data-v="met:1" aria-label="metronome"></button></div>
+<div class="vtiles"><button class="gt vti" data-h="vzloop"><span class="rg2"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#33363c" stroke-width="6"/><circle cx="36" cy="36" r="30" fill="none" stroke="#F36B4E" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c3 * Math.max(0.06, loopN / 2)).toFixed(1)} ${c3.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><b>${['–', T('پرده', 'Key'), T('کل', 'All')][loopN]}</b></span><small>${T('تکرار', 'Repeat')}</small></button>
+<button class="gt vti" data-h="vzinst"><span class="rg2 ic">${I === 'strings' ? '🎻' : I === 'both' ? '🎹🎻' : '🎹'}</span><small>${I === 'strings' ? T('زهی', 'Strings') : I === 'both' ? T('هر دو', 'Both') : T('پیانو', 'Piano')}</small></button></div></section>`;
   pg.innerHTML = `<div class="vpk">${rangeP}${midP}${setP}</div>`;
   if (VZ.kb) vzRkb(); if (list) vzList(); else vzWheel();
 }
@@ -4904,6 +4908,55 @@ function vzCss42() {
 #vz .rg{width:60px;height:60px;border-radius:50%;position:relative;display:grid;place-items:center}#vz .rg svg{position:absolute;inset:0;width:100%;height:100%}#vz .rg b{position:relative;font:600 14px Int,Vaz,sans-serif;color:#f2f2f3}
 #vz .vpm{width:24px;height:24px;border-radius:50%;background:#27292e;box-shadow:2px 2px 5px #16171a,-2px -2px 5px #34373d;color:#cfd0d3!important;font:600 14px Int,sans-serif}
 #vz .xi{color:#e9e9ea}#vz .ch{color:#cfd0d3}
+/* v2.44 big Vocalizer page (Ali 2026-12-18): keys of different shapes, panels filled to the bottom */
+#vz .vp{background:#27292e;border-radius:28px;box-shadow:9px 9px 20px #16171a,-7px -7px 16px #34373d;padding:16px;gap:12px}
+#vz .vdw{display:flex;justify-content:center;flex:none}
+#vz .vdial{width:clamp(110px,24vh,250px);height:clamp(110px,24vh,250px);background:#222428;box-shadow:inset 6px 6px 12px #17181b,inset -6px -6px 12px #303238}
+#vz .dv b{font-size:clamp(17px,3.6vh,38px)}#vz .dv small{font-size:clamp(9.5px,1.5vh,15px);max-width:none}
+#vz .vrow2{display:flex;gap:10px;flex:none}#vz .vrow2 .vpill{flex:1;height:clamp(34px,5.6vh,56px);border-radius:28px;font-size:clamp(11.5px,1.75vh,17px)}
+#vz .vpill.in2{background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}#vz .vpill.up{background:#27292e;box-shadow:5px 5px 11px #16171a,-4px -4px 10px #34373d}
+#vz .vgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(30px,1fr);gap:clamp(6px,1.2vh,12px);overflow:auto;scrollbar-width:none}
+#vz .vtl{border-radius:16px;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 clamp(11px,1.7vh,16px) Vaz,Int,sans-serif;color:#c9cbd0!important;min-height:0}
+#vz .vtl u{text-decoration:none;font:400 clamp(9px,1.35vh,12.5px) Int,sans-serif;color:#8a8d93;direction:ltr}
+#vz .vtl.on{background:linear-gradient(135deg,#F7835F,#EE5A3F);color:#fff!important;box-shadow:0 8px 18px #ee5a3f55}#vz .vtl.on u{color:#ffe3d8}#vz .vtl.lit{box-shadow:inset 0 0 0 2px #F36B4E}
+#vz .vrng .rkb{flex:1;min-height:70px;height:auto;width:100%;margin:0}
+#vz .vtop{display:flex;gap:12px;align-items:stretch;flex:none;justify-content:space-around}
+#vz .vtk{display:flex;flex-direction:column;align-items:center;gap:6px}#vz .vtk .gdial{flex:none;height:clamp(96px,19vh,170px);width:auto}#vz .vtk .gdial b{font-size:clamp(20px,3.6vh,36px)}
+#vz .vtk .gpm{justify-content:center}#vz .vtk .gpm small{font:400 11px Int;color:#8a8d93}
+#vz .vvb{display:flex;flex-direction:column;align-items:center;gap:6px}#vz .vvb .gbar{flex:1;width:clamp(40px,5.5vh,58px);min-height:90px}#vz .vvb small{font:400 11px Vaz,Int;color:#8a8d93;text-align:center}#vz .vvb small b{color:#d6d7da;font:600 12px Int}
+#vz .vdir{flex:none}#vz .vdir button{font:600 clamp(16px,2.6vh,22px) Int,sans-serif;height:clamp(34px,5.6vh,52px)}
+#vz .vset .vtg{font-size:clamp(11px,1.7vh,16px);color:#c9cbd0;flex:none}
+#vz .vtiles{flex:1;min-height:0;display:flex;gap:12px}#vz .vti{flex:1;cursor:pointer;justify-content:center;min-height:0;color:#e9e9ea!important}
+#vz .rg2{position:relative;width:clamp(48px,9vh,84px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}
+#vz .rg2 svg{position:absolute;inset:0;width:100%;height:100%}#vz .rg2 b{position:relative;font:600 clamp(12px,2vh,18px) Int,Vaz}#vz .rg2.ic{font-size:clamp(20px,3.4vh,30px)}#vz .vti small{font:400 clamp(10px,1.5vh,14px) Vaz,Int;color:#8a8d93}
+#vz .vti{background:#27292e!important;box-shadow:6px 6px 14px #16171a,-5px -5px 12px #34373d!important}
+@media (min-width:1100px) and (min-height:640px){
+ #vz .vpk{grid-template-columns:minmax(300px,23vw) minmax(0,1fr) minmax(300px,23vw);gap:24px;padding:10px 24px 24px}
+ #vz .vh b{font-size:20px}#vz .vh small{font-size:13px}
+ #vz .vcats .vch{height:42px;padding:0 18px;font-size:16px;border-radius:21px}
+ #vz .vex{width:min(640px,96%);height:96px;margin:-48px 0 0 calc(min(640px,96%) / -2);border-radius:48px;padding:0 34px;gap:20px}
+ #vz .vex .ic{width:70px;height:50px}#vz .vex .ic svg{width:70px;height:50px}#vz .vex b{font-size:26px}#vz .vex small{font-size:15px}#vz .vex em{font-size:15px}#vz .vex.c b{font-size:32px}
+ #vz .vex.c{box-shadow:12px 12px 26px #141518,-9px -9px 20px #373a40,inset 0 0 0 2px #F36B4E}
+ #vz .vgo{height:74px;border-radius:37px;font-size:22px;margin:0 60px}
+ #vz .vtab{height:46px;padding:0 26px;font-size:17px;border-radius:23px}#vz .vz-logo b{font-size:30px}
+}
+/* v2.44 Sing page on a big screen: column keys fill to the bottom, a big piano along the bottom, writing palette */
+#vz .vz-pno{display:none}
+body.vzon #vz.sing{grid-template-rows:auto minmax(0,1fr) auto}
+#vz.sing .vz-pno{display:flex;flex-direction:column;gap:8px;grid-column:1/-1;grid-row:3;margin:0 12px max(10px,env(safe-area-inset-bottom));padding:10px;border-radius:26px;background:#E1E4E2;box-shadow:inset 4px 4px 9px #c4c8c5,inset -4px -4px 9px #fbfdfc}
+#vz.sing #vz-pnc{display:block;width:100%;height:clamp(70px,22vh,240px);touch-action:none;cursor:pointer}
+#vz.sing>.vz-ft{margin-bottom:6px!important}#vz.sing .sg2{padding-bottom:6px}
+#vz.sing .vz-ctl{flex:1 1 auto!important;min-height:0;display:grid!important;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(30px,1fr);gap:8px;align-content:stretch}
+#vz.sing #vz-play{grid-column:1/-1;order:-1}#vz.sing .vz-tbox{grid-column:1/-1}#vz.sing .vz-ctl .vk{height:auto;min-height:30px;border-radius:18px;font-size:clamp(12px,1.7vh,16px)}
+#vz.sing .vk.ar{font-size:clamp(16px,2.4vh,24px)}#vz.sing .vk.k{font-size:clamp(15px,2.4vh,24px)}
+#vz .vz-pal{display:none}#vz.sing.wr .vz-pal{display:flex;gap:7px;align-items:stretch;overflow-x:auto;scrollbar-width:none;direction:ltr;padding:2px}
+#vz .vz-pal .pb{flex:none;min-width:clamp(44px,4.4vw,64px);height:clamp(44px,7vh,64px);border-radius:16px;background:#E6E9E7;box-shadow:4px 4px 9px #c3c7c4,-4px -4px 9px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b2e2d!important;line-height:1}
+#vz .vz-pal .pb span{font:400 clamp(20px,3.2vh,30px) serif}#vz .vz-pal .pb small{font:400 clamp(8.5px,1.2vh,10.5px) Vaz,Int,sans-serif;color:#6c716e;margin-top:3px}
+#vz .vz-pal .pb.on{background:#E1E4E2;box-shadow:inset 3px 3px 7px #c4c8c5,inset -3px -3px 7px #fbfdfc;color:#F2603F!important}#vz .vz-pal .pb.ts span{font:600 clamp(15px,2.2vh,20px) Int}
+#vz .vz-pal .pb.pl span{color:#F2603F}#vz .vz-pal .pb.sv{padding:0 16px;background:linear-gradient(90deg,#FB8A62,#F2603F);color:#fff!important;font:700 clamp(12px,1.7vh,15px) Vaz,Int,sans-serif;box-shadow:0 6px 14px #f2603f55}
+#vz .vz-pal .sep{flex:none;width:2px;margin:8px 2px;background:#c9cdca;border-radius:1px}
+@media (max-height:520px){#vz.sing #vz-pnc{height:64px}#vz.sing .vz-pno{padding:6px;border-radius:18px}}
+@media (max-width:760px) and (orientation:portrait){#vz.sing .vz-pno{order:3}}
 @media (max-width:760px),(orientation:portrait){#vz .vpk{display:flex;flex-direction:column;overflow:auto}#vz .vpk>*{flex:none}#vz .vmid{height:340px}#vz .vp{overflow:visible}}@media (max-width:520px){#vz .vz-logo{display:none}#vz .vtab{padding:0 11px;font-size:11.5px}}
 /* ---- Sing page: white paper ---- */
 #vz.sing{background:#E3E6E4;color:#2b2e2d;--ink:#2b2e2d;--mute:#6c716e}
@@ -4924,10 +4977,127 @@ body.vzon #vz.sing{display:grid;grid-template-columns:minmax(0,1fr) 262px;grid-t
 #vz.sing .vz-tbox{flex:1 1 100%;height:30px;min-width:0;border:0;border-radius:14px;background:#E1E4E2;box-shadow:inset 3px 3px 6px #c4c8c5,inset -3px -3px 6px #fbfdfc;color:#2b2e2d}#vz.sing .vz-tbox .bar{background:#c9cdca}#vz.sing .vz-tbox .bar i{background:#F2603F}
 #vz.sing .sg2{padding:6px 10px max(10px,env(safe-area-inset-bottom)) 12px}
 #vz.sing .sg2 .bd{border-radius:24px;background:#E6E9E7;box-shadow:8px 8px 18px #c3c7c4,-8px -8px 18px #fff}
-#vz.sing .sh .shb{background:#2b2d32}
+/* v2.44 settings board (Ali's dark sample video): tiles of different shapes */
+#vz .sh{justify-content:center;align-items:center;background:rgba(10,11,13,.6)}
+#vz .shb.gb,#vz .shb{width:60vw;max-width:none;max-height:94%;border-radius:32px;margin:auto;padding:14px 16px 16px}
+#vz .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#vz .gh b{font:700 18px Vaz,Int,sans-serif;color:#e9e9ea}
+#vz .gx{width:40px;height:40px;border-radius:50%;background:#27292e;box-shadow:4px 4px 9px #16171a,-4px -4px 9px #34373d;color:#cfd0d3!important;font-size:16px}
+#vz .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-auto-rows:108px;grid-auto-flow:dense;gap:12px}
+#vz .gt{overflow:hidden;border-radius:24px;background:#27292e;box-shadow:7px 7px 15px #16171a,-6px -6px 13px #34373d;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#vz .gt.t2{grid-column:span 2}#vz .gt.tall,#vz .gt.tvol{grid-row:span 2}#vz .gt.tdial{grid-column:span 2;grid-row:span 2}
+#vz .gl{font:700 12px Vaz,Int,sans-serif;color:#cfd0d3;text-align:center;align-self:stretch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#vz .gic{font:600 22px Int,Vaz,sans-serif;color:#8d9096;flex:1;display:grid;place-items:center}#vz .gt.lit .gic{color:#F36B4E}
+#vz .gvw{font:700 13px Vaz,sans-serif;letter-spacing:2px}
+#vz .gmet{width:22px;height:26px;display:block;background:currentColor;clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+#vz .gsw{width:62px;height:32px;border-radius:16px;position:relative;flex:none;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}
+#vz .gsw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#3a3d43;box-shadow:2px 2px 5px #111;transition:inset-inline-start .15s}
+#vz .gsw.on{background:linear-gradient(90deg,#F7835F,#EE5A3F)}#vz .gsw.on::after{inset-inline-start:34px;background:#f4f4f4}
+#vz .gdial{position:relative;flex:1 1 0;min-height:0;height:0;width:auto;max-width:100%;aspect-ratio:1;border-radius:50%;background:#222428;box-shadow:inset 6px 6px 12px #17181b,inset -6px -6px 12px #303238;display:grid;place-items:center}
+#vz .gdial svg{position:absolute;inset:0;width:100%;height:100%}#vz .gdial b{position:relative;font:600 38px Int,sans-serif;color:#f2f2f3}
+#vz .gpm{display:flex;align-items:center;gap:8px;align-self:stretch}#vz .gpm button{width:38px;height:38px;border-radius:50%;flex:none;background:#27292e;box-shadow:4px 4px 9px #16171a,-4px -4px 9px #34373d;color:#e9e9ea!important;font:600 20px Int,sans-serif}
+#vz .gpm input{flex:1;width:auto;accent-color:#F36B4E}
+#vz .gv{font:600 18px Int,sans-serif;color:#f2f2f3}
+#vz .gbar{flex:1;width:52px;border-radius:26px;position:relative;overflow:hidden;background:#222428;box-shadow:inset 4px 4px 9px #17181b,inset -4px -4px 9px #303238;display:block;cursor:pointer}
+#vz .gbar i{position:absolute;left:6px;right:6px;bottom:6px;border-radius:20px;background:linear-gradient(#F7835F,#EE5A3F);max-height:calc(100% - 12px)}
+#vz .gbar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;writing-mode:vertical-lr;direction:rtl}
+#vz .gseg{display:flex;gap:4px;padding:4px;border-radius:16px;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238;align-self:stretch}
+#vz .gseg.v{flex-direction:column;flex:1;min-height:0}#vz .gseg button{min-height:0}#vz .gseg button{flex:1;border-radius:12px;padding:6px 4px;font:600 12px Vaz,Int,sans-serif;color:#8d9096!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+#vz .gseg.v button{font-size:18px}#vz .gseg small{font:600 10.5px Vaz,Int,sans-serif}
+#vz .gseg button.on{background:linear-gradient(135deg,#F7835F,#EE5A3F);color:#fff!important;box-shadow:0 4px 10px #ee5a3f55}
+#vz .grg b{font:600 18px Int,sans-serif;color:#f2f2f3;direction:ltr}#vz .gpill{padding:6px 16px;border-radius:14px;background:#222428;box-shadow:inset 3px 3px 6px #17181b,inset -3px -3px 6px #303238;color:#F36B4E!important;font:700 12px Vaz,Int,sans-serif}
+#vz .gclose{display:block;width:100%;margin-top:14px;height:50px;border-radius:25px;background:linear-gradient(90deg,#F7835F,#EE5A3F);color:#fff!important;font:700 15px Vaz,Int,sans-serif;box-shadow:0 8px 18px #ee5a3f55}
+@media (max-height:520px){#vz .gseg.v button{font-size:14px;padding:2px}#vz .gseg small{font-size:9px}#vz .gic{font-size:17px}#vz .gpm button{width:30px;height:30px}#vz .gg{grid-auto-rows:96px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}#vz .gdial b{font-size:28px}#vz .gsw{width:52px;height:28px}#vz .gsw::after{width:20px;height:20px}#vz .gsw.on::after{inset-inline-start:28px}}
+#vz .sh{background:rgba(10,11,13,.55)}
+/* glass (Ali 2026-12-19): the board is smoked glass, the page shows through */
+#vz .sh{background:rgba(14,15,18,.42);-webkit-backdrop-filter:blur(3px) grayscale(.25);backdrop-filter:blur(3px) grayscale(.25)}
+#vz .shb{background:rgba(36,38,43,.55)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)!important}
+#vz .gt,#vz .gx,#vz .gpm button{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.28)}
+#vz .gdial,#vz .gbar,#vz .gseg,#vz .gsw:not(.on),#vz .gpill{background:rgba(12,13,16,.38);box-shadow:inset 2px 2px 6px rgba(0,0,0,.35),inset -1px -1px 0 rgba(255,255,255,.06)}
+#vz .gdial svg circle[r="52"]{fill:rgba(42,44,49,.75)}
+
+#vz .shb{background:#27292e;color:#e9e9ea;border:0;border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #0008,inset 0 1px 0 #34373d;padding:16px 20px max(18px,env(safe-area-inset-bottom))}
+#vz .shb h3{color:#e9e9ea;font:700 18px Vaz,Int,sans-serif;margin:2px 0 10px}
+#vz .shb .row{border:0;margin:0 0 10px;padding:12px 14px;border-radius:20px;background:#27292e;box-shadow:6px 6px 14px #16171a,-5px -5px 12px #34373d;color:#d6d7da;font:400 13.5px Vaz,Int,sans-serif}
+#vz .shb .row span{color:#d6d7da}#vz .shb .row b{color:#F36B4E}
+#vz .shb .seg{border:0;border-radius:14px;padding:3px;gap:3px;background:#222428;box-shadow:inset 3px 3px 7px #17181b,inset -3px -3px 7px #303238}
+#vz .shb .seg button{border:0!important;border-radius:11px;color:#8d9096!important;font:600 12px Vaz,Int,sans-serif;padding:6px 10px;background:none}
+#vz .shb .seg button.on{background:#2e3035;color:#F36B4E!important;box-shadow:2px 2px 5px #17181b,-2px -2px 5px #36393f;font-weight:700}
+#vz .shb .tg{width:48px;height:26px;border-radius:13px;background:#222428;box-shadow:inset 3px 3px 6px #17181b,inset -3px -3px 6px #303238}
+#vz .shb .tg::after{top:4px;inset-inline-start:4px;width:18px;height:18px;background:#3a3d43;box-shadow:2px 2px 4px #111}
+#vz .shb .tg.on{background:linear-gradient(90deg,#F7835F,#EE5A3F)}#vz .shb .tg.on::after{inset-inline-start:26px;background:#f4f4f4}
+#vz .shb input[type=range]{accent-color:#F36B4E}
+#vz .shb .cta{background:linear-gradient(90deg,#F7835F,#EE5A3F);color:#fff!important;border-radius:22px;box-shadow:0 8px 18px #ee5a3f55;height:48px;padding:0}
 @media (max-width:760px) and (orientation:portrait){body.vzon #vz.sing{display:flex;flex-direction:column}#vz.sing>.vz-ft{margin:4px 10px max(10px,env(safe-area-inset-bottom));max-height:42vh}#vz.sing .vz-ro{flex-direction:row}}
 `; document.head.appendChild(st);
 }
+/* ---------- v2.44 Sing page: a big piano along the bottom; with ✎ Write, every key you tap is written on the staff (Ali 2026-12-18) ---------- */
+const PKB = { lo: 36, hi: 84, xi: {}, ww: 0, kh: 0, down: null };
+function vzPnoRange() { const c = $('#vz-pnc'); const W = c ? c.clientWidth : 800, nW = clamp(Math.floor(W / 30), 15, 36), r = P.range || { lo: 45, hi: 64 }; let mid = Math.round((r.lo + r.hi) / 2), wh = []; for (let m = 24; m <= 96; m++) if (!isB(m)) wh.push(m);
+  let i0 = wh.findIndex(m => m >= mid) - Math.floor(nW / 2); i0 = clamp(i0, 0, wh.length - nW); return [wh[i0], wh[i0 + nW - 1]]; }
+function vzPno(s, sm) { const c = $('#vz-pnc'); if (!c || !c.width || VZ.tab !== 'sing') return; const d = c.width / Math.max(1, c.clientWidth), W = c.clientWidth, Hh = c.clientHeight, g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, Hh); g.direction = 'ltr';
+  const [lo, hi] = vzPnoRange(); PKB.lo = lo; PKB.hi = hi; const wh = []; for (let m = lo; m <= hi; m++) if (!isB(m)) wh.push(m); const ww = W / wh.length; PKB.ww = ww; PKB.kh = Hh; PKB.xi = {}; wh.forEach((m, i) => PKB.xi[m] = i * ww);
+  const r = P.range, tg = s && s.curM != null ? s.curM : null, sung = Number.isFinite(sm) ? Math.round(sm) : null, dn = PKB.down && performance.now() - PKB.down.t < 260 ? PKB.down.m : null, inR = m => r && m >= r.lo && m <= r.hi;
+  const rr = (x, y, w, h, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h); };
+  wh.forEach(m => { const x = PKB.xi[m] + 2, w = ww - 4; g.save(); g.shadowColor = '#c3c7c4'; g.shadowBlur = 6; g.shadowOffsetX = 2; g.shadowOffsetY = 3; rr(x, 0, w, Hh - 2, [0, 0, 10, 10]);
+    if (m === tg || m === dn) { const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#FB8A62'); gr.addColorStop(1, '#F2603F'); g.fillStyle = gr; } else g.fillStyle = inR(m) ? '#F8F9F8' : '#E9ECEA'; g.fill(); g.restore();
+    if (pc(m) === 0) { g.font = '600 ' + Math.max(9, Math.min(13, ww * 0.32)) + 'px Int, sans-serif'; g.fillStyle = m === tg ? '#fff' : '#7b807d'; g.textAlign = 'center'; g.fillText('C' + (m / 12 - 1), x + w / 2, Hh - 12); }
+    if (m === sung) { g.fillStyle = '#1FAA59'; g.beginPath(); g.arc(x + w / 2, Hh - 34, Math.min(7, ww * 0.18), 0, 7); g.fill(); } });
+  for (let m = lo + 1; m < hi; m++) if (isB(m) && PKB.xi[m - 1] != null) { const x = PKB.xi[m - 1] + ww * 0.66; rr(x, 0, ww * 0.68, Hh * 0.6, [0, 0, 7, 7]); g.fillStyle = m === tg || m === dn ? '#F2603F' : '#2f3432'; g.fill(); if (m === sung) { g.fillStyle = '#6BE39A'; g.beginPath(); g.arc(x + ww * 0.34, Hh * 0.6 - 14, Math.min(6, ww * 0.15), 0, 7); g.fill(); } }
+  if (r) [r.lo, r.hi].forEach(m => { if (m < lo || m > hi) return; const x = isB(m) ? PKB.xi[m - 1] + ww : PKB.xi[m] + ww / 2; g.fillStyle = '#F2603F'; g.beginPath(); g.arc(x, isB(m) ? Hh * 0.6 + 10 : Hh - 30, 3.5, 0, 7); g.fill(); });
+  if (!c.dataset.on) { c.dataset.on = 1; c.addEventListener('pointerdown', ev => { const rc = c.getBoundingClientRect(), X = ev.clientX - rc.left, Y = ev.clientY - rc.top; let m = null;
+      if (Y < PKB.kh * 0.6) for (let k = PKB.lo + 1; k < PKB.hi; k++) if (isB(k) && PKB.xi[k - 1] != null) { const bx = PKB.xi[k - 1] + PKB.ww * 0.66; if (X >= bx && X <= bx + PKB.ww * 0.68) m = k; }
+      if (m == null) for (let k = PKB.lo; k <= PKB.hi; k++) if (!isB(k) && X >= PKB.xi[k] && X < PKB.xi[k] + PKB.ww) m = k; if (m == null) return;
+      try { ac().resume(); } catch (e) {} tone(m, ac().currentTime + 0.01, VZ.wr && VZ.wr.on ? Math.min(1.6, 60 / P.tempo * VZ.wr.dur) : 0.8, 0.4); PKB.down = { m, t: performance.now() };
+      if (VZ.wr && VZ.wr.on) vzWAdd(m); }); } }
+/* writing: durations in beats (quarter = 1) */
+const WDUR = [[4, 'noteheadWhole', 'restWhole', ['گرد', 'Whole']], [2, 'noteheadHalf', 'restHalf', ['سفید', 'Half']], [1, 'noteheadBlack', 'restQuarter', ['سیاه', 'Quarter']], [0.5, 'noteheadBlack', 'rest8th', ['چنگ', 'Eighth']], [0.25, 'noteheadBlack', 'rest16th', ['دولاچنگ', '16th']]];
+function vzWAdd(m) { const w = VZ.wr; w.notes.push({ m, d: w.dur, dot: false }); vzPal(); }
+function vzWAct(v) { const w = VZ.wr; if (!w) return; const L = w.notes[w.notes.length - 1];
+  if (v.startsWith('dur:')) w.dur = +v.slice(4);
+  else if (v === 'rest') w.notes.push({ m: null, d: w.dur, dot: false });
+  else if (v === 'dot') { if (L && !L.bar) L.dot = !L.dot; }
+  else if (v === 'tie') { if (L && L.m != null) L.tie = !L.tie; }
+  else if (v === 'sh' || v === 'fl') w.spell = v;
+  else if (v === 'na') { if (L && L.m != null && isB(L.m)) { L.m += w.spell === 'fl' ? 1 : -1; tone(L.m, ac().currentTime + 0.01, 0.6, 0.4); } }
+  else if (v === 'bar') w.notes.push({ bar: true });
+  else if (v === 'ts') w.ts = { 4: 3, 3: 2, 2: 6, 6: 4 }[w.ts] || 4;
+  else if (v === 'undo') w.notes.pop();
+  else if (v === 'clear') { if (w.notes.length && !VZ.wclr) { VZ.wclr = 1; toast(T('برای پاک کردن همه دوباره بزنید', 'Tap again to clear all'), 2200); setTimeout(() => { VZ.wclr = 0; }, 2400); return; } VZ.wclr = 0; w.notes = []; }
+  else if (v === 'play') { const b = 60 / P.tempo, t0 = ac().currentTime + 0.05; let t = t0; w.notes.forEach(n => { if (n.bar) return; const dd = n.d * (n.dot ? 1.5 : 1) * b * (w.ts === 6 ? 0.5 : 1); if (n.m != null) tone(n.m, t, dd * 0.92, 0.35); t += dd; }); }
+  else if (v === 'save') { const ns = w.notes.filter(n => !n.bar && n.m != null); if (ns.length < 1) { toast(T('اول با پیانو چند نت بنویسید', 'Write some notes with the piano first'), 2500); return; }
+    const r0 = ns[0].m, ex = { id: 'w' + Date.now().toString(36), fa: T('تمرین نوشته‌ی من', 'My written exercise'), en: 'My written exercise', p: ns.map(n => n.m - r0), d: ns.map(n => n.d * (n.dot ? 1.5 : 1)), custom: true };
+    P.custom = (P.custom || []).concat([ex]); P.ex = ex.id; saveP(); toast(T('تمرین ذخیره شد · در «FVT» پیدایش می‌کنید', 'Saved · find it under FVT'), 3500); }
+  vzPal(); }
+function vzPal() { const p = $('#vz-pal'), z = $('#vz'); if (!p || !z) return; const on = !!(VZ.wr && VZ.wr.on); z.classList.toggle('wr', on); const k = $('#vz-wrk'); if (k) k.classList.toggle('on', on); if (!on) { p.innerHTML = ''; return; }
+  const w = VZ.wr, L = w.notes[w.notes.length - 1], b = (v, sym, l, cls) => `<button class="pb ${cls || ''}" data-h="vzw" data-v="${v}"><span>${sym}</span><small>${l}</small></button>`;
+  p.innerHTML = [[4, '𝅝'], [2, '𝅗𝅥'], [1, '♩'], [0.5, '♪'], [0.25, '𝅘𝅥𝅯']].map(([d, sy], i) => b('dur:' + d, sy, T(...WDUR[i][3]), w.dur === d ? 'on' : '')).join('') + '<i class="sep"></i>'
+    + b('rest', '𝄽', T('سکوت', 'Rest')) + b('dot', '•', T('نقطه', 'Dot'), L && L.dot ? 'on' : '') + b('tie', '‿', T('اتصال', 'Tie'), L && L.tie ? 'on' : '') + '<i class="sep"></i>'
+    + b('sh', '♯', T('دیز', 'Sharp'), w.spell === 'sh' ? 'on' : '') + b('fl', '♭', T('بمل', 'Flat'), w.spell === 'fl' ? 'on' : '') + b('na', '♮', T('بکار', 'Natural')) + '<i class="sep"></i>'
+    + b('bar', '𝄀', T('خط میزان', 'Bar line')) + b('ts', (w.ts === 6 ? '6/8' : w.ts + '/4'), T('میزان‌نما', 'Time'), 'ts') + '<i class="sep"></i>'
+    + b('undo', '↶', T('برگشت', 'Undo')) + b('clear', '🗑', T('پاک', 'Clear')) + b('play', '▶', T('پخش', 'Play'), 'pl') + `<button class="pb sv" data-h="vzw" data-v="save">💾 ${T('ذخیره به‌عنوان تمرین', 'Save as exercise')}</button>`; }
+function vzWrite() { const cv = $('#vz-bd'); if (!cv || !cv.width) return; const d = cv.width / Math.max(1, cv.clientWidth), W = cv.clientWidth, Hh = cv.clientHeight, g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.direction = 'ltr'; g.clearRect(0, 0, W, Hh);
+  const INK = '#2b2e2d', OR = '#F2603F', LINE = 'rgba(60,64,62,.55)', w = VZ.wr, st = clamp(Hh / 30, 6, 16), sp = st * 2, S0 = 13, Y = p => Hh - (p - S0) * st, SL = [18, 20, 22, 24, 26, 30, 32, 34, 36, 38];
+  g.strokeStyle = LINE; g.lineWidth = 1.2; SL.forEach(k => { g.beginPath(); g.moveTo(8, Y(k)); g.lineTo(W - 8, Y(k)); g.stroke(); }); g.lineWidth = 2.4; g.beginPath(); g.moveTo(9, Y(38)); g.lineTo(9, Y(18)); g.stroke();
+  g.fillStyle = INK; glyph(g, 'gClef', 18, Y(32), sp * 0.62); glyph(g, 'fClef', 18, Y(24), sp * 0.62);
+  const tsx = 18 + sp * 2.4, tn = w.ts === 6 ? [6, 8] : [w.ts, 4]; [[36, 0], [32, 1], [24, 0], [20, 1]].forEach(([p, i]) => glyph(g, 'timeSig' + tn[i], tsx, Y(p), sp * 0.5));
+  const x0 = tsx + sp * 2.2, unit = Math.max(sp * 1.9, (W - x0 - 40) / 16); let x = x0, beat = 0, cap = w.ts === 6 ? 3 : w.ts; const items = []; let shift = 0;
+  w.notes.forEach(n => { if (n.bar) { items.push({ bar: true, x }); x += sp; beat = 0; return; } const dd = n.d * (n.dot ? 1.5 : 1); items.push({ n, x }); x += Math.max(sp * 1.8, unit * Math.sqrt(dd) * 1.2); beat += dd * (w.ts === 6 ? 0.5 : 1); if (beat >= cap - 1e-6) { items.push({ bar: true, x: x - sp * 0.5, auto: true }); x += sp * 0.6; beat = 0; } });
+  if (x > W - 60) shift = x - (W - 60); g.save(); g.beginPath(); g.rect(x0 - 6, 0, W - x0, Hh); g.clip(); g.translate(-shift, 0);
+  const posOf = m => { const base = isB(m) ? (w.spell === 'fl' ? m + 1 : m - 1) : m; return { p: stPos(base), acc: isB(m) ? (w.spell === 'fl' ? 'accidentalFlat' : 'accidentalSharp') : null }; };
+  let prev = null;
+  items.forEach((it, k) => { if (it.bar) { g.strokeStyle = LINE; g.lineWidth = 1.4; g.beginPath(); g.moveTo(it.x, Y(38)); g.lineTo(it.x, Y(18)); g.stroke(); return; }
+    const n = it.n, last = k === items.length - 1 || (k === items.length - 2 && items[items.length - 1].auto), col = last ? OR : INK, ty = WDUR.find(q => q[0] === n.d) || WDUR[2]; g.fillStyle = col; g.strokeStyle = col;
+    if (n.m == null) { const rp = prev != null && prev >= 28 ? 34 : 22; glyph(g, ty[2], it.x, Y(rp), sp * 0.62); if (n.dot) glyph(g, 'augmentationDot', it.x + sp * 1.1, Y(rp + 1), sp * 0.62); return; }
+    const { p, acc } = posOf(n.m), y = Y(p); prev = p;
+    g.strokeStyle = LINE; g.lineWidth = 1.2; const pl = Math.round(p); if (pl <= 16) for (let l = 16; l >= pl; l -= 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (pl >= 40) for (let l = 40; l <= pl; l += 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (Math.abs(p - 28) < 0.6) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(28)); g.lineTo(it.x + sp * 1.25, Y(28)); g.stroke(); }
+    g.fillStyle = col; if (acc) glyph(g, acc, it.x - sp * 0.9, y, sp * 0.62); glyph(g, ty[1], it.x, y, sp * 0.62);
+    if (n.d < 4) { const up = p < (p >= 28 ? 34 : 22), hw = sp * 0.62 * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = up ? y - sp * 1.75 : y + sp * 1.75; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
+      if (n.d <= 0.5) glyph(g, n.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, sp * 0.62); }
+    if (n.dot) glyph(g, 'augmentationDot', it.x + sp * 1.25, Y(Math.round(p) % 2 ? p : p + 1), sp * 0.62);
+    if (n.tie) { const nx = items.slice(k + 1).find(q => q.n); if (nx) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(it.x + sp * 0.8, y + sp * 0.5); g.quadraticCurveTo((it.x + nx.x) / 2 + sp * 0.4, y + sp * 1.3, nx.x + sp * 0.2, y + sp * 0.5); g.stroke(); } }
+    g.font = '600 10px Int, sans-serif'; g.fillStyle = last ? OR : 'rgba(60,64,62,.6)'; g.textAlign = 'center'; g.fillText(uName(n.m), it.x + sp * 0.6, Y(14)); });
+  g.strokeStyle = OR; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x + 4, Y(40)); g.lineTo(x + 4, Y(16)); g.stroke(); g.setLineDash([]); g.restore();
+  if (!w.notes.length) { g.font = '700 14px Vaz, Int, sans-serif'; g.fillStyle = 'rgba(60,64,62,.55)'; g.textAlign = 'center'; g.fillText(T('اول دیرند را انتخاب کنید، بعد کلیدهای پیانوی پایین را بزنید', 'Pick a note length, then tap the piano keys below'), (x0 + W) / 2, Y(29) + 5); } }
 function vzBuild() {
   let z = document.getElementById('vz'); if (z) return z; vzCss(); vzCss28(); vzCss42();
   z = document.createElement('div'); z.id = 'vz'; z.innerHTML = `<canvas class="vz-wm" id="vz-wm"></canvas>
@@ -4935,7 +5105,7 @@ function vzBuild() {
 <div class="vz-tabs" id="vz-tabs"></div>
 <div class="vz-r"><div class="vz-info" id="vz-info"></div><button class="vz-coach" data-h="coach" aria-label="send to coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 4.1 2.9 11c-1.2.5-1.2 1.2 0 1.5l4.6 1.4 1.7 5.3c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5z" fill="#fff"/></svg><span>${T('ارسال برای مربی', 'Send to coach')}</span></button><button class="vz-x" data-h="vocexit" aria-label="close">✕</button></div></header>
 <div class="vz-pg" id="vz-pg"></div><footer class="vz-ft"><div class="vz-ro" id="vz-ro"><div class="ro-n"><b id="vz-ron">–</b><span class="rok" id="vz-rok"></span><div class="ro-t">${[...Array(11).keys()].map(i => `<i style="left:${i * 10}%" class="${i === 5 ? 'c' : ''}"></i>`).join('')}<em id="vz-rnd"></em></div></div><div class="ro-s"></div>
-<dl><dt>${T('زمان', 'Time')} <small>(sec)</small></dt><dd id="vz-rtm">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="vz-rhz">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="vz-rdb">–</dd><dt class="ph" id="vz-rpt">${T('زمان صدا', 'Voicing')} <small>(sec)</small></dt><dd class="ph" id="vz-rph">–</dd></dl></div><div class="vz-ctl" id="vz-ctl"></div><div class="vz-navk" id="vz-nav"></div></footer><div class="sh" id="vz-sh" data-h="vzshx"><div class="shb" id="vz-shb"></div></div><div class="toast" id="vz-toast"></div>`;
+<dl><dt>${T('زمان', 'Time')} <small>(sec)</small></dt><dd id="vz-rtm">0</dd><dt>${T('فرکانس', 'Frequency')} <small>(Hz)</small></dt><dd id="vz-rhz">–</dd><dt>${T('سطح سیگنال', 'Signal level')} <small>(dB)</small></dt><dd id="vz-rdb">–</dd><dt class="ph" id="vz-rpt">${T('زمان صدا', 'Voicing')} <small>(sec)</small></dt><dd class="ph" id="vz-rph">–</dd></dl></div><div class="vz-ctl" id="vz-ctl"></div><div class="vz-navk" id="vz-nav"></div></footer><div class="vz-pno" id="vz-pno"><div class="vz-pal" id="vz-pal"></div><canvas id="vz-pnc"></canvas></div><div class="sh" id="vz-sh" data-h="vzshx"><div class="shb" id="vz-shb"></div></div><div class="toast" id="vz-toast"></div>`;
   document.body.appendChild(z); z.addEventListener('click', ev => { const b = ev.target.closest('[data-h]'); if (b && b.dataset.h === 'vzshx' && ev.target !== b) return; onClick(ev); });
   z.addEventListener('input', vzInput); z.addEventListener('change', vzChange);
   window.addEventListener('resize', () => { if (H.voc) { vzWm(); vzSize(); } }); return z;
@@ -4989,10 +5159,10 @@ function vzNav() {
   const c = $('#vz-ctl'); if (!c) return;
   c.innerHTML = VZ.tab !== 'sing' ? '' : `<button class="vk" data-h="vzset" id="vz-tmp" title="${T('تمپو و تنظیمات', 'Tempo & settings')}">♩ ${P.tempo}</button><button class="vk ar" data-h="sskip" data-v="-1" aria-label="previous key">‹</button><button class="vk k" id="vz-key" data-h="vzset">–</button><button class="vk ar" data-h="sskip" data-v="1" aria-label="next key">›</button>
 <button class="vk ar" data-h="vzexs" data-v="-1" id="vz-exp" aria-label="previous exercise" title="${T('تمرین قبلی', 'Previous exercise')}">⏮</button><button class="vk" data-h="vocplay" id="vz-play" style="min-width:86px">▶ ${T('شروع', 'Start')}</button><button class="vk ar" data-h="vzexs" data-v="1" id="vz-exn" aria-label="next exercise" title="${T('تمرین بعدی', 'Next exercise')}">⏭</button><button class="vk" data-h="vzinst" id="vz-inst"></button><button class="vk ${P.loop1 || P.loopAll ? 'on' : ''}" data-h="vzloop" id="vz-loop">${vzLoopLbl()}</button>
-<div class="vz-tbox"><span id="vz-el">0:00</span><div class="bar"><i id="vz-prog"></i></div><span id="vz-tot">0:00</span></div>`;
+<button class="vk ${VZ.wr && VZ.wr.on ? 'on' : ''}" data-h="vzwr" id="vz-wrk">✎ ${T('نت‌نویسی', 'Write')}</button><div class="vz-tbox"><span id="vz-el">0:00</span><div class="bar"><i id="vz-prog"></i></div><span id="vz-tot">0:00</span></div>`;
 }
 function vzRender() {
-  const pg = $('#vz-pg'); if (!pg) return; vzNav(); const ex = exById(P.ex), r = P.range; pg.classList.toggle('st', VZ.tab === 'sing'); pg.classList.remove('wide', 'pk');
+  const pg = $('#vz-pg'); if (!pg) return; vzNav(); vzPal(); const ex = exById(P.ex), r = P.range; pg.classList.toggle('st', VZ.tab === 'sing'); pg.classList.remove('wide', 'pk');
   { const inf = $('#vz-info'); if (inf) inf.innerHTML = ''; }
   if (VZ.tab === 'range' || VZ.tab === 'ex') { vzPick(pg); if (VZ.set) vzSettings(); else if (VZ.make) vzMake(); return; }
   if (VZ.tab === 'range') {
@@ -5033,28 +5203,31 @@ function vzHead() {
   const b = 60 / P.tempo, rs = roundSec(ex, b), tot = rs * roots.length + introExtra(ex, b); const tt = $('#vz-tot'); if (tt) tt.textContent = mmss(tot);
   if (!s) { const el = $('#vz-el'), pb = $('#vz-prog'); if (el) el.textContent = mmss(ri * rs); if (pb) pb.style.width = (ri * rs / tot * 100) + '%'; }
 }
-function vzSettings() {
+function vzSettings() { /* v2.44 (Ali 2026-12-18): settings as a board of different keys — dial, tall slider, toggle tiles — like his dark sample video */
   VZ.set = true; VZ.make = false; const sh = $('#vz-sh'), b = $('#vz-shb'); if (!sh) return;
-  const seg = (k, opts, def) => `<div class="seg">${opts.map(([v, l]) => `<button data-h="vzseg" data-v="${k}:${v}" class="${String(P[k] == null ? def : P[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const tg = (k, def) => `<button class="tg ${(P[k] == null ? def : P[k]) ? 'on' : ''}" data-h="vztog" data-v="${k}:${def ? 1 : 0}" aria-label="${k}"></button>`;
-  const row = (l, c) => `<div class="row"><span>${l}</span>${c}</div>`;
-  b.innerHTML = `<h3>⚙ ${T('تنظیمات تمرین', 'Exercise settings')}</h3>
-${row(T('تمپو', 'Tempo') + ` <b id="vz-tpv" style="font-family:Int">♩ ${P.tempo}</b>`, `<input type="range" id="vz-tp" min="40" max="200" step="5" value="${P.tempo}">`)}
-${row(T('صدای راهنما', 'Guide sound'), seg('inst', [['piano', T('🎹 پیانو', '🎹 Piano')], ['strings', T('🎻 زهی', '🎻 Strings')], ['both', T('هر دو', 'Both')]], 'piano'))}
-${row(T('فضای هارمونیک زهی (پنجم)', 'Strings: add the fifth'), tg('sfifth', false))}
-${row(T('شروع پرده‌ی اول', 'Before the first key'), seg('intro', [['chord', T('فقط آکورد', 'Chord only')], ['cad', T('کادانس', 'Cadence')], ['arp', T('آرپژ', 'Arpeggio')], ['scale', T('گام', 'Scale')]], 'chord'))}
-${row(T('معرفی کامل قبل از هر پرده', 'Full intro before every key'), tg('introAll', false))}
-${row(T('آکورد کوتاه بین پرده‌ها', 'Short chord between keys'), tg('chord', true))}
-${row(T('شیوه', 'Mode'), seg('pmode', [['with', T('آکورد، بعد هنرجو', 'Chord, then you')], ['call', T('اول پیانو، بعد هنرجو', 'Piano first')]], 'with'))}
-${row(T('جهت', 'Direction'), seg('dir', [['up', T('فقط بالا', 'Up')], ['down', T('فقط پایین', 'Down')], ['updown', T('بالا و پایین', 'Up & down')]], 'updown'))}
-${row(T('نما', 'View'), seg('vview', [['staff', T('حامل', 'Staff')], ['piano', T('پیانو', 'Piano roll')]], 'staff'))}
-${row(T('بلندی صدا', 'Volume') + ` <b id="vz-vlv" style="font-family:Int">${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}%</b>`, `<input type="range" id="vz-vl" min="0" max="200" step="10" value="${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}">`)}
-${row(T('مترونوم', 'Metronome'), tg('met', true))}
-${row(T('واکه‌ها (آ، او، ای…)', 'Vowels (ah, oo, ee…)'), tg('vow', true))}
-${row(T('شمارنده‌ی زمان صدا', 'Voicing timer'), tg('ptimer', false))}
-${row(T('هدفون دارم', 'I use headphones'), tg('hphone', false))}
-${row(T('وسعت این تمرین', 'Range'), `<div class="seg"><button style="font-family:Int;direction:ltr">${P.range ? mName(P.range.lo) + ' – ' + mName(P.range.hi) : '–'}</button><button data-h="vztab" data-v="range">${T('تغییر', 'Change')}</button></div>`)}
-<button class="cta" data-h="vzshx">${T('بستن', 'Close')}</button>`;
+  const on = (k, d) => (P[k] == null ? d : P[k]), vol = Math.round((P.pvol == null ? 1 : P.pvol) * 100);
+  const seg = (k, opts, def, vert) => `<div class="gseg ${vert ? 'v' : ''}">${opts.map(([v, l]) => `<button data-h="vzseg" data-v="${k}:${v}" class="${String(P[k] == null ? def : P[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tog = (k, d, ic, l) => `<div class="gt t1 ${on(k, d) ? 'lit' : ''}"><div class="gl">${l}</div><div class="gic">${ic}</div><button class="gsw ${on(k, d) ? 'on' : ''}" data-h="vztog" data-v="${k}:${d ? 1 : 0}" aria-label="${k}"></button></div>`;
+  const c2 = 2 * Math.PI * 70, fr = clamp((P.tempo - 40) / 160, 0, 1);
+  b.innerHTML = `<div class="gh"><b>⚙ ${T('تنظیمات تمرین', 'Exercise settings')}</b><button class="gx" data-h="vzshx" aria-label="close">✕</button></div><div class="gg">
+<div class="gt tdial"><div class="gl">${T('سرعت', 'Tempo')} · BPM</div><div class="gdial"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="#33363c" stroke-width="10" stroke-dasharray="3 7"/><circle cx="90" cy="90" r="70" fill="none" stroke="#F36B4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c2 * 0.82 * fr).toFixed(1)} ${c2.toFixed(1)}" transform="rotate(125 90 90)"/><circle cx="90" cy="90" r="52" fill="#2a2c31"/></svg><b id="vz-tpv">${P.tempo}</b></div>
+ <div class="gpm"><button data-h="vztmp" data-v="-5" aria-label="slower">−</button><input type="range" id="vz-tp" min="40" max="200" step="5" value="${P.tempo}" aria-label="tempo"><button data-h="vztmp" data-v="5" aria-label="faster">+</button></div></div>
+<div class="gt tvol"><div class="gl">${T('صدای پیانو', 'Volume')}</div><b class="gv" id="vz-vlv">${vol}%</b><label class="gbar"><i style="height:${Math.min(100, vol / 2)}%"></i><input type="range" id="vz-vl" min="0" max="200" step="10" value="${vol}" aria-label="volume"></label></div>
+<div class="gt tall"><div class="gl">${T('صدای راهنما', 'Guide')}</div>${seg('inst', [['piano', '🎹<small>' + T('پیانو', 'Piano') + '</small>'], ['strings', '🎻<small>' + T('زهی', 'Strings') + '</small>'], ['both', '🎹🎻<small>' + T('هر دو', 'Both') + '</small>']], 'piano', 1)}</div>
+<div class="gt tall"><div class="gl">${T('جهت', 'Direction')}</div>${seg('dir', [['up', '↑'], ['down', '↓'], ['updown', '↑↓']], 'updown', 1)}</div>
+${tog('met', true, '<i class="gmet"></i>', T('مترونوم', 'Metronome'))}
+${tog('mel', true, '🎹', T('پیانو همراه هنرجو', 'Piano along'))}
+${tog('vow', true, '<span class="gvw">آ او ای</span>', T('واکه‌ها', 'Vowels'))}
+${tog('chord', true, '♫', T('آکورد بین پرده‌ها', 'Chord between keys'))}
+<div class="gt t2"><div class="gl">${T('شروع پرده‌ی اول', 'Before the first key')}</div>${seg('intro', [['chord', T('آکورد', 'Chord')], ['cad', T('کادانس', 'Cadence')], ['arp', T('آرپژ', 'Arpeggio')], ['scale', T('گام', 'Scale')]], 'chord')}</div>
+<div class="gt t2"><div class="gl">${T('شیوه', 'Mode')}</div>${seg('pmode', [['with', T('آکورد، بعد هنرجو', 'Chord, then you')], ['call', T('اول پیانو، بعد هنرجو', 'Piano first')]], 'with')}</div>
+<div class="gt t1"><div class="gl">${T('نما', 'View')}</div>${seg('vview', [['staff', T('حامل', 'Staff')], ['piano', T('پیانو', 'Roll')]], 'staff', 1)}</div>
+<div class="gt t1 grg"><div class="gl">${T('وسعت', 'Range')}</div><b>${P.range ? mName(P.range.lo) + '–' + mName(P.range.hi) : '–'}</b><button class="gpill" data-h="vztab" data-v="range">${T('تغییر', 'Change')}</button></div>
+${tog('sfifth', false, '5th', T('پنجم زهی', 'Strings fifth'))}
+${tog('introAll', false, '↺', T('معرفی قبل هر پرده', 'Intro every key'))}
+${tog('ptimer', false, '⏱', T('زمان صدا', 'Voicing timer'))}
+${tog('hphone', false, '🎧', T('هدفون', 'Headphones'))}
+</div><button class="gclose" data-h="vzshx">${T('بستن', 'Close')}</button>`;
   sh.classList.add('on');
 }
 /* ---------- moving grand staff (Ali 2026-12-12): staff positions, half-step lanes, pitch line placed exactly by cents ---------- */
