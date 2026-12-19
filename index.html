@@ -719,7 +719,7 @@ function wav(data, sr) {
 
 G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, fft };
 })(typeof window !== 'undefined' ? window : globalThis);
-/* FVT sing-to-write engine (v2.49): pYIN-style pitch tracking + note HMM + tuning + beat-grid quantisation.
+/* FVT sing-to-write engine (v2.52): pYIN-style pitch tracking + note HMM + tuning + beat-grid quantisation.
    Works incrementally on 16 kHz mono PCM. Pure JS, no deps. */
 (function (G) {
   const SR = 16000, HOP = 128, W = 512, TMIN = 10, TMAX = 270; /* 1600 Hz … 59 Hz */
@@ -790,6 +790,7 @@ G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, f
     if (n < 25 || Math.hypot(sx, sy) / n < 0.35) return 0; return Math.atan2(sy, sx) / (2 * Math.PI); }
 
   /* note HMM: states 0 = silence, k = semitone lo+k-1. returns segments {a, z, m} in frames */
+  const DIP = 6, GLM = 10, BLP = 9, SHN = 24;
   function segment(p, db, off) {
     const n = p.length; if (!n) return [];
     let lo = 200, hi = -1; for (let i = 0; i < n; i++) if (Number.isFinite(p[i])) { lo = Math.min(lo, Math.round(p[i] - off)); hi = Math.max(hi, Math.round(p[i] - off)); }
@@ -814,46 +815,59 @@ G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, f
     const segs = []; let a = 0; for (let i = 1; i <= n; i++) if (i === n || path[i] !== path[a]) { if (path[a] > 0) segs.push({ a, z: i, k: lo + path[a] - 1 }); a = i; }
     /* split repeated notes on articulation: voice gap ≥ 40 ms or an energy dip ≥ 9 dB */
     const out = [];
-    segs.forEach(sg => { let s0 = sg.a;
+    segs.forEach(sg => { let s0 = sg.a, art = 0;
       for (let i = sg.a + 3; i < sg.z - 3; i++) {
         let gap = 0; while (i + gap < sg.z && !Number.isFinite(p[i + gap])) gap++;
         let cut = -1;
         if (gap >= 3 && i - s0 >= 6 && sg.z - (i + gap) >= 6) cut = i + gap;
-        else if (!gap) { const L = Math.max(...Array.from(db.slice(Math.max(s0, i - 25), i))), Rr = Math.max(...Array.from(db.slice(i + 1, Math.min(sg.z, i + 25)))); if (db[i] < L - 6 && db[i] < Rr - 6 && db[i] <= db[i - 1] && db[i] <= db[i + 1] && i - s0 >= 8 && sg.z - i >= 8) cut = i; }
-        if (cut > 0) { out.push({ a: s0, z: i, k: sg.k }); s0 = cut; i = cut; } else if (gap) i += gap - 1; }
-      out.push({ a: s0, z: sg.z, k: sg.k }); });
+        else if (!gap) { const L = Math.max(...Array.from(db.slice(Math.max(s0, i - 25), i))), Rr = Math.max(...Array.from(db.slice(i + 1, Math.min(sg.z, i + 25)))); if (db[i] < L - DIP && db[i] < Rr - DIP && db[i] <= db[i - 1] && db[i] <= db[i + 1] && i - s0 >= 8 && sg.z - i >= 8 && Math.max(db[i + 3], db[i + 4], db[i + 5]) - db[i] >= DIP * 0.75) cut = i; /* a fast rise = a new attack; vibrato swells are slow */ }
+        if (cut > 0) { out.push({ a: s0, z: i, k: sg.k, art }); s0 = cut; i = cut; art = 1; } else if (gap) i += gap - 1; }
+      out.push({ a: s0, z: sg.z, k: sg.k, art }); });
     /* refine pitch: trimmed mean of the steady middle; drop blips < 70 ms */
     const res = [];
-    out.forEach(sg => { const v = []; const L = sg.z - sg.a, a = sg.a + Math.floor(L * 0.2), z = sg.z - Math.floor(L * 0.15);
+    out.forEach(sg => { const v = []; const L = sg.z - sg.a, sh = L < SHN, a = sg.a + Math.floor(L * (sh ? 0.45 : 0.2)), z = sg.z - Math.floor(L * (sh ? 0.08 : 0.15)); /* a short note is still arriving from the scoop: read its last half */
       for (let i = a; i < z; i++) if (Number.isFinite(p[i])) v.push(p[i] - off);
       if (v.length < 4) for (let i = sg.a; i < sg.z; i++) if (Number.isFinite(p[i])) v.push(p[i] - off);
       if (v.length < 3) return; v.sort((x, y) => x - y); const q = v.slice(Math.floor(v.length * 0.15), Math.ceil(v.length * 0.85)), mu = q.reduce((s, x) => s + x, 0) / q.length;
-      res.push({ a: sg.a, z: sg.z, m: Math.round(mu), cents: Math.round((mu - Math.round(mu)) * 100), v: v.length }); });
+      res.push({ a: sg.a, z: sg.z, m: Math.round(mu), cents: Math.round((mu - Math.round(mu)) * 100), v: v.length, art: sg.art }); });
     /* glides: a short segment that slides into (or out of) its neighbour belongs to that neighbour */
     const slope = s => { let a = NaN, b = NaN; for (let i = s.a; i < s.z; i++) if (Number.isFinite(p[i])) { if (!Number.isFinite(a)) a = p[i]; b = p[i]; } return b - a; };
     for (let i = 0; i < res.length; i++) { const s = res[i], L = s.z - s.a; if (L >= 24) continue; const nx = res[i + 1], pv = res[i - 1], gl = Math.abs(slope(s)) > 0.45;
-      const toN = nx && nx.a - s.z < 4 && (gl || L < 14) && (Math.abs(nx.m - s.m) <= 2 || (pv && (s.m - pv.m) * (nx.m - s.m) > 0));
-      const toP = !toN && pv && s.a - pv.z < 4 && (gl || L < 14) && Math.abs(pv.m - s.m) <= 2;
+      const toN = nx && nx.a - s.z < 4 && (gl || L < GLM) && (Math.abs(nx.m - s.m) <= 2 || (pv && (s.m - pv.m) * (nx.m - s.m) > 0));
+      const toP = !toN && pv && s.a - pv.z < 4 && (gl || L < GLM) && Math.abs(pv.m - s.m) <= 2;
       const oct = !toN && !toP && L < 20 && ((nx && nx.a - s.z < 4 && Math.abs(Math.abs(nx.m - s.m) - 12) <= 1) || (pv && s.a - pv.z < 4 && Math.abs(Math.abs(pv.m - s.m) - 12) <= 1));
       if (oct) { if (pv && s.a - pv.z < 4) pv.z = s.z; else nx.a = s.a; res.splice(i, 1); i--; continue; }
       if (toN) { nx.a = s.a; res.splice(i, 1); i--; } else if (toP) { pv.z = s.z; res.splice(i, 1); i--; } }
-    for (let i = 0; i < res.length; i++) { const s = res[i], pv = res[i - 1], nx = res[i + 1]; if (s.z - s.a < 14 && (!pv || s.a - pv.z > 6) && (!nx || nx.a - s.z > 6)) { res.splice(i, 1); i--; } } /* lone clicks / blips */
-    const fin = []; res.forEach(s => { if (s.z - s.a < 9) { const pv = fin[fin.length - 1]; if (pv && s.a - pv.z < 4 && pv.m === s.m) pv.z = s.z; return; } const pv = fin[fin.length - 1]; if (pv && pv.m === s.m && s.a - pv.z < 2) { pv.z = s.z; return; } fin.push(s); });
+    for (let i = 0; i < res.length; i++) { const s = res[i], pv = res[i - 1], nx = res[i + 1]; if (s.z - s.a < BLP && (!pv || s.a - pv.z > 6) && (!nx || nx.a - s.z > 6)) { res.splice(i, 1); i--; } } /* lone clicks / blips */
+    const fin = []; res.forEach(s => { if (s.z - s.a < 9) { const pv = fin[fin.length - 1]; if (pv && s.a - pv.z < 4 && pv.m === s.m) pv.z = s.z; return; } const pv = fin[fin.length - 1]; if (pv && pv.m === s.m && s.a - pv.z < 2 && !s.art) { pv.z = s.z; return; } fin.push(s); });
     return fin;
   }
 
   /* seconds → grid. unit = seconds per d-unit, t0 = downbeat time (track seconds), bar = units per bar */
+  /* v2.52: quantisation by dynamic programming — every onset picks a grid point (16th steps) with a metric prior (beats > halves > 16ths),
+     an inter-onset prior (common lengths), and a small search over tempo scale / phase so a singer drifting from the click still lands right */
+  const PRI = f => { f = ((f % 1) + 1) % 1; return f < 1e-6 || f > 1 - 1e-6 ? 0 : Math.abs(f - 0.5) < 1e-6 ? 0.55 : 1.7; };
+  const IOI = d => { const ok = [0.5, 1, 1.5, 2, 3, 4]; if (ok.some(q => Math.abs(q - d) < 1e-6)) return 0; if (Math.abs(d - 0.25) < 1e-6) return 0.9; if (d > 4.01) return 0.3; return 1.1; };
+  function dpOn(b, sc, ph) { const n = b.length; if (!n) return { c: [], cost: 0 }; const C = [], P = [];
+    for (let i = 0; i < n; i++) { const v = b[i] * sc + ph, lo = Math.ceil((v - 0.6) * 4) / 4, hi = Math.floor((v + 0.6) * 4) / 4, cs = []; for (let c = Math.max(0, lo); c <= hi + 1e-9; c += 0.25) cs.push(c); if (!cs.length) cs.push(Math.max(0, Math.round(v * 4) / 4)); C.push(cs.map(c => ({ c, e: ((v - c) / 0.13) ** 2 + PRI(c) }))); }
+    P.push(C[0].map(x => ({ t: x.e, k: -1 })));
+    for (let i = 1; i < n; i++) P.push(C[i].map(x => { let bt = 1e18, bk = 0; C[i - 1].forEach((y, k) => { if (x.c <= y.c + 1e-9) return; const t = P[i - 1][k].t + IOI(x.c - y.c); if (t < bt) { bt = t; bk = k; } }); if (bt >= 1e18) { bt = P[i - 1].reduce((m, q) => Math.min(m, q.t), 1e18) + 50; bk = 0; } return { t: bt + x.e, k: bk }; }));
+    let k = 0; P[n - 1].forEach((q, j) => { if (q.t < P[n - 1][k].t) k = j; }); const cost = P[n - 1][k].t, c = new Array(n);
+    for (let i = n - 1; i >= 0; i--) { c[i] = C[i][k].c; k = P[i][k].k; if (k < 0 && i > 0) k = 0; }
+    for (let i = 1; i < n; i++) if (c[i] <= c[i - 1]) c[i] = c[i - 1] + 0.25; return { c, cost }; }
   function quant(segs, t0, unit, opt) {
-    opt = opt || {}; const nq = b => { const h = Math.round(b * 2) / 2; return Math.abs(b - h) <= 0.16 ? h : Math.round(b * 4) / 4; };
-    const ev = segs.map(s => ({ m: s.m, on: Math.max(0, nq((s.a / FR - t0) / unit)), off: nq((s.z / FR - t0) / unit + 0.15), cents: s.cents }));
-    for (let i = 0; i < ev.length; i++) { const e = ev[i], nx = ev[i + 1];
-      if (nx && nx.on <= e.on) nx.on = e.on + 0.25;
-      if (e.off < e.on + 0.25) e.off = e.on + 0.25;
-      if (nx) { if (e.off > nx.on) e.off = nx.on; if (nx.on - e.off < 0.5) e.off = nx.on; } }
+    opt = opt || {}; if (!segs.length) return { notes: opt.until != null && opt.until >= 0.25 ? [{ m: null, d: Math.floor(opt.until * 4) / 4, dot: false }] : [], end: 0 };
+    const bOn = segs.map(s => Math.max(0, (s.a / FR - t0) / unit)), bOff = segs.map(s => (s.z / FR - t0) / unit);
+    let best = null; const SC = opt.fast ? [1] : Array.from({ length: 17 }, (_, i) => 0.92 + i * 0.01); for (const sc of SC) for (let ph = -0.15; ph <= 0.1501; ph += 0.05) { const r = dpOn(bOn, sc, ph), pen = r.cost + 6 * (sc - 1) ** 2 * 100 + 4 * ph * ph * 10; if (!best || pen < best.pen) best = { pen, sc, ph, c: r.c }; }
+    const S = best.sc, PH = best.ph, on = best.c, ev = segs.map((s, i) => ({ m: s.m, on: on[i], cents: s.cents }));
+    const snapOff = (v, a) => { let bc = null, be = 1e18; for (let c = a + 0.25; c <= a + 8.0001; c += 0.25) { const e = ((v - c) / 0.18) ** 2 + PRI(c) * 0.6 + IOI(c - a) * 0.8; if (e < be) { be = e; bc = c; } } return bc; };
+    ev.forEach((e, i) => { const nx = ev[i + 1], vOff = bOff[i] * S + PH + 0.1;
+      if (nx) { const gap = nx.on - vOff; e.off = gap >= 0.45 ? Math.min(nx.on, Math.max(e.on + 0.25, snapOff(vOff, e.on))) : nx.on; if (nx.on - e.off < 0.5 && nx.on - e.off > 0) e.off = nx.on; }
+      else e.off = snapOff(vOff + 0.15, e.on); });
     const out = []; let cur = 0;
     ev.forEach(e => { if (e.on - cur >= 0.25) out.push({ m: null, d: e.on - cur, dot: false }); out.push({ m: e.m, d: e.off - e.on, dot: false, cents: e.cents }); cur = e.off; });
     if (opt.until != null && opt.until - cur >= 0.25) out.push({ m: null, d: Math.floor((opt.until - cur) * 4) / 4, dot: false });
-    return { notes: out, end: cur };
+    return { notes: out, end: cur, sc: S, ph: PH };
   }
 
   /* incremental tracker */
@@ -863,8 +877,17 @@ G.FVTDSP = { SR, HOP, analyze, resample, sliceAt, livePitch, synth, wav, note, f
       push(y) { if (len + y.length > x.length) { const z = new Float32Array(Math.max(x.length * 2, len + y.length)); z.set(x.subarray(0, len)); x = z; } x.set(y, len); len += y.length; },
       step(maxF) { let k = 0; while ((done * HOP + W + TMAX + 1) <= len && k < (maxF || 1e9)) { F.push(frame(x, done * HOP, d, raw)); done++; k++; } return k; },
       get frames() { return F; }, get seconds() { return len / SR; },
-      analyse() { const loud = F.map(f => f.db).sort((a, b) => a - b), top = loud.length ? loud[Math.floor(loud.length * 0.95)] : -40, gate = Math.max(-58, top - 38);
-        const p = pitchPath(F, gate), db = Float32Array.from(F.map(f => f.db)), off = tuning(p), segs = segment(p, db, off); return { p, off, segs, gate }; },
+      analyse(o) { o = o || {}; const from = Math.max(0, Math.min(F.length, o.from | 0)), FF = from ? F.slice(from) : F;
+        const loud = F.map(f => f.db).sort((a, b) => a - b), top = loud.length ? loud[Math.floor(loud.length * 0.95)] : -40, gate = Math.max(-58, top - 38);
+        const p = pitchPath(FF, gate), db = Float32Array.from(FF.map(f => f.db)), off = o.off != null ? o.off : tuning(p), segs = segment(p, db, off);
+        if (from) segs.forEach(sg => { sg.a += from; sg.z += from; }); return { p, off, segs, gate, n: F.length }; },
+      /* v2.52 live: notes that ended well before the tail are frozen, so each update only re-reads the last few seconds */
+      live(keep) { const L = this._lv || (this._lv = { segs: [], from: 0, fz: 0, off: null }), r = this.analyse({ from: Math.max(0, L.from - 30), off: L.off }), cut = F.length - Math.round((keep || 4) * FR);
+        if (L.from) r.segs = r.segs.filter(sg => sg.a >= L.fz - 4); /* the window starts inside the last frozen note, so a scoop into the next one is read in context */
+        if (L.off == null && r.segs.length >= 4) L.off = r.off;
+        const fz = r.segs.filter(sg => sg.z < cut - 10 && sg.a >= L.fz - 4), all = L.segs.concat(r.segs);
+        if (fz.length > 1 && L.off != null) { L.segs = L.segs.concat(fz.slice(0, -1)); L.fz = fz[fz.length - 2].z; L.from = L.fz; }
+        return { segs: all, off: r.off }; },
       pcm() { return x.subarray(0, len); }
     };
     return api;
@@ -1262,7 +1285,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.51 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.52 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -4130,7 +4153,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.51 · 2026-12-19</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.52 · 2026-12-19</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -5322,19 +5345,19 @@ async function vzCapOn(e) { const c = ac(), q = []; let node = null; if (window.
 function vzCapOff(cp) { if (!cp) return; try { cp.inp.disconnect(cp.node); } catch (er) {} try { cp.node.disconnect(); cp.z.disconnect(); } catch (er) {} if (cp.node.port) cp.node.port.onmessage = null; else cp.node.onaudioprocess = null; }
 const wsBar = w => w.ts === 6 ? 6 : w.ts, wsUnit = w => (60 / P.tempo) * (w.ts === 6 ? 0.5 : 1);
 function wsBeatNow(w) { let b = 0; const bar = wsBar(w); w.notes.forEach(n => { if (n.bar) { b = 0; return; } b = (b + n.d * (n.dot ? 1.5 : 1)) % bar; }); return b; }
-async function vzWSStart() { const w = VZ.wr; if (w.st) return; w.st = { starting: true }; const e = await needLive(); if (!e || !w.mic) { w.st = null; w.mic = false; vzPal(); return; }
+async function vzWSStart() { const w = VZ.wr; if (w.st) return; w.st = { starting: true }; const e = window.__fvtCapHook ? { inp: null } : await needLive(); /* the test hook feeds audio without a microphone */ if (!e || !w.mic) { w.st = null; w.mic = false; vzPal(); return; }
   const c = ac(); try { await c.resume(); } catch (er) {} const cp = await vzCapOn(e); if (!w.mic) { vzCapOff(cp); w.st = null; return; }
   const bar = wsBar(w), cb = wsUnit(w), rem = wsBeatNow(w); if (rem > 1e-6) w.notes.push({ m: null, d: bar - rem, dot: false }); /* a take always starts on a fresh bar */
   const cs = c.currentTime + 0.3; for (let i = 0; i < bar; i++) mClick(cs + i * cb, i === 0 ? 3 : 1);
   w.st = { cp, tr: FVTNT.create(), rs: FVTNT.resampler(c.sampleRate), tc0: null, cs, t0: cs + bar * cb, nextClick: cs + bar * cb, k: 0, bi: w.notes.length, lastA: 0, lastV: 0, any: false, lat: (c.outputLatency || c.baseLatency || 0.01) + 0.02 };
   w.score = null; w.notes.forEach(n => delete n.res); vzPal(); }
 function vzWSWrite(w, fin) { const S = w.st, c = ac(), now = c.currentTime, bar = wsBar(w), cb = wsUnit(w); if (S.tc0 == null) return;
-  const r = S.tr.analyse(), g0 = S.t0 - S.tc0 + S.lat; /* grid origin in track seconds */
+  const r = fin ? S.tr.analyse() : S.tr.live(4), g0 = S.t0 - S.tc0 + S.lat; /* grid origin in track seconds · v2.52: live updates only re-read the last seconds; the final pass reads the whole take */
   const segs = r.segs.filter(sg => sg.z / FVTNT.FR > g0 - cb * 0.5); if (segs.length) S.any = true;
   let shift = 0; if (segs.length) { const b1 = (segs[0].a / FVTNT.FR - g0) / cb; shift = Math.max(0, Math.floor((b1 + 0.15) / bar)) * bar; } else if (!fin) { S.idle = (now - S.t0) / cb; }
   const lastV = segs.length ? segs[segs.length - 1].z / FVTNT.FR + S.tc0 - S.lat : 0; S.lastV = lastV;
   const nowB = (now - S.lat - S.t0) / cb - shift, until = fin ? null : Math.floor(nowB);
-  const q = FVTNT.quant(segs, g0 + shift * cb, cb, { until: segs.length ? until : null }); let out = q.notes;
+  const q = FVTNT.quant(segs, g0 + shift * cb, cb, { until: segs.length ? until : null, fast: !fin }); let out = q.notes;
   if (fin) { let b = 0; out.forEach(n => b += n.d); const rm = b % bar; if (b > 0 && rm > 1e-6) out.push({ m: null, d: bar - rm, dot: false }); }
   else { const L = [...out].reverse().find(n => n.m != null); if (L && now - S.lat - lastV < 0.18) { L.live = true; PKB.down = { m: L.m, t: performance.now() }; } }
   out.forEach(n => { delete n.cents; });
@@ -5346,7 +5369,7 @@ function vzWSing(now) { const w = VZ.wr; if (!w.st) { vzWSStart(); return; } con
   S.cnt = now < S.t0 ? bar - Math.floor((now - S.cs) / cb) : 0;
   if (P.wclick !== false) while (S.nextClick < now + 0.15) { const k = Math.round((S.nextClick - S.t0) / cb); if (S.nextClick > now - 0.02) mClick(S.nextClick, k % bar === 0 ? 2 : 1); S.nextClick += cb; }
   const q = S.cp.q.splice(0); q.forEach(ch => { if (S.tc0 == null) S.tc0 = ch.t; S.tr.push(S.rs(ch.x)); }); S.tr.step(1200);
-  if (now - S.lastA > 0.25 && now > S.t0) { S.lastA = now; const nb = vzWSWrite(w, false);
+  if (now - S.lastA > 0.15 && now > S.t0) { S.lastA = now; const nb = vzWSWrite(w, false);
     if (S.any && now - S.lastV > bar * 2 * cb + 0.3) { w.mic = false; vzWSEnd(); return; } /* two silent bars → the take is finished */
     if (!S.any && now - S.t0 > bar * 4 * cb) { w.mic = false; vzWSEnd(); return; } }
 }
@@ -6031,7 +6054,7 @@ function vzBoardTap(e) { if ((VZ.ry && VZ.ry.on) || (VZ.wr && VZ.wr.on)) return;
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _vzOpen: () => vzOpen(), _vzAct: (a, v) => vzAct(a, v), _wDraw: () => vzWrite(), _scOpen: () => scOpen(), _ac: () => ac(), _truck: () => truckGo($('#h-sendbtn')), _cam: () => ({ on: CAM.on, st: CAM.st, err: CAM.err || null, face: !!CAM.lm, bs: CAM.bs ? Object.keys(CAM.bs).length : 0 }), _art: () => ART, _cur: () => H.curTake ? H.curTake.label : null, showTake: (id, v) => { closeSheet(); const vv = v === 'pitch' || v === 'spec' || v === 'cmp' ? v : 'spec'; if (vv === 'cmp') H.cmpSingle = false; setView(vv);
+window.FVTHOME = { _wsTick: () => { const w = VZ.wr; if (w && w.mic) vzWSing(); else if (w && w.st) vzWSEnd(); }, _vzOpen: () => vzOpen(), _vzAct: (a, v) => vzAct(a, v), _wDraw: () => vzWrite(), _scOpen: () => scOpen(), _ac: () => ac(), _truck: () => truckGo($('#h-sendbtn')), _cam: () => ({ on: CAM.on, st: CAM.st, err: CAM.err || null, face: !!CAM.lm, bs: CAM.bs ? Object.keys(CAM.bs).length : 0 }), _art: () => ART, _cur: () => H.curTake ? H.curTake.label : null, showTake: (id, v) => { closeSheet(); const vv = v === 'pitch' || v === 'spec' || v === 'cmp' ? v : 'spec'; if (vv === 'cmp') H.cmpSingle = false; setView(vv);
     setTimeout(async () => { await recallTo(vv === 'cmp' ? 'top' : 'bot', { take: id }); if (vv === 'cmp') { H.cmpSingle = false; H.cmpTarget = 'bot'; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(T('صدای مربی در بالا · ● ضبط را بزنید تا صدای شما در پایین ضبط شود', 'Coach above · tap ● Record and your voice goes below'), 6000); } }, 30); }, /* v2.29.2: Compare = two panes, coach above, the student's next take below (Ali) */ _mri: () => H.mri ? { w: H.mri.w.map(x => Math.round(x * 100) / 100) } : null, _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); /* v2.42: the app opens on the menu (Ali 2026-12-18) */ if (!H.menu0) { H.menu0 = 1; setTimeout(() => { try { if (!FVTPLX.isOpen() && !document.body.classList.contains('vzon')) FVTPLX.open(secNow(), coachHere(), staffHere()); } catch (e) {} }, 60); } },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
