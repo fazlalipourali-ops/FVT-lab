@@ -1262,7 +1262,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.50 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.51 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -4130,7 +4130,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.50 · 2026-12-19</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.51 · 2026-12-19</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -5360,6 +5360,22 @@ const SC_CSS = `#vz-score{position:fixed;inset:0;z-index:9000;background:rgba(22
 #vz-score .sc-meta{padding:0 22px 8px;color:#7b807d;font:600 12.5px Int,Vaz,sans-serif;direction:ltr;text-align:left}
 #vz-score .sc-pg{flex:1;overflow:auto;padding:4px 12px 24px;-webkit-overflow-scrolling:touch}#vz-score canvas{display:block;width:100%}
 @media print{body.prsc>*:not(#vz-score){display:none!important}body.prsc #vz-score{position:static;display:block;background:#fff;padding:0}body.prsc #vz-score .sc-card{box-shadow:none;border-radius:0}body.prsc #vz-score button{display:none}body.prsc #vz-score input{border:0;text-align:center;font-size:24px}body.prsc #vz-score .sc-pg{overflow:visible}}`;
+/* v2.51 (Ali 2026-12-19): connected beams — eighths and sixteenths inside one beat (one dotted quarter in 6/8) are joined by beams instead of separate flags */
+function bmGroups(its, G) { const out = []; let cur = [], gi = null; const flush = () => { if (cur.length > 1) out.push(cur); cur = []; gi = null; };
+  its.forEach((it, i) => { const ok = it && !it.bar && it.n && it.n.m != null && it.d <= 0.5 && it.pos != null; if (!ok) { flush(); return; } const k = Math.floor((it.pos + 1e-6) / G); if (cur.length && k !== gi) flush(); gi = k; cur.push(i); }); flush(); return out; }
+function bmPlan(its, groups, o) { /* o: {pOf, yOf, mid, hw, stemL, sp} — sets it.bm = {up, ye} on every beamed item and returns the plans */
+  return groups.map(gr => { const E = gr.map(i => its[i]), ps = E.map(o.pOf), md = o.mid(ps[0]), up = ps.reduce((a, b) => a + b, 0) / ps.length < md;
+    E.forEach(e => { e.bsx = up ? e.x + o.hw * 0.98 : e.x + 0.6; e.by = o.yOf(e); });
+    const xf = E[0].bsx, xl = E[E.length - 1].bsx, dx = Math.max(1, xl - xf), rise = clamp(E[E.length - 1].by - E[0].by, -o.sp * 0.6, o.sp * 0.6), t = e => (e.bsx - xf) / dx;
+    const c = up ? Math.min(...E.map(e => e.by - o.stemL - rise * t(e))) : Math.max(...E.map(e => e.by + o.stemL - rise * t(e))), L = x => c + rise * (x - xf) / dx;
+    E.forEach(e => { e.bm = { up, ye: L(e.bsx) }; }); return { E, up, L }; }); }
+function bmDraw(g, plans, sp, colOf) { const th = sp * 0.48, gap = sp * 0.75;
+  plans.forEach(pl => { const E = pl.E, dir = pl.up ? 1 : -1; g.fillStyle = colOf(E);
+    const bar = (a, b, lvl) => { const ya = pl.L(a) + dir * lvl * gap, yb = pl.L(b) + dir * lvl * gap; g.beginPath(); g.moveTo(a, ya); g.lineTo(b, yb); g.lineTo(b, yb + dir * th); g.lineTo(a, ya + dir * th); g.closePath(); g.fill(); };
+    bar(E[0].bsx - 0.7, E[E.length - 1].bsx + 0.8, 0);
+    E.forEach((e, i) => { if (e.d > 0.25) return; const nx = E[i + 1], pv = E[i - 1];
+      if (nx && nx.d <= 0.25) bar(e.bsx - 0.7, nx.bsx + 0.8, 1);
+      else if (!(pv && pv.d <= 0.25)) { const stub = sp * 1.1; if (nx) bar(e.bsx - 0.7, e.bsx + stub, 1); else bar(e.bsx - stub, e.bsx + 0.8, 1); } }); }); }
 function scBars(w) { const segs = wLayout(w), bars = [[]], cap = (w.ts === 6 ? 6 : w.ts); let pos = 0;
   segs.forEach(s => { if (s.bar) { if (bars[bars.length - 1].length) bars.push([]); pos = 0; return; } bars[bars.length - 1].push(Object.assign({ pos }, s)); pos += s.q; });
   if (!bars[bars.length - 1].length) bars.pop(); return { bars, cap }; }
@@ -5379,17 +5395,19 @@ function scDraw() { const w = VZ.wr, cv = $('#sc-cv'); if (!cv || !w) return; co
       g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx, Y(TOPL)); g.lineTo(bx, Y(BOT)); g.stroke();
       if (bi >= bars.length) continue; const pad = SP * 1.4, iw = bw - pad * 2;
       const its = bars[bi].map(s => Object.assign({ x: bx + pad + (s.pos / cap) * iw }, s));
+      const bplans = bmPlan(its, bmGroups(its, w.ts === 6 ? 3 : 1), { pOf: it => posOf(it.n).p, yOf: it => Y(posOf(it.n).p), mid: () => MID, hw: gs * 1.18, stemL: SP * 3.4, sp: SP });
       its.forEach((it, j) => { const n = it.n, col = n === w.pi ? OR : INK, ty = WDUR.find(q => q[0] === it.d) || WDUR[2]; g.fillStyle = col; g.strokeStyle = col;
         if (n.m == null) { glyph(g, ty[2], it.x, Y(it.d >= 4 ? MID + 2 : MID), gs); if (it.dot) glyph(g, 'augmentationDot', it.x + SP * 1.1, Y(MID + 1), gs); return; }
         const { p, acc } = posOf(n), y = Y(p); prevP = p; g.strokeStyle = LINE; g.lineWidth = 1.1; const pl = Math.round(p);
         for (let l = BOT - 2; l >= pl; l -= 2) { g.beginPath(); g.moveTo(it.x - SP * 0.4, Y(l)); g.lineTo(it.x + SP * 1.6, Y(l)); g.stroke(); }
         for (let l = TOPL + 2; l <= pl; l += 2) { g.beginPath(); g.moveTo(it.x - SP * 0.4, Y(l)); g.lineTo(it.x + SP * 1.6, Y(l)); g.stroke(); }
         g.fillStyle = col; if (acc && it.first) glyph(g, acc, it.x - SP * 1.05, y, gs); glyph(g, ty[1], it.x, y, gs);
-        if (it.d < 4) { const up = p < MID, hw = gs * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = up ? y - SP * 3.4 : y + SP * 3.4; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
-          if (it.d <= 0.5) glyph(g, it.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, gs); }
+        if (it.d < 4) { const up = it.bm ? it.bm.up : p < MID, hw = gs * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = it.bm ? it.bm.ye : up ? y - SP * 3.4 : y + SP * 3.4; g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
+          if (it.d <= 0.5 && !it.bm) glyph(g, it.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, gs); }
         if (it.dot) glyph(g, 'augmentationDot', it.x + SP * 1.5, Y(Math.round(p) % 2 ? p : p + 1), gs);
         if (it.tie || n.tie) { const nx = its[j + 1] || (bars[bi + 1] && Object.assign({ x: k < per - 1 ? bx + bw + pad : xe }, bars[bi + 1][0])); if (nx) { const x2 = nx.x > it.x ? nx.x : xe; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(it.x + SP * 1.1, y + (p < MID ? SP * 0.7 : -SP * 0.7)); g.quadraticCurveTo((it.x + x2) / 2 + SP * 0.5, y + (p < MID ? SP * 1.7 : -SP * 1.7), x2 + SP * 0.2, y + (p < MID ? SP * 0.7 : -SP * 0.7)); g.stroke(); } }
         if (it.first) { g.font = '600 ' + Math.round(SP * 0.95) + 'px Int, sans-serif'; g.textAlign = 'center'; g.fillStyle = n === w.pi ? OR : 'rgba(60,64,62,.55)'; g.fillText(uName(n.m), it.x + SP * 0.6, Y(Math.min(BOT - 9, pl - 5))); } });
+      bmDraw(g, bplans, SP, E => E.some(e => e.n === w.pi) ? OR : INK);
       if (last) { g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx + bw - SP * 0.6, Y(TOPL)); g.lineTo(bx + bw - SP * 0.6, Y(BOT)); g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(bx + bw - 1.7, Y(TOPL)); g.lineTo(bx + bw - 1.7, Y(BOT)); g.stroke(); } }
     if (L < lines - 1) { g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xe, Y(TOPL)); g.lineTo(xe, Y(BOT)); g.stroke(); } }
 }
@@ -5489,21 +5507,24 @@ function vzWrite() { const cv = $('#vz-bd'); if (!cv || !cv.width) return; const
   const tsx = 18 + sp * 2.4, tn = w.ts === 6 ? [6, 8] : [w.ts, 4]; [[36, 0], [32, 1], [24, 0], [20, 1]].forEach(([p, i]) => glyph(g, 'timeSig' + tn[i], tsx, Y(p), sp * 0.5));
   const x0 = tsx + sp * 2.2, unit = Math.max(sp * 1.9, (W - x0 - 40) / 16), segs = wLayout(w), items = []; let x = x0, shift = 0;
   segs.forEach(s => { if (s.bar) { items.push({ bar: true, x: s.auto ? x - sp * 0.5 : x, auto: s.auto }); x += s.auto ? sp * 0.6 : sp; return; } items.push(Object.assign({ x }, s)); x += Math.max(sp * 1.8, unit * Math.sqrt(s.q) * 1.2); });
+  { let ps = 0; items.forEach(it => { if (it.bar) { ps = 0; return; } it.pos = ps; ps += it.q; }); }
   const focus = w.pi ? items.find(it => it.n === w.pi) : null, want = focus ? focus.x + W * 0.35 : x; if (want > W - 60) shift = want - (W - 60); g.save(); g.beginPath(); g.rect(x0 - 6, 0, W - x0, Hh); g.clip(); g.translate(-shift, 0);
   const posOf = n => { const m = n.m, a = n.acc || (isB(m) ? (n.sp || w.spell) : null), base = a === 'sh' ? m - 1 : a === 'fl' ? m + 1 : m; return { p: stPos(base), acc: a === 'sh' ? 'accidentalSharp' : a === 'fl' ? 'accidentalFlat' : null }; };
   const lastN = w.notes.filter(n => !n.bar).slice(-1)[0]; let prev = null;
+  const bplans = bmPlan(items, bmGroups(items, w.ts === 6 ? 3 : 1), { pOf: it => posOf(it.n).p, yOf: it => Y(posOf(it.n).p), mid: p => p >= 28 ? 34 : 22, hw: sp * 0.62 * 1.18, stemL: sp * 1.75, sp });
   items.forEach((it, k) => { if (it.bar) { g.strokeStyle = LINE; g.lineWidth = 1.4; g.beginPath(); g.moveTo(it.x, Y(38)); g.lineTo(it.x, Y(18)); g.stroke(); return; }
     const n = it.n, r = n.res, col = n === w.pi ? OR : r && !r.none ? (r.hit ? OK : BAD) : n === lastN && !w.sb ? OR : INK, ty = WDUR.find(q => q[0] === it.d) || WDUR[2]; g.fillStyle = col; g.strokeStyle = col;
     if (n.m == null) { const rp = prev != null && prev >= 28 ? 34 : 22; glyph(g, ty[2], it.x, Y(rp), sp * 0.62); if (it.dot) glyph(g, 'augmentationDot', it.x + sp * 1.1, Y(rp + 1), sp * 0.62); return; }
     const { p, acc } = posOf(n), y = Y(p); prev = p;
     g.strokeStyle = LINE; g.lineWidth = 1.2; const pl = Math.round(p); if (pl <= 16) for (let l = 16; l >= pl; l -= 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (pl >= 40) for (let l = 40; l <= pl; l += 2) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(l)); g.lineTo(it.x + sp * 1.25, Y(l)); g.stroke(); } if (Math.abs(p - 28) < 0.6) { g.beginPath(); g.moveTo(it.x - sp * 0.35, Y(28)); g.lineTo(it.x + sp * 1.25, Y(28)); g.stroke(); }
     g.fillStyle = col; if (acc && it.first) glyph(g, acc, it.x - sp * 0.9, y, sp * 0.62); glyph(g, ty[1], it.x, y, sp * 0.62);
-    if (it.d < 4) { const up = p < (p >= 28 ? 34 : 22), hw = sp * 0.62 * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = up ? y - sp * 1.75 : y + sp * 1.75; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
-      if (it.d <= 0.5) glyph(g, it.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, sp * 0.62); }
+    if (it.d < 4) { const up = it.bm ? it.bm.up : p < (p >= 28 ? 34 : 22), hw = sp * 0.62 * 1.18, sx = up ? it.x + hw * 0.98 : it.x + 0.6, sy2 = it.bm ? it.bm.ye : up ? y - sp * 1.75 : y + sp * 1.75; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y + (up ? -1 : 1)); g.lineTo(sx, sy2); g.stroke();
+      if (it.d <= 0.5 && !it.bm) glyph(g, it.d === 0.5 ? (up ? 'flag8thUp' : 'flag8thDown') : (up ? 'flag16thUp' : 'flag16thDown'), sx - (up ? 0.7 : 0), sy2, sp * 0.62); }
     if (it.dot) glyph(g, 'augmentationDot', it.x + sp * 1.25, Y(Math.round(p) % 2 ? p : p + 1), sp * 0.62);
     const tieOn = it.tie || (n.tie && !items.slice(k + 1).some(q => q.n === n)); if (tieOn) { const nx = items.slice(k + 1).find(q => q.n); if (nx) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(it.x + sp * 0.8, y + sp * 0.5); g.quadraticCurveTo((it.x + nx.x) / 2 + sp * 0.4, y + sp * 1.3, nx.x + sp * 0.2, y + sp * 0.5); g.stroke(); } }
     if (it.first) { const out = K && !wInKey(K, n.m); g.font = '600 10px Int, sans-serif'; g.textAlign = 'center'; g.fillStyle = r && !r.none ? col : out ? OR : n === lastN ? OR : 'rgba(60,64,62,.6)'; g.fillText(uName(n.m) + (out ? ' ⚠' : ''), it.x + sp * 0.6, Y(14));
       if (r && !r.none) { g.font = '700 10.5px Int, sans-serif'; g.fillText((r.hit ? '✓ ' : '✗ ') + (r.c > 0 ? '+' : '') + r.c + '¢' + (r.hit ? '' : r.c < 0 ? ' ↑' : ' ↓'), it.x + sp * 0.6, Y(14) + 14); } else if (r && r.none) { g.font = '700 10.5px Int, sans-serif'; g.fillStyle = BAD; g.fillText('—', it.x + sp * 0.6, Y(14) + 14); } } });
+  bmDraw(g, bplans, sp, E => E.some(e => e.n === w.pi) ? OR : INK);
   if (!w.sb) { g.strokeStyle = OR; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x + 4, Y(40)); g.lineTo(x + 4, Y(16)); g.stroke(); g.setLineDash([]); }
   if (w.sb && w.sb.cnt) { g.font = '900 54px Unb, Int, sans-serif'; g.fillStyle = 'rgba(242,96,63,.85)'; g.textAlign = 'center'; g.fillText(String(w.sb.cnt), (x0 + W) / 2 + shift, Y(29) + 18); }
   g.restore();
@@ -6010,7 +6031,7 @@ function vzBoardTap(e) { if ((VZ.ry && VZ.ry.on) || (VZ.wr && VZ.wr.on)) return;
   try { ac().resume(); } catch (x2) {} tone(m, ac().currentTime + 0.01, 0.8, 0.4);
 }
 
-window.FVTHOME = { _ac: () => ac(), _truck: () => truckGo($('#h-sendbtn')), _cam: () => ({ on: CAM.on, st: CAM.st, err: CAM.err || null, face: !!CAM.lm, bs: CAM.bs ? Object.keys(CAM.bs).length : 0 }), _art: () => ART, _cur: () => H.curTake ? H.curTake.label : null, showTake: (id, v) => { closeSheet(); const vv = v === 'pitch' || v === 'spec' || v === 'cmp' ? v : 'spec'; if (vv === 'cmp') H.cmpSingle = false; setView(vv);
+window.FVTHOME = { _vzOpen: () => vzOpen(), _vzAct: (a, v) => vzAct(a, v), _wDraw: () => vzWrite(), _scOpen: () => scOpen(), _ac: () => ac(), _truck: () => truckGo($('#h-sendbtn')), _cam: () => ({ on: CAM.on, st: CAM.st, err: CAM.err || null, face: !!CAM.lm, bs: CAM.bs ? Object.keys(CAM.bs).length : 0 }), _art: () => ART, _cur: () => H.curTake ? H.curTake.label : null, showTake: (id, v) => { closeSheet(); const vv = v === 'pitch' || v === 'spec' || v === 'cmp' ? v : 'spec'; if (vv === 'cmp') H.cmpSingle = false; setView(vv);
     setTimeout(async () => { await recallTo(vv === 'cmp' ? 'top' : 'bot', { take: id }); if (vv === 'cmp') { H.cmpSingle = false; H.cmpTarget = 'bot'; applyIng(); updTop(); drawStatic(); setTimeout(sizeAll, 30); toast(T('صدای مربی در بالا · ● ضبط را بزنید تا صدای شما در پایین ضبط شود', 'Coach above · tap ● Record and your voice goes below'), 6000); } }, 30); }, /* v2.29.2: Compare = two panes, coach above, the student's next take below (Ali) */ _mri: () => H.mri ? { w: H.mri.w.map(x => Math.round(x * 100) / 100) } : null, _a3: () => H.a3 ? { st: H.a3.st, info: H.a3.c ? H.a3.c.info() : null, rect: H.a3rect || null, ms: Math.round((H.a3.ms || 0) * 10) / 10, slow: H.a3.slow || 0 } : null, _a3slow: v => { H.a3fake = v || 0; }, _vow3: () => H.vow ? { a3: H.vow.a3 || null, nas: H.vow.nas || 0, ndb: H.vow.ndb } : null, _guide: () => H.guideKilled || 0, _ba: () => H.baLast || null, _baCard: () => baCard(), _vtMatch: (lo, hi) => { const M = vtMatch({ lo, hi }); return { lit: M.lit.map(v => v[1]), sc: M.sc }; }, _specTake: () => H.specTake ? { bins: H.specTake.bins, n: nCols(H.specTake) } : null, _specImg: (o, w, h) => specImg(o, 0, durOf(o), w, h), _rtNext: () => vzRtNext(), _seq: () => vzSeq(), _EX: EXS, _vz: VZ, _exBeats: id => exBeats(exById(id)), _lastBeats: () => { const bad = allEx().filter(e => !e.d && !e.len && exBeats(e).slice(-1)[0] !== CHB); return [bad.length, allEx().length]; }, _allBars: () => { const bad = allEx().filter(e => !e.d && exBeats(e).some(b => b !== (e.len || 1))); return [bad.length, allEx().length]; }, _stPos: m => stPos(m), _stMidi: k => stMidi(k), _intro: (id, r, b, f) => introPlan(exById(id), r, b, f), _tone: (...a) => tone(...a), _strReady: () => STR.keys.length, _pno: () => PNO, _piano: (...a) => piano(...a), _pianoBus: () => pianoBus(),
   show() { buildSide(); build(); const sg = $('#home .sig'); if (sg) sg.style.display = P.sig === false ? 'none' : ''; updTop(); /* v2.42: the app opens on the menu (Ali 2026-12-18) */ if (!H.menu0) { H.menu0 = 1; setTimeout(() => { try { if (!FVTPLX.isOpen() && !document.body.classList.contains('vzon')) FVTPLX.open(secNow(), coachHere(), staffHere()); } catch (e) {} }, 60); } },
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
