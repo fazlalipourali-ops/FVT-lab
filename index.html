@@ -1293,7 +1293,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.68 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.69 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -4206,7 +4206,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.68 · 2026-12-21</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.69 · 2026-12-21</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -6121,5 +6121,34 @@ if (window.FVTWAIT) { window.FVTWAIT = false; if (document.body.classList.contai
 })();
 
 </script>
+<script>/* v2.69 (Ali 2026-12-21): one-tap install — Android Chrome prompt, Android in-app → Chrome, iPhone arrow guide */
+(function(){try{
+var mq=function(q){try{return matchMedia(q).matches}catch(e){return false}};
+if(mq('(display-mode:standalone)')||mq('(display-mode:fullscreen)')||navigator.standalone)return;
+var ua=navigator.userAgent||'',and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var inapp=/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|Bale|Eitaa|Rubika|; wv\)/i.test(ua)||(ios&&!/Safari\//.test(ua));
+var iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+var want=/[?&]install=1/.test(location.search),bip=null,box=null,shown=false;
+try{if(sessionStorage.getItem('fvt-inst-x')&&!want)return;}catch(e){}
+var css='#fvtI{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;width:min(94vw,420px);box-sizing:border-box;padding:14px 16px;border-radius:22px;background:rgba(24,24,28,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 40px rgba(0,0,0,.45);color:#fff;font:14px/1.8 Vazirmatn,Tahoma,sans-serif;direction:rtl;text-align:right;animation:fvtIn .35s ease}'+
+'@keyframes fvtIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}'+
+'#fvtI b{font-size:15px}#fvtI .k{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:16px;background:linear-gradient(#fff,#e6e6ea);color:#111;font:700 15px Vazirmatn,Tahoma,sans-serif;text-align:center;text-decoration:none;cursor:pointer}#fvtI .k:active{transform:translateY(2px);filter:brightness(.92)}'+
+'#fvtI .x{position:absolute;top:6px;left:10px;background:none;border:0;color:#fff;opacity:.6;font-size:20px;cursor:pointer}#fvtI .s{opacity:.8;font-size:12.5px}'+
+'#fvtA{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;font-size:40px;color:#fff;text-shadow:0 2px 10px #000;animation:fvtB 1s ease-in-out infinite;pointer-events:none}@keyframes fvtB{50%{transform:translate(-50%,10px)}}';
+function el(h){if(box)box.remove();var a=document.getElementById('fvtA');if(a)a.remove();if(!document.getElementById('fvtIc')){var s=document.createElement('style');s.id='fvtIc';s.textContent=css;document.head.appendChild(s);}box=document.createElement('div');box.id='fvtI';box.innerHTML='<button class="x" aria-label="بستن">×</button>'+h;document.body.appendChild(box);box.querySelector('.x').onclick=function(){box.remove();var a=document.getElementById('fvtA');if(a)a.remove();try{sessionStorage.setItem('fvt-inst-x','1')}catch(e){}};shown=true;return box;}
+var U=location.origin+location.pathname+'?install=1';
+function show(){
+ var iv=document.getElementById('fvtintro');if(iv&&!iv.classList.contains('off')){setTimeout(show,800);return;}
+ if(and&&bip){var b=el('<b>📲 نصب VOICE GRAPH</b><div class="s">با یک کلید روی گوشی‌ات نصب می‌شود؛ مثل اپ‌های دیگر.</div><button class="k">📲 نصب اپ</button>');b.querySelector('.k').onclick=function(){var p=bip;bip=null;p.prompt();(p.userChoice||Promise.resolve({})).then(function(r){if(r&&r.outcome==='accepted'){el('<b>✓ نصب شد</b><div class="s">از صفحه‌ی اصلی گوشی، آیکون VOICE GRAPH را باز کن و با شماره‌ات وارد شو.</div>');}});};return;}
+ if(and&&inapp){var b2=el('<b>📲 نصب VOICE GRAPH</b><div class="s">برای نصب، صفحه باید در گوگل کروم باز شود.</div><a class="k" href="intent://'+location.host+location.pathname+'?install=1#Intent;scheme=https;package=com.android.chrome;end">باز کردن در کروم</a>');return;}
+ if(ios&&(inapp||iosOther)){var b3=el('<b>📲 نصب VOICE GRAPH در آیفون</b><div class="s">نصب فقط از <b>Safari</b> می‌شود. لینک را کپی کن، Safari را باز کن و لینک را آن‌جا بزن.</div><button class="k">کپی لینک</button>');b3.querySelector('.k').onclick=function(){var t=this;try{navigator.clipboard.writeText(U).then(function(){t.textContent='کپی شد ✓ حالا Safari را باز کن'})}catch(e){prompt('',U)}};return;}
+ if(ios){el('<b>📲 نصب VOICE GRAPH در آیفون · ۲ قدم</b><div>۱. پایین صفحه کلید <b>اشتراک</b> <span style="font-size:18px">⬆︎</span> را بزن (اگر نیست، اول <b>⋯</b> را بزن).<br>۲. <b>Add to Home Screen</b> و بعد <b>Add</b> را بزن.</div><div class="s">بعد از صفحه‌ی اصلی گوشی، آیکون VOICE GRAPH را باز کن.</div>');var a=document.createElement('div');a.id='fvtA';a.textContent='⬇';document.body.appendChild(a);box.style.bottom='calc(64px + env(safe-area-inset-bottom))';return;}
+ if(and&&want){el('<b>📲 نصب VOICE GRAPH</b><div class="s">از منوی سه‌نقطه‌ی کروم <b>⋮</b>، «نصب برنامه» یا «Add to Home screen» را بزن.</div>');}
+}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;show();});
+addEventListener('appinstalled',function(){if(box)box.remove();});
+setTimeout(function(){if(!shown&&(ios||and))show();},want?600:2500);
+}catch(e){}})();</script>
+
 </body>
 </html>
