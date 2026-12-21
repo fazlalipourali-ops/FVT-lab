@@ -1293,7 +1293,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.74 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.75 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -4246,7 +4246,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.74 · 2026-12-21</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.75 · 2026-12-21</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -6360,6 +6360,51 @@ window.FVTHOME = { _tmOpen: t => tmOpen(t), _wsTick: () => { const w = VZ.wr; if
   hide() { buildSide(); if (!H.built) return; stopSing(); stopEngine(true); closeSheet(); },
   _H: H, _P: P, _VZ: VZ, _ac: () => ac(), startDemo: () => startEngine('demo'), sing: () => singStart()
 };
+/* v2.75 (Ali 2026-12-21): on every section page only a small round «MENU» key in the corner; it opens the whole menu as a smoky-glass
+   table in the middle of the screen — pick a section and it goes back into the circle */
+const MGPG = { anat: 'anat', art: 'art', vz: 'voc', vztab: 'voc', tm: 'voc', wr: '', sc: '' };
+const MGCSS = `#fvt-mc{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:2147481300;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;color:#ffb15c;background:linear-gradient(160deg,#30323cb8,#17181eb0);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 1px 0 #ffffff66,0 0 14px #ffb15c55,0 6px 18px #0007;transition:transform .2s,opacity .2s}
+#fvt-mc.lf{right:auto;left:calc(10px + env(safe-area-inset-left))}#fvt-mc[hidden]{display:none}#fvt-mc:active{transform:scale(.9)}#fvt-mc svg{width:18px;height:18px}#fvt-mc b{font:600 8.5px Poppins,Int,sans-serif;color:#fff;letter-spacing:.04em}
+#fvt-mg{position:fixed;inset:0;z-index:2147481350;display:flex;align-items:center;justify-content:center;background:#0505094d;direction:ltr;font-family:Poppins,Int,Vaz,sans-serif;color:#fff;animation:mgf .2s ease}
+#fvt-mg .w{position:relative;width:min(94vw,600px);max-height:92vh;overflow:auto;padding:14px 16px 16px;border-radius:26px;background:linear-gradient(160deg,#30323cb3,#17181ea8 50%,#0e0f13a3);-webkit-backdrop-filter:blur(5px) saturate(1.2);backdrop-filter:blur(5px) saturate(1.2);border:1px solid #ffffff44;box-shadow:inset 0 1px 0 #ffffff70,0 18px 50px #0008;transform-origin:var(--ox,100%) var(--oy,0%);animation:mgi .28s cubic-bezier(.2,.9,.3,1.2)}
+#fvt-mg.out{animation:mgo .2s ease forwards}#fvt-mg.out .w{animation:mgs .2s ease forwards}
+@keyframes mgf{from{opacity:0}}@keyframes mgi{from{transform:scale(.08);opacity:0}}@keyframes mgo{to{opacity:0}}@keyframes mgs{to{transform:scale(.08);opacity:0}}
+#fvt-mg .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}#fvt-mg .hd b{font:800 15px Poppins,sans-serif}#fvt-mg .hd b span{color:#ffb15c}#fvt-mg .hd em{font:300 12px Poppins,sans-serif;font-style:normal;opacity:.7}
+#fvt-mg .x,#fvt-mg .bk{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;display:inline-flex;align-items:center;justify-content:center;background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff40;color:#fff;font:600 15px Int,sans-serif;cursor:pointer;align-self:center}#fvt-mg .bk{margin-left:0}
+#fvt-mg .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#fvt-mg .i{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:15px;border:0;text-align:left;cursor:pointer;color:#fff;font:400 13px Poppins,Int,sans-serif;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff26;transition:transform .1s}#fvt-mg .i:active{transform:scale(.96)}
+#fvt-mg .i>i{flex:none;width:6px;height:6px;border-radius:50%;background:#ffb15c}#fvt-mg .i span{display:flex;flex-direction:column;line-height:1.25;min-width:0}#fvt-mg .i small{font:400 11px Vaz,Estedad,sans-serif;opacity:.7;direction:rtl}
+#fvt-mg .i .lk{margin-left:auto;opacity:.55;font-size:10px}#fvt-mg .i.on{background:linear-gradient(105deg,#ffc27a,#e98a2e);color:#2a1200;font-weight:600;box-shadow:0 0 14px #ffb15c77}#fvt-mg .i.on>i{background:#2a1200}
+#fvt-mg .b{display:flex;gap:8px;margin-top:10px}#fvt-mg .b button{flex:1;padding:8px 6px;border-radius:13px;border:0;cursor:pointer;color:#fff;font:400 12px Poppins,Int,sans-serif;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff20}
+@media (max-width:560px){#fvt-mg .g{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+const mgFa = () => { try { return (APP().lang && APP().lang()) === 'fa'; } catch (e) { return false; } };
+const mgTop = () => { const t = NAV.st[NAV.st.length - 1]; return t && Object.prototype.hasOwnProperty.call(MGPG, t.id) ? t.id : ''; };
+function mgEl() { let b = document.getElementById('fvt-mc'); if (b) return b; const st = document.createElement('style'); st.textContent = MGCSS; document.head.appendChild(st);
+  b = document.createElement('button'); b.id = 'fvt-mc'; b.hidden = true; b.setAttribute('aria-label', 'Menu · منو'); b.innerHTML = (FVTPLX.G && FVTPLX.G.ham ? FVTPLX.G.ham : '☰') + '<b>MENU</b>'; b.addEventListener('click', mgOpen); document.body.appendChild(b); return b; }
+/* v2.75 (Ali): on every page and every sheet — only the bare main screen keeps its own «Menu» key instead */
+const mgPlain = () => document.body.classList.contains('home') && !document.querySelector('#h-sheet.on,#vz-sh.on') && !NAV.st.some(t => !['plx', 'plxsub'].includes(t.id));
+function mgTick() { const b = mgEl(), iv = document.getElementById('fvtintro'), busy = isRec() || (FVTPLX.isOpen && FVTPLX.isOpen()) || (iv && !iv.classList.contains('off')) || !!document.querySelector('#fvt-mg,#fvt-vid,#fvt-pl,#fvt-lk,#fvt-lp,#fvt-rf,#fvt-mdone'); const on = !busy && !mgPlain(); if (b.hidden === on) b.hidden = !on; b.classList.toggle('lf', !!document.querySelector('#h-sheet.on')); }
+setInterval(mgTick, 400);
+function mgRows(p) { return Array.from(document.querySelectorAll('#h-plx .xpg[data-p="' + p + '"] ' + (p === 'main' ? '.xr.sec' : '[data-h]'))).filter(x => !['plxback', 'plxclose'].includes(x.dataset.h)); }
+function mgHome() { const L = NAV.st.splice(0); if (L.length) { NAV.skip += L.length; try { history.go(-L.length); } catch (e) { NAV.skip = 0; } } L.reverse().forEach(t => { try { t.back(); } catch (e) {} }); try { FVTPLX.close(true); } catch (e) {} try { closeSheet(); } catch (e) {} try { if (!document.body.classList.contains('home') && APP().go) APP().go('home'); } catch (e) {} }
+function mgDo(a, v) { const b = document.createElement('button'); b.dataset.h = a; b.dataset.v = v || ''; try { onClick({ target: b, stopPropagation() {}, preventDefault() {} }); } catch (e) {} }
+/* home: close the page, then open the menu and pick from it exactly as by hand, so the phone's back key walks the same steps */
+function mgRun(a, v, home) { mgShut(); if (!home) return mgDo(a, v); mgHome(); setTimeout(() => { mgDo('menu'); setTimeout(() => mgDo(a, v), 90); }, 120); }
+function mgShut() { const o = document.getElementById('fvt-mg'); if (!o || o.classList.contains('out')) return; o.classList.add('out'); setTimeout(() => o.remove(), 200); }
+function mgOpen(sub) { const fa = mgFa(), SEC = FVTPLX.SEC, cur = MGPG[mgTop()] || (document.body.classList.contains('home') ? secNow() : ''), mc = document.getElementById('fvt-mc'); let o = document.getElementById('fvt-mg'); if (!o) { o = document.createElement('div'); o.id = 'fvt-mg'; document.body.appendChild(o); }
+  const lab = (en, f) => `<span>${esc(en)}${fa && f ? `<small>${esc(f)}</small>` : ''}</span>`; let h = '';
+  if (typeof sub === 'string' && sub) { const s = SEC.find(x => x[0] === sub) || [], rows = mgRows(sub);
+    h = `<div class="hd"><button class="bk" data-m="back">‹</button><b>${esc(s[2] || '')}</b>${fa && s[3] ? `<em>${esc(s[3])}</em>` : ''}<button class="x" data-m="x">✕</button></div><div class="g">` + rows.map((r, i) => { const it = (s[6] || [])[i] || [], en = it[3] || (r.querySelector('b span, b') || r).textContent.trim();
+      return `<button class="i" data-a="${esc(r.dataset.h)}" data-v="${esc(r.dataset.v || '')}"><i></i>${lab(en, it[4])}${r.dataset.h === 'plxlock' ? '<em class="lk">🔒</em>' : ''}</button>`; }).join('') + '</div>'; }
+  else { const rows = mgRows('main');
+    h = `<div class="hd"><b>VOICE GRAPH <span>PLUS</span></b><em>Ali Fazl Alipour</em><button class="x" data-m="x">✕</button></div><div class="g">` + rows.map((r, i) => { const s = SEC.find(x => x[0] === (r.dataset.h === 'plxsub' ? r.dataset.v : '')) || SEC.filter(x => x[0] !== 'set')[i] || [];
+      return `<button class="i${s[0] === cur ? ' on' : ''}" data-a="${esc(r.dataset.h)}" data-v="${esc(r.dataset.v || '')}"><i></i>${lab(s[2] || r.textContent.trim(), s[3])}${r.dataset.h === 'plxlock' ? '<em class="lk">🔒</em>' : ''}</button>`; }).join('') + '</div>'
+      + `<div class="b"><button data-a="plxsub" data-v="set">⚙ ${fa ? 'تنظیمات' : 'Settings'}</button><button data-a="help">? ${fa ? 'راهنما' : 'Help'}</button><button data-a="langset">🌐 ${fa ? 'زبان' : 'Language'}</button><button data-a="signup" data-v="rn">🔄 ${fa ? 'تمدید' : 'Renew'}</button></div>`; }
+  o.className = ''; o.innerHTML = `<div class="w">${h}</div>`;
+  if (mc && !mc.hidden) { const r = mc.getBoundingClientRect(), w = o.querySelector('.w').getBoundingClientRect(); o.style.setProperty('--ox', (r.left + r.width / 2 - w.left) + 'px'); o.style.setProperty('--oy', (r.top + r.height / 2 - w.top) + 'px'); }
+  o.onclick = e => { if (e.target === o) return mgShut(); const m = e.target.closest('[data-m]'); if (m) { if (m.dataset.m === 'back') mgOpen(); else mgShut(); return; } const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
+    if (a === 'plxsub' && v !== 'set') return mgOpen(v); if (a === 'plxsub') return mgRun('plxsub', 'set', true);
+    if (a === 'help') { mgShut(); mgHome(); return setTimeout(() => mgDo('help'), 150); } if (['plxlock', 'plxsoon', 'langset'].includes(a)) return mgRun(a, v, false); mgRun(a, v, true); }; }
 if (window.FVTWAIT) { window.FVTWAIT = false; if (document.body.classList.contains('home')) window.FVTHOME.show(); }
 })();
 
