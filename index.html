@@ -1302,7 +1302,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.87 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.88 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -1629,10 +1629,12 @@ async function sayHi(ms) {
   if (j.code) { const v = await verifyCode(j.code); if (v && v.devOk && v.exp > (LICS.exp || 0)) { await keepLic(j.code); const was = LICS.ok; await checkLicence(); if (!was && LICS.ok) render(); } }
   else if (LICS.v === 3 && (j.state === 'closed' || j.state === 'moved')) { try { localStorage.removeItem('fvt-lic'); localStorage.setItem('fvt-off', j.state); } catch (e) {} devIDB('-', 'lic'); }
 }
+/* v2.88 (Ali «اول باید تو صفحه منو باز شم»): after the lock / sign-in the app lands on the menu, not on the spectrogram */
+function menu0() { try { window.dispatchEvent(new Event('fvt-menu0')); } catch (e) {} }
 function openGate() {
   let name = '', off = ''; try { name = localStorage.getItem('fvt-gname') || ''; off = localStorage.getItem('fvt-off') || ''; } catch (e) {}
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone, why = off || (['expired', 'device', 'clock', 'cancelled'].includes(LICS.why) ? LICS.why : ios ? 'ios' : ''), rest = () => { try { sessionStorage.setItem('fvt-gate', '1'); localStorage.removeItem('fvt-off'); } catch (e) {} };
-  window.FVTGATE.open({ lang: 'fa', /* v2.55 (Ali): the sign-in page is always in Persian */ name, why, check: (n, c) => /^\d{10,}$/.test(n) ? otpLogin(n, c) : login(n, c), done: () => { rest(); go('home'); }, skip: () => { rest(); if (S.view === 'lock') go('home'); }, nocode: () => { window.open(REGURL + '?dev=' + encodeURIComponent(devFmt(DEVID || '')), '_blank'); },
+  window.FVTGATE.open({ lang: 'fa', /* v2.55 (Ali): the sign-in page is always in Persian */ name, why, check: (n, c) => /^\d{10,}$/.test(n) ? otpLogin(n, c) : login(n, c), done: () => { rest(); go('home'); menu0(); }, skip: () => { rest(); if (S.view === 'lock') go('home'); menu0(); }, nocode: () => { window.open(REGURL + '?dev=' + encodeURIComponent(devFmt(DEVID || '')), '_blank'); },
     phone: async ph => { /* v2.54: mobile number → the FVT bot sends a one-time code to the student's Telegram */
       let j = null; try { const r = await fetch(REGAPI + '?a=otp&dev=' + encodeURIComponent(DEVID) + '&phone=' + encodeURIComponent(ph), { cache: 'no-store' }); j = await r.json(); } catch (e) { return { msg: t('اتصال برقرار نشد. VPN را روشن کن و دوباره «تأیید» را بزن.', 'No connection. Turn on a VPN and tap Confirm again.') }; }
       if (j && j.ok) return { ok: 1, mask: j.mask || '' };
@@ -1688,7 +1690,7 @@ R.lock = () => {
 };
 const REGAPI = 'https://fullvocaltechnique.com/register/api.php', REGURL = 'https://fullvocaltechnique.com/register/';
 let DPT = null;
-async function devTry(code) { const v = await verifyCode(code); if (!v || !v.devOk || v.off) return false; await keepLic(v.code || code); await checkLicence(); if (LICS.ok) { try { localStorage.setItem('fvt-intro', '1'); } catch (e) {} go('home'); return true; } return false; }
+async function devTry(code) { const v = await verifyCode(code); if (!v || !v.devOk || v.off) return false; await keepLic(v.code || code); await checkLicence(); if (LICS.ok) { try { localStorage.setItem('fvt-intro', '1'); } catch (e) {} go('home'); menu0(); return true; } return false; }
 /* v2.70 (Ali 2026-12-21): after buying from the app, the app opens by itself once the coach approves.
    It asks with the purchase's own secret token (kept by the sign-up page on this phone) and the code it gets only works on this device. No token here → the usual phone sign-in. */
 let PPT = 0;
@@ -4275,7 +4277,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.87 · 2026-12-22</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.88 · 2026-12-22</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -6183,6 +6185,7 @@ function navBack() { if (NAV.st.length) history.back(); }
 function navDrop(id) { let n = 0; if (id === '*') n = NAV.st.length; else { const i = NAV.st.map(x => x.id).lastIndexOf(id); if (i >= 0) n = NAV.st.length - i; } if (!n) return; NAV.st.length -= n; NAV.skip += n; try { history.go(-n); } catch (e) { NAV.skip = 0; } }
 addEventListener('popstate', () => { if (NAV.skip > 0) { NAV.skip--; if (!NAV.skip && NAV.pend) { const k = NAV.pend; NAV.pend = 0; for (let i = 0; i < k; i++) try { history.pushState({ fvt: NAV.st.length }, ''); } catch (e) {} } return; } const t = NAV.st.pop(); if (t) try { t.back(); } catch (e) {} });
 const navMenu = sub => { try { FVTPLX.open(secNow(), coachHere(), staffHere()); if (sub) FVTPLX.sub(sub); } catch (e) {} };
+window.addEventListener('fvt-menu0', () => [150, 700].forEach(t => setTimeout(() => { try { if (!FVTPLX.isOpen() && !document.body.classList.contains('vzon') && !document.getElementById('fvtgate')) navMenu(); } catch (e) {} }, t)));
 /* ---------- v2.47 the metronome page learns rhythm: one cell per beat, drawn on one line, played with a second sound; gap bars ---------- */
 function tmRStrip() { const q = tmP(), cv = $('#tm-rc'); if (!cv) return; const ts = TMS[q.ts]; if (ts[1] !== 4) return; const n = ts[0]; if (!q.rc || q.rc.length !== n) q.rc = Array(n).fill('q');
   const d = window.devicePixelRatio || 1, W = cv.clientWidth, Hh = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, Hh); g.direction = 'ltr';
