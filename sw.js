@@ -1,10 +1,12 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.81';
+const CACHE = 'fvt-voxview-v4.82';
+/* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
+const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
-  const ks = await caches.keys(), old = ks.filter(k => k !== CACHE); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
+  const ks = await caches.keys(), old = ks.filter(k => k !== CACHE && !k.startsWith(HEAVY)); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
   if (old.length) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => { try { c.navigate(c.url); } catch (x) {} }); }
 })()); });
 /* 'no-cache' = a small conditional request (ETag): if nothing changed the site answers "304, same file" and nothing big is downloaded */
@@ -16,6 +18,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   const base = new URL('./', self.registration.scope).pathname, rel = u.pathname.slice(base.length);
   if (!u.pathname.startsWith(base) || rel.includes('/')) return; /* a sub-folder = another app (VoiceGraph): not ours */
+  if (HEAVYF.test(rel)) { e.respondWith(caches.open(HEAVY).then(async c => { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; const n = await fetch(r); if (n.ok) c.put(r, n.clone()); return n; })); return; }
   if (isPage(r, u)) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE), home = new URL('./', self.registration.scope).pathname, isHome = u.pathname === home || u.pathname === home + 'index.html', saved = (await c.match(r, { ignoreSearch: true })) || (isHome ? await c.match('./index.html') : undefined);
