@@ -1302,7 +1302,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.86 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v2.87 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -3020,6 +3020,16 @@ let lastT = 0;
 const RATE = 60; // history slots per second
 const NWIN = () => clamp(Math.round((P.win || 15) * RATE), 10 * RATE, 30 * RATE); /* window length in slots (Ali 2026-12-09, row 3) */
 const nVis = () => Math.min(H.fill || 0, NWIN());
+/* v2.87 (Ali «این خط سفید… اینجوری میشکنه»): in vibrato the tracker sometimes grabs the 2nd harmonic (an octave up) or half the pitch for a moment;
+   a short run (< 0.25 s) that sits an octave away from the line is put back on the fundamental. A real octave leap lasts longer and is kept. Display only. */
+function histOct() { const N_ = H.hist.length, NV = nVis(), key = H.hpos + '|' + NV + '|' + (H.fill || 0) + '|' + (H.hver || 0); if (H.octK === key && H.octH === H.hist && H.octA) return H.octA;
+  const A = H.octA && H.octA.length === N_ ? H.octA : new Float32Array(N_), K = Math.round(0.25 * RATE), idx = a => (H.hpos - 1 - a + 2 * N_) % N_, oct = (v, r) => { const d = v - r; return Math.abs(d - 12) < 1.7 ? 12 : Math.abs(d + 12) < 1.7 ? -12 : 0; };
+  let ref = NaN, gap = 0;
+  for (let a = NV - 1; a >= 0; a--) { const i = idx(a), v = H.hist[i]; A[i] = v; if (!Number.isFinite(v)) { if (++gap > 8) ref = NaN; continue; } gap = 0;
+    const o = Number.isFinite(ref) ? oct(v, ref) : 0; if (!o) { ref = v; continue; }
+    let n = 0; for (let b = a; b >= 0 && n <= K; b--) { const w = H.hist[idx(b)]; if (!Number.isFinite(w) || oct(w, ref) !== o) break; n++; }
+    if (n > K) { ref = v; continue; } A[i] = v - o; }
+  H.octK = key; H.octH = H.hist; return H.octA = A; }
 const ageX = (a, W) => (nVis() - 1 - a + 0.5) / NWIN() * W; /* age 0 = newest; fills left→right, then the image scrolls left (row 1) */
 function clearLive() { H.hist.fill(NaN); H.amp.fill(-90); H.lvl.fill(NaN); H.wmin.fill(0); H.wmax.fill(0); H.fill = 0; H.lastLive = false; const sc = $('#h-spec'); if (sc && sc.width) { const g = sc.getContext('2d'); g.fillStyle = '#05050A'; g.fillRect(0, 0, sc.width, sc.height); } }
 function loop(ts) {
@@ -3538,8 +3548,8 @@ function drawPitch() {
   if (Number.isFinite(cur)) { g.fillStyle = 'rgba(79,184,245,.10)'; g.fillRect(0, Y(Math.round(cur)) - HH / rows / 2, W, HH / rows); }
   const sweep = (arr, yf, jump) => { g.beginPath(); let pen = false, prev = NaN; for (let a = NV - 1; a >= 0; a--) { const i = (H.hpos - 1 - a + 2 * N) % N, v = arr[i]; if (!Number.isFinite(v) || (jump && Number.isFinite(prev) && Math.abs(v - prev) > jump)) { pen = false; prev = v; if (!Number.isFinite(v)) continue; } const x = X(a), y = yf(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; prev = v; } g.stroke(); };
   /* v2.48 (Ali 2026-12-19): the pitch line glows like a neon tube — a soft wide halo, then a bright core (his "animation" sample) */
-  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,138,43,.30)'; g.lineWidth = 5 * d; g.shadowColor = '#FF8A2B'; g.shadowBlur = 10 * d; sweep(H.hist, Y, 5);
-  g.strokeStyle = '#FFA24D'; g.lineWidth = 1.8 * d; g.shadowBlur = 5 * d; sweep(H.hist, Y, 5); g.shadowBlur = 0;
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,138,43,.30)'; g.lineWidth = 5 * d; g.shadowColor = '#FF8A2B'; g.shadowBlur = 10 * d; const OH = histOct(); sweep(OH, Y, 5);
+  g.strokeStyle = '#FFA24D'; g.lineWidth = 1.8 * d; g.shadowBlur = 5 * d; sweep(OH, Y, 5); g.shadowBlur = 0;
   if (PFIX()) { g.fillStyle = '#FFA24D'; for (let a = NV - 1; a >= 0; a--) { const v = H.hist[(H.hpos - 1 - a + 2 * N) % N]; if (Number.isFinite(v)) g.fillRect(X(a) - d, Y(v) - 1.5 * d, 2.5 * d, 3 * d); } } /* Voiceprint draws pitch as dots: short sounds stay visible */
   if (P.lvl !== false) { // loudness (dB) line, own scale on the left: -60..0 dB (fixed Voiceprint axis: shared SPL scale)
     const fx = PFIX(), Yd = fx ? v => Y(splM(v)) : v => HH - 8 * d - clamp((v + 60) / 60, 0, 1) * (HH - 16 * d);
@@ -3608,7 +3618,7 @@ function drawSpecOv() {
   { const NV = nVis(), step = W / NWIN(), xs = a => ageX(a, W);
     if (P.grid) { const pxs = step * RATE; for (let k = 1; k * pxs < W; k++) { const x = k * pxs; g.fillStyle = k % 5 ? 'rgba(234,242,250,.10)' : 'rgba(234,242,250,.35)'; g.fillRect(x, 0, Math.max(1, d), HH); if (k % 5 === 0) txt(g, k + ' s', x + 3 * d, HH - 6 * d, '#AEB7CA', 9 * d); } }
     if (P.ov) { g.strokeStyle = '#ffffffdd'; g.lineWidth = 2 * d; g.shadowColor = '#4FB8F5'; g.shadowBlur = 8 * d; g.beginPath(); let pen = false, px = -1;
-      for (let a = NV - 1; a >= 0; a--) { const v = H.hist[(H.hpos - 1 - a + 2 * N) % N], x = xs(a); if (!Number.isFinite(v)) { pen = false; continue; } const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
+      const OA = histOct(); let pv = NaN; for (let a = NV - 1; a >= 0; a--) { const v = OA[(H.hpos - 1 - a + 2 * N) % N], x = xs(a); if (!Number.isFinite(v)) { pen = false; pv = NaN; continue; } if (Number.isFinite(pv) && Math.abs(v - pv) > 5) pen = false; pv = v; const y = HH - m2hz(v) / FMAX * HH; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke(); g.shadowBlur = 0; }
     if (H.eng) { g.fillStyle = 'rgba(234,242,250,.35)'; g.fillRect(xs(0) + step / 2, 0, Math.max(1, d), HH); } }
   const f0 = H.m.f0; if (f0 && H.eng) { const y = clamp(HH - f0 / FMAX * HH, 12 * d, HH - 12 * d), lbl = D.note(f0).name; g.font = '700 ' + 13 * d + 'px Mono, monospace'; const tw = g.measureText(lbl).width + 12 * d, cx = ageX(0, W) + W / NWIN() / 2, lx = clamp(cx + 8 * d, 4 * d, W - tw - 4 * d); g.fillStyle = '#4FB8F5'; g.shadowColor = '#4FB8F5'; g.shadowBlur = 10 * d; g.beginPath(); g.roundRect ? g.roundRect(lx, y - 10 * d, tw, 20 * d, 6 * d) : g.rect(lx, y - 10 * d, tw, 20 * d); g.fill(); g.shadowBlur = 0; g.fillStyle = '#05050A'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(lbl, lx + tw - 6 * d, y + d); g.textBaseline = 'alphabetic'; }
 }
@@ -4265,7 +4275,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.86 · 2026-12-22</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v2.87 · 2026-12-22</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
