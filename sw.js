@@ -1,8 +1,8 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.91';
+const CACHE = 'fvt-voxview-v4.92';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
-const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
+const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(bin|jpg)|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
