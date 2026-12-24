@@ -1315,7 +1315,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.02 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.03 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -4292,7 +4292,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.02 · 2026-12-24</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.03 · 2026-12-24</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4570,7 +4570,7 @@ function ibxRead() { try { return JSON.parse(localStorage.getItem('fvt-ibx-seen'
 function ibxNew() { const r = ibxRead(); return IBX.items.filter(x => !x.seen && !r.includes(x.id)); }
 async function ibxCheck() {
   if (IBX.busy || document.hidden) return; const dev = (APP().dev && APP().dev()) || ''; if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(dev)) return;
-  IBX.busy = true; try { const j = await ibxPost('inbox', { dev }); if (j && j.ok && Array.isArray(j.items)) { IBX.items = j.items; IBX.lastOk = Date.now(); ibxTag(); } } catch (e) {} IBX.busy = false;
+  IBX.busy = true; try { const j = await ibxPost('inbox', { dev }); if (j && j.ok && Array.isArray(j.items)) { IBX.items = j.items; IBX.tg = !!j.tg; IBX.lastOk = Date.now(); ibxTag(); } } catch (e) {} IBX.busy = false;
 }
 function ibxTag() {
   const n = ibxNew().length;
@@ -4586,11 +4586,15 @@ function ibxOpen(all) {
   const one = x => `<div class="ibx-it">${x.q ? `<div class="ibx-q">${T('در پاسخ به', 'Reply to')}: ${esc(x.q)}</div>` : ''}<div class="ibx-m">${esc(x.text || '').replace(/\n/g, '<br>')}${x.extra && IBXX[x.extra] ? `<div class="ibx-x">${T(IBXX[x.extra][0], IBXX[x.extra][1])}</div>` : ''}</div><div class="ibx-d">${ibxFmt(x.t)}</div></div>`;
   const d = document.createElement('div'); d.id = 'ibx-pn'; d.setAttribute('dir', T('rtl', 'ltr'));
   d.innerHTML = `<div class="ibx-hd"><div class="ibx-av">FVT</div><div><b>${T('پاسخ مربی', 'Coach reply')}</b><span>${T('علی فضل‌علی‌پور', 'Ali Fazl Alipour')}</span></div></div><div class="ibx-ls">${list.map(one).join('')}</div>
-<div class="ibx-bt"><button class="p" data-h="ibxrec">🎙 ${T('ضبط و ارسال پاسخ', 'Record and reply')}</button><button data-h="ibxcls">${T('بستن', 'Close')}</button></div>${!all && IBX.items.length > fresh.length ? `<button class="ibx-all" data-h="ibxall">${T('پیام‌های قبلی مربی', 'Earlier coach messages')}</button>` : ''}`;
+${ibxTgBtn(list)}<div class="ibx-bt"><button class="p" data-h="ibxrec">🎙 ${T('ضبط و ارسال پاسخ', 'Record and reply')}</button><button data-h="ibxcls">${T('بستن', 'Close')}</button></div>${!all && IBX.items.length > fresh.length ? `<button class="ibx-all" data-h="ibxall">${T('پیام‌های قبلی مربی', 'Earlier coach messages')}</button>` : ''}`;
   (($('#h-sheet') && $('#h-sheet').parentNode) || document.body).appendChild(d);
   if (fresh.length) { const r = ibxRead(); fresh.forEach(x => { if (!r.includes(x.id)) r.push(x.id); }); try { localStorage.setItem('fvt-ibx-seen', JSON.stringify(r.slice(-60))); } catch (e) {}
     ibxTag(); ibxPost('seen', { dev: (APP().dev && APP().dev()) || '', ids: fresh.map(x => x.id), name: coachName() }).catch(() => {}); }
 }
+function ibxTgBtn(list) { /* v3.03: voice or image replies → one tap opens the bot; after Start the bot sends every earlier reply (voice too) */
+  if (IBX.tg) return ''; const dev = (APP().dev && APP().dev()) || ''; if (!dev) return ''; const ex = list.find(x => x.extra), v = ex && ex.extra === 'voice';
+  const lab = ex ? (v ? T('✈️ شنیدن ویس مربی در تلگرام', '✈️ Hear the coach’s voice message on Telegram') : T('✈️ دیدن فایل مربی در تلگرام', '✈️ See the coach’s file on Telegram')) : T('✈️ دریافت پاسخ‌های مربی در تلگرام', '✈️ Get the coach’s replies on Telegram');
+  return `<a class="ibx-tg${ex ? ' hot' : ''}" href="https://t.me/${COACH_BOT_TG}?start=${encodeURIComponent(dev)}" target="_blank" rel="noopener">${lab}</a><div class="ibx-tgn">${T('تلگرام باز می‌شود؛ فقط Start را بزنید. همهٔ پاسخ‌های مربی (با ویس‌ها) همان‌جا می‌آید.', 'Telegram opens; just tap Start. All the coach’s replies (voice included) arrive there.')}</div>`; }
 function ibxClose() { const d = document.getElementById('ibx-pn'); if (d) d.remove(); }
 (() => { const c = document.createElement('style'); c.textContent = `
 .ibx-on{position:relative}.ibx-tag{position:absolute;left:50%;top:3px;transform:translateX(-50%);background:#FF9F1C;color:#141414;font:700 11px Vaz,Int,sans-serif;border-radius:10px;padding:2px 8px;white-space:nowrap;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;animation:ibxp 1.6s ease-in-out infinite}
@@ -4605,6 +4609,8 @@ function ibxClose() { const d = document.getElementById('ibx-pn'); if (d) d.remo
 #ibx-pn .ibx-bt{display:flex;gap:8px;margin-top:12px}#ibx-pn .ibx-bt button{flex:1;padding:9px;border-radius:10px;font:inherit;font-size:13px;color:#EAF2FA;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer}
 #ibx-pn .ibx-bt .p{background:rgba(42,171,238,.22);border-color:rgba(42,171,238,.6)}
 #h-sheet .ibx-old{margin-inline-start:auto;background:rgba(42,171,238,.14);border:1px solid rgba(42,171,238,.5);color:#cfeeff;border-radius:999px;padding:3px 10px;font:600 12px Vaz,Int,sans-serif;cursor:pointer}
+#ibx-pn .ibx-tg{display:block;margin-top:12px;text-align:center;text-decoration:none;padding:9px;border-radius:10px;font-size:13px;color:#EAF2FA;background:rgba(42,171,238,.10);border:1px solid rgba(42,171,238,.35)}#ibx-pn .ibx-tg.hot{background:rgba(42,171,238,.28);border-color:#2AABEE;font-weight:700}
+#ibx-pn .ibx-tgn{font-size:11px;color:#9FB3C8;text-align:center;margin-top:4px}
 #ibx-pn .ibx-all{margin-top:8px;background:none;border:0;color:#9fdcff;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}`; document.head.appendChild(c); })();
 setTimeout(ibxCheck, 2500); setInterval(ibxCheck, 240000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - IBX.lastOk > 60000) ibxCheck(); });
 
@@ -5007,7 +5013,7 @@ function plansShow() {
     return `<div class="p ${hot || own ? 'hot' : ''} ${soon ? 'soon' : ''}">${own ? `<div class="tag f">✓ ${en ? 'YOUR PLAN' : 'پلن شما'}</div>` : soon ? '<div class="tag">SOON</div>' : upg ? `<div class="tag g">${en ? 'UPGRADE' : 'ارتقا'}</div>` : hot ? '<div class="tag g">BEST</div>' : ''}<h3>${nm[0]}</h3><div class="sb fa">${nm[1]}</div><div class="pr">${money((D.price || {})[k])} <small>toman / month<span class="fa"> · تومان در ماه</span></small></div><ul>${rows.map(r => li(r, (D.open[r[0]] || []).includes(k))).join('')}</ul></div>`; };
   let o = document.getElementById('fvt-pl'); if (!o) { o = document.createElement('div'); o.id = 'fvt-pl'; document.body.appendChild(o); }
   o.className = (first ? 'first' : '') + (en ? ' en' : ''); if (!first) navPush('pl', () => { const x = document.getElementById('fvt-pl'); if (x) x.remove(); });
-  o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN <span style="font:600 10px/1 Int,monospace;opacity:.55;letter-spacing:.5px;margin-left:6px">v3.02</span></div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
+  o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN <span style="font:600 10px/1 Int,monospace;opacity:.55;letter-spacing:.5px;margin-left:6px">v3.03</span></div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
 <div class="cs"><div class="p vid"><div class="tag f">FREE</div><h3>Voice ID</h3><div class="sb fa">شناسنامهٔ صدا</div><div class="pr">Free <small>· 60 s · 3 tries<span class="fa"> · رایگان، ۳ بار</span></small></div>
 <ul><li><i>✓</i><div>Voice type<span class="fa"> · نوع صدا</span></div></li><li><i>✓</i><div>Range &amp; median note<span class="fa"> · وسعت صدا</span></div></li><li><i>✓</i><div>CPP · HNR · Jitter</div></li><li><i>✓</i><div>Shimmer · Ring · Vibrato</div></li><li><i>✓</i><div>Sent to the FVT team<span class="fa"> · برای تیم FVT</span></div></li></ul>
 <div style="font:500 10.5px Int,Vaz;opacity:.7;margin-bottom:6px">Full Voice ID with coach · ${money(D.test)}<span class="fa"> تومان</span></div></div>
@@ -6578,7 +6584,20 @@ function mgDo(a, v) { const b = document.createElement('button'); b.dataset.h = 
 
 /* ---------- v3.00 (Ali 2026-12-24) Compare key: target picture (plexi window, drag/resize/opacity, overlay on the spectrogram) + target sound · FVT. ZERO POINT ---------- */
 const REFV = { on: [['glottal', 'گلوتال', 'Glottal'], ['asp_ab', 'هوادار ناگهانی', 'Aspirate – abrupt'], ['asp_gr', 'هوادار تدریجی', 'Aspirate – gradual'], ['smooth', 'نرم', 'Smooth']] };
-const RS = { m: 'on', k: 3, op: 0.85, gop: 0.7 }; try { Object.assign(RS, JSON.parse(localStorage.getItem('fvt-ref') || '{}')); } catch (e) {}
+/* v3.03 (Ali 2026-12-24 «نسخه‌های تصویری رو تکمیل کنیم»): the target picture for every figure of the sound library, same window, same overlay modes */
+const RB = { f0: .21, tilt: 6, noise: 0, jit: 0, Fs: 1, ring: 0, nas: 0, sub: 0, glide: 0 }, RP = o => Object.assign({}, RB, o);
+const FIGT = [
+  { k: 'ZERO POINT', fa: 'شروع و پایان صدا', en: 'Onset · offset', zp: 1 },
+  { k: 'SECOND GATE', fa: 'دریچهٔ دوم · تارهای کاذب', en: 'Second gate · false folds', d: 0, v: [['رترکت', 'Retract', RP({ noise: .04 })], ['میانه', 'Mid', RP({ noise: .18, jit: .15 })], ['کانستریکت', 'Constrict', RP({ noise: .5, jit: .8, sub: .5, tilt: 5 })]] },
+  { k: 'EDGES', fa: 'لبه‌های تارها', en: 'Fold edges', d: 1, v: [['شل', 'Slack', RP({ tilt: 11, noise: .2 })], ['ضخیم', 'Thick', RP({ tilt: 3.5, noise: .05 })], ['نازک', 'Thin', RP({ tilt: 8, noise: .06 })], ['سفت', 'Stiff', RP({ tilt: 10, noise: .35, f0: .3 })]] },
+  { k: 'THYROID', fa: 'مکانیک تیروئید', en: 'Thyroid mechanics', d: 0, v: [['عمودی', 'Vertical', RP({ tilt: 4.5 })], ['تیلت', 'Tilt', RP({ tilt: 8, f0: .3, glide: .02 })]] },
+  { k: 'HOURGLASS', fa: 'قیف حنجره · AES', en: 'Laryngeal funnel · AES', d: 0, v: [['باز', 'Open', RP({})], ['تنگ', 'Narrow', RP({ ring: 1, tilt: 5 })]] },
+  { k: 'LARYNX HEIGHT', fa: 'ارتفاع حنجره', en: 'Larynx height', d: 1, v: [['بالا', 'High', RP({ Fs: 1.25, tilt: 5 })], ['میانه', 'Mid', RP({})], ['پایین', 'Low', RP({ Fs: .78, tilt: 7 })]] },
+  { k: 'VELUM', fa: 'کام نرم', en: 'Velum', d: 2, v: [['پایین · خیشومی', 'Low · nasal', RP({ nas: 1 })], ['میانه', 'Mid', RP({ nas: .45 })], ['بالا · دهانی', 'High · oral', RP({})]] }];
+const RS = { m: 'on', k: 3, op: 0.85, gop: 0.7, f: 0, fv: {} }; try { Object.assign(RS, JSON.parse(localStorage.getItem('fvt-ref') || '{}')); } catch (e) {}
+const refFig = () => FIGT[Math.max(0, Math.min(FIGT.length - 1, RS.f | 0))];
+const refVi = () => { const F = refFig(); if (F.zp) return RS.k; const i = (RS.fv || {})[F.k]; return i == null || i >= F.v.length ? F.d : i; };
+function refCur() { const F = refFig(); return F.zp ? { k: REFV.on[RS.k][0], m: RS.m, p: RB } : { k: 'smooth', m: 'on', p: F.v[refVi()][2] }; }
 const refSave = () => { try { localStorage.setItem('fvt-ref', JSON.stringify(RS)); } catch (e) {} };
 function refCss() { if (document.getElementById('ref-css')) return; const c = document.createElement('style'); c.id = 'ref-css'; c.textContent = `
 .rfg{background:linear-gradient(160deg,#ffffff1c,#ffffff06 40%,#0b0d1255);border:1px solid #ffffff4d;box-shadow:inset 0 1px 0 #ffffff55,0 10px 30px #0007;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:14px;color:#EDEFF3;font:13px/1.6 Vaz,Int,sans-serif;direction:rtl}
@@ -6587,6 +6606,7 @@ function refCss() { if (document.getElementById('ref-css')) return; const c = do
 .rfw .hd{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:move;border-bottom:1px solid #ffffff2e;user-select:none;touch-action:none}.rfw .hd b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rfb{font:inherit;font-size:12px;color:#fff;background:#ffffff14;border:1px solid #ffffff38;border-radius:8px;padding:2px 8px;cursor:pointer}.rfb.on{background:#2F7BF655;border-color:#2F7BF6}
 .rfc{display:flex;gap:4px;padding:6px 8px}.rfc button{flex:1;font:inherit;font-size:12px;color:#E8ECF2;background:#ffffff10;border:1px solid #ffffff30;border-radius:8px;padding:3px 2px;cursor:pointer;white-space:nowrap}.rfc button.on{background:#FFB34733;border-color:#FFB347;color:#FFD9A0}
+.rff{overflow-x:auto;scrollbar-width:none;direction:ltr}.rff::-webkit-scrollbar{display:none}.rff button{flex:none;font:600 11px Int,sans-serif;letter-spacing:.02em;padding:3px 8px}.rff button.on{background:#2F7BF655;border-color:#2F7BF6;color:#DCEBFF}
 .rfw .cv{flex:1;position:relative;margin:0 8px;min-height:90px}.rfw .cv canvas{position:absolute;inset:0;width:100%;height:100%}
 .rft{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px}.rft input{flex:1;accent-color:#FFB347}
 .rfz{position:absolute;left:-2px;bottom:-2px;width:22px;height:22px;cursor:nesw-resize;border-left:3px solid #FFB347;border-bottom:3px solid #FFB347;border-radius:0 0 0 14px;touch-action:none}
@@ -6594,7 +6614,7 @@ function refCss() { if (document.getElementById('ref-css')) return; const c = do
 .rfs{position:fixed;z-index:2147481000;padding:10px 12px;min-width:250px}.rfs input{flex:1;accent-color:#5EE6D0}`; document.head.appendChild(c); }
 const refClose = () => { ['rfm', 'rfw', 'rfo', 'rfob', 'rfs'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); H.refRaf && cancelAnimationFrame(H.refRaf); H.refRaf = 0; };
 function refMenu(anchor) { refCss(); const old = document.getElementById('rfm'); if (old) { old.remove(); return; } const m = document.createElement('div'); m.id = 'rfm'; m.className = 'rfm rfg';
-  m.innerHTML = `<button data-r="coach">${T('مقایسه با نمونهٔ مربی', 'Compare with the coach sample')}</button><button data-r="pic">${T('تصویر هدف · ZERO POINT', 'Target picture · ZERO POINT')}</button><button data-r="snd">${T('صدای هدف · ZERO POINT', 'Target sound · ZERO POINT')}</button>`;
+  m.innerHTML = `<button data-r="coach">${T('مقایسه با نمونهٔ مربی', 'Compare with the coach sample')}</button><button data-r="pic">${T('تصویر هدف', 'Target picture')}</button><button data-r="snd">${T('صدای هدف · ZERO POINT', 'Target sound · ZERO POINT')}</button>`;
   document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(innerWidth - m.offsetWidth - 6, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = Math.max(6, r.top - m.offsetHeight - 8) + 'px';
   m.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; m.remove(); if (k === 'coach') { H.refGo = true; mgDo('view', 'cmp'); } else if (k === 'pic') refWin(); else refSnd(); });
   setTimeout(() => document.addEventListener('pointerdown', function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', f, true); } }, true), 0); }
@@ -6608,24 +6628,36 @@ function refSeg(k, m, t) { /* t in seconds from the start of the target; voicing
     return { v: Math.max(0, v), n, c, F: RVOW[j][2], j }; }
   return { v: 0, n: 0, c: 0, F: RVOW[1][2], j: -1 }; }
 /* paint the target into a canvas: x = seconds × pxs from x0; frequency scale = the app's (0…FMAX) */
-function refPaint(g, x0, pxs, H2, top, ghost, d) { const k = REFV.on[RS.k][0], col = ghost ? '255,179,71' : '120,190,255', fy = f => H2 - (f / (FMAX / 1000)) * (H2 - top), st = Math.max(1, Math.round(d)); let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-  const W = Math.round(RDUR * pxs); for (let i = 0; i < W; i += 2 * st) { const t = i / pxs, e = refSeg(k, RS.m, t), x = x0 + i;
-    if (e.v > .01) for (let h = 1; h <= 30; h++) { const f = .21 * h; if (f > FMAX / 1000 - .1) break; let db = -6 * Math.log2(h); e.F.forEach((F, q) => { db += 11 * Math.exp(-Math.pow((f - F) / (.11 + .06 * q), 2)); }); const a = Math.max(0, Math.min(1, Math.pow(Math.max(0, (db + 30) / 42), 1.5))) * e.v; if (a < .02) continue; g.fillStyle = `rgba(${col},${(a * .95).toFixed(3)})`; g.fillRect(x, fy(f) - 1.5 * st, 2 * st, 3 * st); }
-    if (e.n > .01) for (let q = 0; q < 14; q++) { g.fillStyle = `rgba(${ghost ? '255,210,150' : '190,195,210'},${(e.n * .4 * rnd()).toFixed(3)})`; g.fillRect(x, top + rnd() * (H2 - top), 2 * st, 2 * st); }
+function refPaint(g, x0, pxs, H2, top, ghost, d) { const C = refCur(), k = C.k, p = C.p, col = ghost ? '255,179,71' : '120,190,255', fy = f => H2 - (f / (FMAX / 1000)) * (H2 - top), st = Math.max(1, Math.round(d)); let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const W = Math.round(RDUR * pxs), KH = FMAX / 1000 - .1;
+  if (p.ring) { g.fillStyle = ghost ? 'rgba(255,179,71,.05)' : 'rgba(255,179,71,.07)'; g.fillRect(x0, fy(4), W, fy(2) - fy(4)); }
+  for (let i = 0; i < W; i += 2 * st) { const t = i / pxs, e = refSeg(k, C.m, t), x = x0 + i, f0 = p.f0 * (1 + p.glide * Math.sin(t * 6)) * (1 + p.jit * .03 * (rnd() * 2 - 1));
+    if (e.v > .01) for (let h = 1; h <= 40; h++) { const f = f0 * h; if (f > KH) break; let db = -p.tilt * Math.log2(h);
+      e.F.forEach((F, q) => { db += 11 * Math.exp(-Math.pow((f - F * p.Fs) / (.11 + .06 * q), 2)); });
+      if (p.ring) db += 16 * p.ring * Math.exp(-Math.pow((f - 3.0) / .45, 2));
+      if (p.nas) db += 14 * p.nas * Math.exp(-Math.pow((f - .25) / .09, 2)) - 30 * p.nas * Math.exp(-Math.pow((f - 1.0) / .3, 2));
+      const a = Math.max(0, Math.min(1, Math.pow(Math.max(0, (db + 30) / 42), 1.5))) * e.v; if (a < .02) continue;
+      const y = fy(f) + p.jit * 2.5 * st * (rnd() * 2 - 1); g.fillStyle = `rgba(${col},${(a * .95).toFixed(3)})`; g.fillRect(x, y - 2 * st, 2 * st, 3 * st);
+      if (p.sub && h < 12) { g.fillStyle = `rgba(${col},${(a * .35 * p.sub).toFixed(3)})`; g.fillRect(x, fy(f + f0 / 2) - st, 2 * st, 2 * st); } }
+    const nn = Math.max(e.n, e.v * p.noise); if (nn > .01) for (let q = 0; q < Math.round(14 + 16 * nn); q++) { g.fillStyle = `rgba(${ghost ? '255,210,150' : '190,195,210'},${(nn * .4 * rnd()).toFixed(3)})`; g.fillRect(x, top + rnd() * (H2 - top), 2 * st, 2 * st); }
     if (e.c > .05) { g.fillStyle = `rgba(255,255,255,${Math.min(1, e.c)})`; g.fillRect(x - st, top, 3 * st, H2 - top); } }
   g.font = `600 ${Math.round(13 * st)}px Vaz,Int,sans-serif`; g.textAlign = 'center'; g.fillStyle = ghost ? '#FFD9A0' : '#CFE6FF'; RVOW.forEach((v, j) => g.fillText(v[1], x0 + (RLEAD + j * (RVL + RGAP) + RVL / 2) * pxs, top + 16 * st)); }
 function refDraw(cv, ghost) { const d = Math.min(2, devicePixelRatio || 1), W = cv.width = Math.max(10, Math.round(cv.clientWidth * d)), H2 = cv.height = Math.max(10, Math.round(cv.clientHeight * d)), g = cv.getContext('2d'); g.clearRect(0, 0, W, H2);
   const top = H2 * .16; g.fillStyle = '#00000030'; g.fillRect(0, 0, W, H2); g.strokeStyle = '#ffffff1e'; for (let q = 1; q < FMAX / 1000; q++) { const y = H2 - (q / (FMAX / 1000)) * (H2 - top); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   const pxs = W / RDUR; refPaint(g, 0, pxs, H2, top, false, d);
-  const k = REFV.on[RS.k][0], mid = H2 * .08; g.strokeStyle = '#9FD0FF'; g.lineWidth = 1.2 * d; g.beginPath(); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < W; i += d) { const e = refSeg(k, RS.m, i / pxs), y = mid - (e.v * H2 * .055 * Math.sin(i * .9 / d) + e.n * H2 * .03 * (rnd() * 2 - 1) + e.c * H2 * .07 * (rnd() * 2 - 1)); i ? g.lineTo(i, y) : g.moveTo(i, y); } g.stroke(); }
-function refChips() { return `<div class="rfc">${[['on', T('شروع', 'Onset')], ['off', T('پایان', 'Offset')]].map(([m, l]) => `<button data-m="${m}" class="${RS.m === m ? 'on' : ''}">${l}</button>`).join('')}</div><div class="rfc">${REFV.on.map((x, i) => `<button data-k="${i}" class="${RS.k === i ? 'on' : ''}">${T(x[1], x[2])}</button>`).join('')}</div>`; }
-function refTitle() { return 'ZERO POINT · ' + (RS.m === 'on' ? T('شروع', 'Onset') : T('پایان', 'Offset')) + ' · ' + T(REFV.on[RS.k][1], REFV.on[RS.k][2]); }
+  const k = refCur().k, rm = refCur().m, mid = H2 * .08; g.strokeStyle = '#9FD0FF'; g.lineWidth = 1.2 * d; g.beginPath(); let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < W; i += d) { const e = refSeg(k, rm, i / pxs), y = mid - (e.v * H2 * .055 * Math.sin(i * .9 / d) + e.n * H2 * .03 * (rnd() * 2 - 1) + e.c * H2 * .07 * (rnd() * 2 - 1)); i ? g.lineTo(i, y) : g.moveTo(i, y); } g.stroke(); }
+function refChips(zpOnly) { const F = refFig(), vi = refVi();
+  const zp = `<div class="rfc">${[['on', T('شروع', 'Onset')], ['off', T('پایان', 'Offset')]].map(([m, l]) => `<button data-m="${m}" class="${RS.m === m ? 'on' : ''}">${l}</button>`).join('')}</div><div class="rfc">${REFV.on.map((x, i) => `<button data-k="${i}" class="${RS.k === i ? 'on' : ''}">${T(x[1], x[2])}</button>`).join('')}</div>`;
+  if (zpOnly) return zp;
+  const figs = `<div class="rfc rff">${FIGT.map((x, i) => `<button data-f="${i}" class="${RS.f === i ? 'on' : ''}">${x.k}</button>`).join('')}</div>`;
+  return figs + (F.zp ? zp : `<div class="rfc">${F.v.map((x, i) => `<button data-v="${i}" class="${vi === i ? 'on' : ''}">${T(x[0], x[1])}</button>`).join('')}</div>`); }
+function refTitle(zpOnly) { const F = refFig(); return zpOnly || F.zp ? 'ZERO POINT · ' + (RS.m === 'on' ? T('شروع', 'Onset') : T('پایان', 'Offset')) + ' · ' + T(REFV.on[RS.k][1], REFV.on[RS.k][2]) : F.k + ' · ' + T(F.v[refVi()][0], F.v[refVi()][1]); }
 function refWin() { refClose(); refCss(); const sp = $('#h-spec'), R = sp ? sp.getBoundingClientRect() : { left: 20, top: 80, width: innerWidth * .6, height: innerHeight * .4 };
   const w = document.createElement('div'); w.id = 'rfw'; w.className = 'rfw rfg'; const P0 = RS.win || { x: R.left + 8, y: R.top + 8, w: Math.max(300, R.width * .55), h: Math.max(260, R.height * 1.0) };
   Object.assign(w.style, { left: P0.x + 'px', top: P0.y + 'px', width: P0.w + 'px', height: P0.h + 'px', opacity: RS.op });
   w.innerHTML = `<div class="hd"><b class="tt"></b><button class="rfb" data-x="ov">${T('روی هم', 'Overlay')}</button><button class="rfb" data-x="split">${T('بالا و پایین', 'Above · below')}</button><button class="rfb" data-x="close">✕</button></div><div class="ch"></div><div class="cv"><canvas></canvas></div><div class="rft">${T('شفافیت', 'Opacity')}<input type="range" min="15" max="100" value="${Math.round(RS.op * 100)}"></div><div class="rfz"></div>`;
   document.body.appendChild(w); const cv = w.querySelector('canvas'), upd = () => { w.querySelector('.tt').textContent = refTitle(); w.querySelector('.ch').innerHTML = refChips(); refDraw(cv, false); }; upd();
-  w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) RS.m = b.dataset.m; if (b.dataset.k) RS.k = +b.dataset.k; if (b.dataset.x === 'close') { refClose(); return; } if (b.dataset.x === 'ov') { refOverlay('spec'); return; } if (b.dataset.x === 'split') { refOverlay('cmp'); return; } refSave(); upd(); });
+  w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) RS.f = +b.dataset.f; if (b.dataset.v) { RS.fv = RS.fv || {}; RS.fv[refFig().k] = +b.dataset.v; } if (b.dataset.m) RS.m = b.dataset.m; if (b.dataset.k) RS.k = +b.dataset.k; if (b.dataset.x === 'close') { refClose(); return; } if (b.dataset.x === 'ov') { refOverlay('spec'); return; } if (b.dataset.x === 'split') { refOverlay('cmp'); return; } refSave(); upd(); });
   w.querySelector('.rft input').oninput = e => { RS.op = e.target.value / 100; w.style.opacity = RS.op; refSave(); };
   const keep = () => { const r = w.getBoundingClientRect(); RS.win = { x: r.left, y: r.top, w: r.width, h: r.height }; refSave(); refDraw(cv, false); };
   const drag = (el, fn) => { let d = null; el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); d = { x: e.clientX, y: e.clientY, r: w.getBoundingClientRect() }; try { el.setPointerCapture(e.pointerId); } catch (x) {} }); el.addEventListener('pointermove', e => { if (d) fn(d, e.clientX - d.x, e.clientY - d.y); }); const end = () => { if (d) { d = null; keep(); } }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); };
@@ -6659,7 +6691,7 @@ function refOvStart(mode) { const host = () => $(mode === 'cmp' ? '#h-ref' : '#h
     tt.textContent = refTitle() + (auto && !SY.on ? ' · ' + T('در انتظار شروع صدا', 'waiting for the voice') : '');
     H.refRaf = requestAnimationFrame(tick); }; tick(); }
 function refSnd() { refClose(); refCss(); const p = document.createElement('div'); p.id = 'rfs'; p.className = 'rfs rfg'; const sp = $('#h-spec'), R = sp ? sp.getBoundingClientRect() : { left: 20, top: 80, width: 300 };
-  const upd = () => { p.innerHTML = `<b>${T('صدای هدف', 'Target sound')} · ${refTitle()}</b><div style="font-size:12px;color:#B9C3D2">${T('صدای موقت آزمایشی؛ نسخهٔ نهایی با صدای مربی ضبط می‌شود.', 'Temporary test sound; the final version is recorded by the coach.')}</div>${refChips()}<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="rfb" data-x="play">▶ ${T('پخش', 'Play')}</button><input type="range" min="0" max="100" value="${Math.round((RS.vol ?? .7) * 100)}"><button class="rfb" data-x="close">✕</button></div>`;
+  const upd = () => { p.innerHTML = `<b>${T('صدای هدف', 'Target sound')} · ${refTitle(1)}</b><div style="font-size:12px;color:#B9C3D2">${T('صدای موقت آزمایشی؛ نسخهٔ نهایی با صدای مربی ضبط می‌شود.', 'Temporary test sound; the final version is recorded by the coach.')}</div>${refChips(1)}<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="rfb" data-x="play">▶ ${T('پخش', 'Play')}</button><input type="range" min="0" max="100" value="${Math.round((RS.vol ?? .7) * 100)}"><button class="rfb" data-x="close">✕</button></div>`;
     p.querySelector('input').oninput = e => { RS.vol = e.target.value / 100; refSave(); }; };
   upd(); document.body.appendChild(p); p.style.left = Math.max(6, R.left + R.width / 2 - p.offsetWidth / 2) + 'px'; p.style.top = Math.max(6, R.top + 12) + 'px';
   p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) RS.m = b.dataset.m; if (b.dataset.k) RS.k = +b.dataset.k; if (b.dataset.x === 'close') { refClose(); return; } if (b.dataset.x === 'play') { refPlay(); return; } refSave(); upd(); }); }
