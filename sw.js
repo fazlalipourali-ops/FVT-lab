@@ -3,10 +3,12 @@
 const CACHE = 'fvt-voxview-v4.124';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
+/* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
+const CODE = 'fvt-code-v1', CODEF = /^(snd-(piano|strings)|anat(-head|-body)?|artic)\.js$/;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
-  const ks = await caches.keys(), old = ks.filter(k => k !== CACHE && !k.startsWith(HEAVY)); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
+  const ks = await caches.keys(), old = ks.filter(k => k !== CACHE && !k.startsWith(HEAVY) && k !== CODE); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
   if (old.length) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => { try { c.navigate(c.url); } catch (x) {} }); }
 })()); });
 /* 'no-cache' = a small conditional request (ETag): if nothing changed the site answers "304, same file" and nothing big is downloaded */
@@ -18,6 +20,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   const base = new URL('./', self.registration.scope).pathname, rel = u.pathname.slice(base.length);
   if (!u.pathname.startsWith(base) || rel.includes('/')) return; /* a sub-folder = another app (VoiceGraph): not ours */
+  if (CODEF.test(rel)) { e.respondWith(caches.open(CODE).then(async c => { const hit = await c.match(r); const net = check(r).then(async n => { if (n.ok) { await c.put(r, n.clone()); (await c.keys()).forEach(k => { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); }); } return n; }); if (hit) { try { e.waitUntil(net.catch(() => {})); } catch (x) {} return hit; } return net.catch(() => Response.error()); })); return; }
   if (HEAVYF.test(rel)) { e.respondWith(caches.open(HEAVY).then(async c => { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; const n = await fetch(r); if (n.ok) c.put(r, n.clone()); return n; })); return; }
   if (isPage(r, u)) {
     e.respondWith((async () => {
