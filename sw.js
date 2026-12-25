@@ -4,7 +4,7 @@ const CACHE = 'fvt-voxview-v4.124';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
-const CODE = 'fvt-code-v1', CODEF = /^(snd-(piano|strings)|anat(-head|-body)?|artic)\.js$/;
+const CODE = 'fvt-code-v1', CODEF = /^(snd-(piano|strings)|anat(-head|-body)?|artic|vg3d)\.js$/;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
