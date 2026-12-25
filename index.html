@@ -1315,7 +1315,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.12 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.13 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -3207,7 +3207,7 @@ function a3From(f1, f2, f3, cu) { const lg = Math.log, op = clamp((lg(f1) - lg(2
 const a3Want = () => P.a3 !== false && !P.a3weak;
 function a3Load() { if (H.a3) return; H.a3 = { st: 'load' }; const go = () => { try { window.FVTANAT.artic({ size: 320 }).then(c => { if (!a3Want()) { c.dispose(); H.a3 = null; return; } H.a3 = { st: 'ok', c, t0: performance.now(), slow: 0, st0: 0 }; }).catch(() => { H.a3 = { st: 'fail' }; }); } catch (x) { H.a3 = { st: 'fail' }; } };
   if (window.FVTANAT) return go(); if (H.anatLoading) { const w = () => window.FVTANAT ? go() : H.anatLoading ? setTimeout(w, 300) : (H.a3 = { st: 'fail' }); return w(); }
-  H.anatLoading = true; const sc = document.createElement('script'); sc.src = 'anat.js?v=3.12'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; H.a3 = { st: 'fail' }; }; document.head.appendChild(sc); }
+  H.anatLoading = true; const sc = document.createElement('script'); sc.src = 'anat.js?v=3.13'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; H.a3 = { st: 'fail' }; }; document.head.appendChild(sc); }
 function a3Off() { if (H.a3 && H.a3.c) H.a3.c.dispose(); H.a3 = null; H.a3rect = null; }
 const A3L = { lip: ['لب', 'lips', '#F08AA2'], tongue: ['زبان', 'tongue', '#FFE3EA'], palate: ['کام', 'palate', '#F0E2B6'], pharynx: ['حلق', 'pharynx', '#A9BBDD'], fold: ['تارها', 'folds', '#FF6FA0'], thyroid: ['تیروئید', 'thyroid', '#7FE3FF'], cricoid: ['کریکوئید', 'cricoid', '#8FA8FF'] };
 /* draws the 3D head (or larynx) into the 2D side panel; false = not ready → caller draws the 2D head */
@@ -4292,7 +4292,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.12 · 2026-12-25</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.13 · 2026-12-25</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4401,7 +4401,7 @@ const savePF = () => { try { localStorage.setItem('fvt-prof', JSON.stringify(PF)
 const ANAT_G = { 'THYROID': 'thy', 'HIDDEN LEVER': 'cri', 'HOURGLASS': 'aes', 'SECOND GATE': 'ff', 'LARYNX HEIGHT': 'lh', 'EDGES': 'ed', 'VELUM': 'vel', 'TONGUE': 'tng', 'JAW': 'jaw', 'LIPS': 'lip', 'HEAD & NECK': 'hn', 'TORSO': 'tor' };
 function anatOpen(k) { const mir = k === 'mirror'; if (mir) k = 'thy'; const go = () => { try { window.FVTANAT.open(k, { lang: T('fa', 'en'), mirror: mir ? 1 : 0 }); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
-  const sc = document.createElement('script'); sc.src = 'anat.js?v=3.12'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+  const sc = document.createElement('script'); sc.src = 'anat.js?v=3.13'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 /* v2.39 «آرتیکولاسیون»: 3D head in the look of the Anatomy (artic.js, on demand). The model shows the correct shape; the voice gives only percentages. */
 function articOpen(v) {
   const old = () => { setView('art'); setTimeout(() => { sizeAll(); if (v === 'cam') { if (!CAM.on) camToggle(); } else onClick({ target: { closest: () => ({ dataset: { h: 'artgrp', v: v || 'v' } }) } }); }, 40); };
@@ -4671,7 +4671,7 @@ function ibxFmt(t) { try { return new Date(t).toLocaleString(T('fa-IR', 'en-GB')
 const IBXX = { voice: ['🎧 مربی یک پیام صوتی هم فرستاده است؛ آن را در تلگرام ببینید.', '🎧 The coach also sent a voice message; see it on Telegram.'], photo: ['🖼 مربی یک تصویر هم فرستاده است؛ آن را در تلگرام ببینید.', '🖼 The coach also sent an image; see it on Telegram.'], video: ['🎬 مربی یک ویدیو هم فرستاده است؛ آن را در تلگرام ببینید.', '🎬 The coach also sent a video; see it on Telegram.'], file: ['📎 مربی یک فایل هم فرستاده است؛ آن را در تلگرام ببینید.', '📎 The coach also sent a file; see it on Telegram.'] };
 function ibxOpen(all) {
   ibxClose(); const fresh = ibxNew(), list = (all || !fresh.length ? IBX.items.slice(-6) : fresh).slice().reverse(); if (!list.length) return;
-  const one = x => `<div class="ibx-it">${x.q ? `<div class="ibx-q">${T('در پاسخ به', 'Reply to')}: ${esc(x.q)}</div>` : ''}<div class="ibx-m">${esc(x.text || '').replace(/\n/g, '<br>')}${x.extra && IBXX[x.extra] ? `<div class="ibx-x">${T(IBXX[x.extra][0], IBXX[x.extra][1])}</div>` : ''}</div><div class="ibx-d">${ibxFmt(x.t)}</div></div>`;
+  const one = x => `<div class="ibx-it">${x.q ? `<div class="ibx-q">${T('در پاسخ به', 'Reply to')}: ${esc(x.q)}</div>` : ''}<div class="ibx-m">${esc(x.text || '').replace(/\n/g, '<br>')}${x.file ? `<button class="ibx-play" data-h="ibxfile" data-v="${x.id}">${x.file.startsWith('image/') ? '🖼 ' + T('دیدن تصویر مربی', 'View the coach’s picture') : '▶️ ' + T('پخش پیام صوتی مربی', 'Play the coach’s voice message')}</button><div class="ibx-media" id="ibxm${x.id}"></div>` : x.extra && IBXX[x.extra] ? `<div class="ibx-x">${T(IBXX[x.extra][0], IBXX[x.extra][1])}</div>` : ''}</div><div class="ibx-d">${ibxFmt(x.t)}</div></div>`;
   const d = document.createElement('div'); d.id = 'ibx-pn'; d.setAttribute('dir', T('rtl', 'ltr'));
   d.innerHTML = `<div class="ibx-hd"><div class="ibx-av">FVT</div><div><b>${T('پاسخ مربی', 'Coach reply')}</b><span>${T('علی فضل‌علی‌پور', 'Ali Fazl Alipour')}</span></div></div><div class="ibx-ls">${list.map(one).join('')}</div>
 ${ibxTgBtn(list)}<div class="ibx-bt"><button class="p" data-h="ibxrec">🎙 ${T('ضبط و ارسال پاسخ', 'Record and reply')}</button><button data-h="ibxcls">${T('بستن', 'Close')}</button></div>${!all && IBX.items.length > fresh.length ? `<button class="ibx-all" data-h="ibxall">${T('پیام‌های قبلی مربی', 'Earlier coach messages')}</button>` : ''}`;
@@ -4689,6 +4689,18 @@ function ibxAuto() { const fresh = ibxNew(); if (!fresh.length || document.getEl
   const go = () => { if (document.getElementById('fvt-pl') || document.querySelector('#fvt-anat') || document.hidden) return setTimeout(go, 1200); if (document.getElementById('ibx-pn')) return;
     try { localStorage.setItem('fvt-ibx-auto', JSON.stringify(done.concat(todo.map(x => x.id)).slice(-60))); } catch (e) {} try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {} ibxOpen(); };
   setTimeout(go, 600); }
+/* v3.13 (Ali 2026-12-25 «اگه وایس هم بره چه هیجان‌انگیزه»): the coach's voice or picture plays right here — through our own site first, then the bot */
+const IBXF = {};
+async function ibxFile(id) {
+  const box = document.getElementById('ibxm' + id), btn = document.querySelector('#ibx-pn [data-h="ibxfile"][data-v="' + id + '"]'), it = IBX.items.find(x => x.id === id); if (!box || !it) return;
+  const show = u => { box.innerHTML = it.file.startsWith('image/') ? `<img src="${u}" alt="">` : `<audio controls autoplay src="${u}"></audio>`; if (btn) btn.remove(); };
+  if (IBXF[id]) return show(IBXF[id]);
+  const dev = (APP().dev && APP().dev()) || ''; if (btn) { btn.disabled = true; btn.textContent = '⏳ ' + T('در حال دریافت…', 'Loading…'); }
+  const one = async url => { const c = new AbortController(), k = setTimeout(() => c.abort(), 45000); try { const r = await fetch(url, { method: 'POST', body: JSON.stringify({ dev, id }), signal: c.signal }); const ct = r.headers.get('Content-Type') || ''; if (!r.ok || ct.includes('json')) return null; const b = await r.blob(); return b.size ? b : null; } catch (e) { return null; } finally { clearTimeout(k); } };
+  const b = (await one(COACH_RELAY + '?p=ibxfile')) || (await one(((APP().cfg && APP().cfg().bot) || COACH_BOT) + '/ibxfile'));
+  if (!b) { if (btn) { btn.disabled = false; btn.textContent = '↻ ' + T('دریافت نشد؛ دوباره بزنید', 'Could not load; tap again'); } return; }
+  IBXF[id] = URL.createObjectURL(b); show(IBXF[id]);
+}
 function ibxClose() { const d = document.getElementById('ibx-pn'); if (d) d.remove(); }
 (() => { const c = document.createElement('style'); c.textContent = `
 .ibx-on{position:relative}.ibx-tag{position:absolute;left:50%;top:3px;transform:translateX(-50%);background:#FF9F1C;color:#141414;font:700 11px Vaz,Int,sans-serif;border-radius:10px;padding:2px 8px;white-space:nowrap;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;animation:ibxp 1.6s ease-in-out infinite}
@@ -4699,7 +4711,7 @@ function ibxClose() { const d = document.getElementById('ibx-pn'); if (d) d.remo
 #ibx-pn .ibx-ls{overflow:auto;display:flex;flex-direction:column;gap:10px}
 #ibx-pn .ibx-q{font-size:11.5px;color:#9FB3C8;border-inline-start:2px solid #2AABEE;padding:4px 8px;margin-bottom:6px;background:rgba(42,171,238,.08);border-radius:4px}
 #ibx-pn .ibx-m{font-size:13.5px;line-height:1.9;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;white-space:normal;overflow-wrap:anywhere}
-#ibx-pn .ibx-x{margin-top:6px;font-size:12px;color:#FFC46B}#ibx-pn .ibx-d{font-size:10.5px;color:#7F8E9B;margin-top:3px}
+#ibx-pn .ibx-x{margin-top:6px;font-size:12px;color:#FFC46B}#ibx-pn .ibx-play{display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid rgba(255,196,107,.55);background:rgba(255,196,107,.12);color:#FFD9A0;font:inherit;font-size:13px;cursor:pointer}#ibx-pn .ibx-media audio{width:100%;margin-top:8px}#ibx-pn .ibx-media img{display:block;max-width:100%;border-radius:10px;margin-top:8px}#ibx-pn .ibx-d{font-size:10.5px;color:#7F8E9B;margin-top:3px}
 #ibx-pn .ibx-bt{display:flex;gap:8px;margin-top:12px}#ibx-pn .ibx-bt button{flex:1;padding:9px;border-radius:10px;font:inherit;font-size:13px;color:#EAF2FA;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer}
 #ibx-pn .ibx-bt .p{background:rgba(42,171,238,.22);border-color:rgba(42,171,238,.6)}
 #h-sheet .ibx-old{margin-inline-start:auto;background:rgba(42,171,238,.14);border:1px solid rgba(42,171,238,.5);color:#cfeeff;border-radius:999px;padding:3px 10px;font:600 12px Vaz,Int,sans-serif;cursor:pointer}
@@ -4773,6 +4785,7 @@ async function onClick(ev) {
     case 'desk': deskOpen(); break;
     case 'ibxcls': ibxClose(); break;
     case 'ibxall': ibxOpen(true); break;
+    case 'ibxfile': ibxFile(+v); break;
     case 'coachgo': coachGo(); break;
     case 'cssrc': if (H.cs && !H.cs.busy) { H.cs.src = v; document.querySelectorAll('#home .cs-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); const ap = $('#h-csapp'), gl = $('#h-csgal'); if (ap) ap.hidden = v !== 'app'; if (gl) gl.hidden = v !== 'gal'; csReady(); } break;
     case 'coachshare': coachShare(); break;
@@ -5108,7 +5121,7 @@ function plansShow() {
     return `<div class="p ${hot || own ? 'hot' : ''} ${soon ? 'soon' : ''}">${own ? `<div class="tag f">✓ ${en ? 'YOUR PLAN' : 'پلن شما'}</div>` : soon ? '<div class="tag">SOON</div>' : upg ? `<div class="tag g">${en ? 'UPGRADE' : 'ارتقا'}</div>` : hot ? '<div class="tag g">BEST</div>' : ''}<h3>${nm[0]}</h3><div class="sb fa">${nm[1]}</div><div class="pr">${money((D.price || {})[k])} <small>toman / month<span class="fa"> · تومان در ماه</span></small></div><ul>${rows.map(r => li(r, (D.open[r[0]] || []).includes(k))).join('')}</ul></div>`; };
   let o = document.getElementById('fvt-pl'); if (!o) { o = document.createElement('div'); o.id = 'fvt-pl'; document.body.appendChild(o); }
   o.className = (first ? 'first' : '') + (en ? ' en' : ''); if (!first) navPush('pl', () => { const x = document.getElementById('fvt-pl'); if (x) x.remove(); });
-  o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN <span style="font:600 10px/1 Int,monospace;opacity:.55;letter-spacing:.5px;margin-left:6px">v3.12</span></div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
+  o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN <span style="font:600 10px/1 Int,monospace;opacity:.55;letter-spacing:.5px;margin-left:6px">v3.13</span></div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
 <div class="cs"><div class="p vid"><div class="tag f">FREE</div><h3>Voice ID</h3><div class="sb fa">شناسنامهٔ صدا</div><div class="pr">Free <small>· 60 s · 3 tries<span class="fa"> · رایگان، ۳ بار</span></small></div>
 <ul><li><i>✓</i><div>Voice type<span class="fa"> · نوع صدا</span></div></li><li><i>✓</i><div>Range &amp; median note<span class="fa"> · وسعت صدا</span></div></li><li><i>✓</i><div>CPP · HNR · Jitter</div></li><li><i>✓</i><div>Shimmer · Ring · Vibrato</div></li><li><i>✓</i><div>Sent to the FVT team<span class="fa"> · برای تیم FVT</span></div></li></ul>
 <div style="font:500 10.5px Int,Vaz;opacity:.7;margin-bottom:6px">Full Voice ID with coach · ${money(D.test)}<span class="fa"> تومان</span></div></div>
