@@ -1,6 +1,6 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.130';
+const CACHE = 'fvt-voxview-v4.131';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
