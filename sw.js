@@ -1,6 +1,6 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.128';
+const CACHE = 'fvt-voxview-v4.129';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
@@ -9,7 +9,8 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
   const ks = await caches.keys(), old = ks.filter(k => k !== CACHE && !k.startsWith(HEAVY) && k !== CODE); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
-  if (old.length) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => { try { c.navigate(c.url); } catch (x) {} }); }
+  /* v3.20 (Ali 2026-12-26 «همیشه آپدیت باشه»): the open window is told a new version is ready and reloads itself when nothing is being recorded (no more sudden reload in the middle of a take) */
+  if (old.length) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => { try { c.postMessage({ t: 'fvt-upd', v: CACHE }); } catch (x) {} }); }
 })()); });
 /* 'no-cache' = a small conditional request (ETag): if nothing changed the site answers "304, same file" and nothing big is downloaded */
 const check = r => fetch(r, { cache: 'no-cache' });
@@ -30,7 +31,9 @@ self.addEventListener('fetch', e => {
       /* the newest file when the answer comes within 1.5 s; otherwise open the saved copy now and keep the new one for next time */
       const quick = new Promise(res => setTimeout(() => res(null), 1500));
       try { const n = await Promise.race([net, quick]); if (n && n.ok) return n; } catch (x) {}
-      try { e.waitUntil(net.catch(() => {})); } catch (x) {} return saved;
+      /* v3.20: when the newer page arrives later (slow internet), tell the window so it can reload into it */
+      const sTag = (saved.headers.get('etag') || '') + '|' + (saved.headers.get('content-length') || '') + '|' + (saved.headers.get('last-modified') || '');
+      try { e.waitUntil(net.then(async n => { if (!n || !n.ok || !isHome) return; const nTag = (n.headers.get('etag') || '') + '|' + (n.headers.get('content-length') || '') + '|' + (n.headers.get('last-modified') || ''); if (nTag !== sTag) { const cl = await self.clients.get(e.resultingClientId || e.clientId); const cs = cl ? [cl] : await self.clients.matchAll({ type: 'window' }); setTimeout(() => cs.forEach(x => { try { x.postMessage({ t: 'fvt-upd', v: 'page' }); } catch (y) {} }), 2500); } }).catch(() => {})); } catch (x) {} return saved;
     })());
     return;
   }
