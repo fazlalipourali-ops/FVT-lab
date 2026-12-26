@@ -1,12 +1,14 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.129';
+const CACHE = 'fvt-voxview-v4.130';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
 const CODE = 'fvt-code-v1', CODEF = /^(snd-(piano|strings)|anat(-head|-body)?|artic|vg3d)\.js$/;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())); });
+/* v3.21 (Ali 2026-12-26 «بدون فیلتر شکن آپدیت نشد»): the server is abroad and the internet without VPN is slow and cuts out, so the new version is downloaded with patience (up to 3 tries, 90 s each). Only when the whole page has arrived does it replace the old one; if it fails, the old version keeps working and it tries again on the next check (never a half update) */
+const getTry = async (u, n = 3) => { let err; for (let i = 0; i < n; i++) { const ac = new AbortController(), k = setTimeout(() => ac.abort(), 90e3); try { const r = await fetch(new Request(u, { cache: 'reload', signal: ac.signal })); if (r.ok) { await r.clone().arrayBuffer(); return r; } err = new Error('http ' + r.status); } catch (x) { err = x; } finally { clearTimeout(k); } await new Promise(z => setTimeout(z, 3000 * (i + 1))); } throw err; };
+self.addEventListener('install', e => { e.waitUntil((async () => { const c = await caches.open(CACHE); const must = ['./', './index.html']; const pg = await getTry('./index.html'); await c.put('./index.html', pg.clone()); await c.put('./', pg); for (const u of CORE.filter(x => !must.includes(x))) { try { await c.put(u, await getTry(u, 2)); } catch (x) {} } await self.skipWaiting(); })().catch(async x => { await caches.delete(CACHE); throw x; })); });
 self.addEventListener('activate', e => { e.waitUntil((async () => {
   const ks = await caches.keys(), old = ks.filter(k => k !== CACHE && !k.startsWith(HEAVY) && k !== CODE); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim();
   /* v3.20 (Ali 2026-12-26 «همیشه آپدیت باشه»): the open window is told a new version is ready and reloads itself when nothing is being recorded (no more sudden reload in the middle of a take) */
