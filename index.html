@@ -4186,7 +4186,7 @@ function singSheet(tab) {
     body = `<div class="sp">
 <div class="sp-a"><div class="sp-t"><b>${T(ex.fa, ex.en)}</b><small>${exSol(ex)}</small><em>${rng ? mName(rng.lo) + ' – ' + mName(rng.hi) + (vt ? ' (' + T(vt[0], vt[1]) + ')' : '') : T('محدوده تعیین نشده', 'No range set')}</em></div>
 <select id="h-dirsel" class="sp-dir">${[['up', T('بالا رونده', 'Ascending')], ['down', T('پایین رونده', 'Descending')], ['updown', T('بالا و بعد پایین', 'Ascending, then descending')]].map(([k, l]) => `<option value="${k}" ${P.dir === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-<div class="sp-tm"><span>${T('آرام', 'Slow')}</span><input type="range" id="h-tmp" min="40" max="200" step="5" value="${P.tempo}"><span>${T('سریع', 'Fast')}</span><b id="h-tmpv">♩ ${P.tempo}</b></div>
+<div class="sp-tm"><span>${T('آرام', 'Slow')}</span><input type="range" id="h-tmp" min="20" max="200" step="5" value="${P.tempo}"><span>${T('سریع', 'Fast')}</span><b id="h-tmpv">♩ ${P.tempo}</b></div>
 <div class="sp-tm sp-vol"><span>🔈</span><input type="range" id="h-pvol" min="0" max="200" step="10" value="${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}"><span>🔊</span><b id="h-pvolv">${Math.round((P.pvol == null ? 1 : P.pvol) * 100)}%</b></div>
 <div class="hrow sp-og">${['any', 'smooth', 'glottal', 'aspirate'].map(k => `<button class="pl ${P.onsetGoal === k ? 'on' : ''}" data-h="og" data-v="${k}">${k === 'any' ? T('هر شروع', 'Any onset') : T(ONS[k][0], ONS[k][1])}</button>`).join('')}<button class="pl ${P.guide ? 'on' : ''}" data-h="guide">${T('پیانوی راهنما', 'Piano guide')}</button></div></div>
 <div class="sp-b"><div class="sp-key"><button data-h="sskip" data-v="-1" aria-label="prev">⏪</button><b>${mName(root + Math.min(...ex.p))} – ${mName(root + Math.max(...ex.p))}</b><button data-h="sskip" data-v="1" aria-label="next">⏩</button></div>
@@ -4991,7 +4991,7 @@ function dkTool(t, el, o) {
   if (t === 'met') { let bpm = 80, on = false, tm = 0, n = 0; el.innerHTML = `<div class="dk-met"><div class="dk-big"><span class="v">80</span> BPM</div><div class="dk-dots">${'<i></i>'.repeat(4)}</div><div class="dk-row"><button data-m="-5">−5</button><button data-m="-1">−1</button><button data-m="go" class="p">▶</button><button data-m="1">+1</button><button data-m="5">+5</button></div></div>`;
     const tick = () => { const ac = DK.ac || (DK.ac = new (window.AudioContext || window.webkitAudioContext)()); try { ac.resume(); } catch (e) {} const o = ac.createOscillator(), g = ac.createGain(), acc = n % 4 === 0; o.frequency.value = acc ? 1500 : 1000; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(acc ? 0.5 : 0.3, ac.currentTime + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.06); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.08);
       el.querySelectorAll('.dk-dots i').forEach((d, i) => d.classList.toggle('on', i === n % 4)); n++; tm = setTimeout(tick, 60000 / bpm); };
-    el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'go') { on = !on; b.textContent = on ? '■' : '▶'; clearTimeout(tm); n = 0; if (on) tick(); return; } bpm = Math.max(30, Math.min(240, bpm + +b.dataset.m)); el.querySelector('.v').textContent = bpm; });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'go') { on = !on; b.textContent = on ? '■' : '▶'; clearTimeout(tm); n = 0; if (on) tick(); return; } bpm = Math.max(20, Math.min(240, bpm + +b.dataset.m)); el.querySelector('.v').textContent = bpm; });
     return { stop: () => clearTimeout(tm) }; }
   if (t === 'pia') { const wh = [0, 2, 4, 5, 7, 9, 11], keys = []; for (let o = 3; o <= 4; o++) for (let s = 0; s < 12; s++) keys.push(12 * (o + 1) + s); keys.push(72);
     el.innerHTML = `<div class="dk-pia">${keys.filter(m => wh.includes(m % 12)).map(m => `<button class="w" data-n="${m}">${m % 12 === 0 ? DKN[0] + (m / 12 - 1) : ''}</button>`).join('')}${keys.filter(m => !wh.includes(m % 12)).map(m => { const wi = keys.filter(k => wh.includes(k % 12) && k < m).length; return `<button class="b" data-n="${m}" style="left:calc(${wi} * (100% / 15) - 100% / 50)"></button>`; }).join('')}</div>`;
@@ -5294,7 +5294,7 @@ async function onClick(ev) {
     case 'loopall': P.loopAll = !P.loopAll; saveP(); singSheet(); break;
     case 'sskip': if (H.sing && H.sing.on) { singStep(v); setTimeout(() => { if (H.sheet === 'sing') singSheet(); }, 50); } else { const n = rootsFor(exById(P.ex)).length; P.sstart = clamp((P.sstart || 0) + +v, 0, n - 1); saveP(); if (document.body.classList.contains('vzon')) vzHead(); else singSheet(); } break;
     case 'og': P.onsetGoal = v; saveP(); singSheet(); break;
-    case 'tempo': P.tempo = clamp(P.tempo + +v, 40, 200); saveP(); if (H.sing && H.sing.on) { H.sing.beat = 60 / P.tempo; const tb = $('#h-ktempo'); if (tb) tb.textContent = '♩ ' + P.tempo; try { updSingHead(); } catch (x) {} toast('♩ ' + P.tempo + ' · ' + T('از دور بعد', 'from next round')); } else singSheet(); break;
+    case 'tempo': P.tempo = clamp(P.tempo + +v, 20, 200); saveP(); if (H.sing && H.sing.on) { H.sing.beat = 60 / P.tempo; const tb = $('#h-ktempo'); if (tb) tb.textContent = '♩ ' + P.tempo; try { updSingHead(); } catch (x) {} toast('♩ ' + P.tempo + ' · ' + T('از دور بعد', 'from next round')); } else singSheet(); break;
     case 'dir': P.dir = v; saveP(); singSheet(); break;
     case 'guide': P.guide = !P.guide; saveP(); singSheet(); break;
     case 'singgo': if (!P.range) P.range = { lo: 45, hi: 64 }; singStart(); break;
@@ -5836,7 +5836,7 @@ function vzAct(a, v) { /* returns true when handled */
     case 'vzwr': { VZ.wr = VZ.wr || { on: false, dur: 1, notes: [], ts: 4, spell: 'sh' }; VZ.wr.on = !VZ.wr.on; if (!VZ.wr.on) { vzWStop(); VZ.wr.mic = false; vzWSEnd(); if (NAV.st.length && NAV.st[NAV.st.length - 1].id === 'wr') navDrop('wr'); } else { if (VZ.ry && VZ.ry.on) { VZ.ry.on = false; rStop(); } navPush('wr', () => { if (VZ.wr && VZ.wr.on) vzAct('vzwr'); }); } if (VZ.wr.on && H.sing && H.sing.on) singStop(false); vzNav(); vzHead(); vzPal(); setTimeout(vzSize, 30); return true; }
     case 'vzw': vzWAct(v); return true;
     case 'vzr': vzRyAct(v); return true;
-    case 'vztmp': { const t0 = P.tempo; P.tempo = clamp(P.tempo + +v, 40, 200); if (P.tempo !== t0) vwTick(); P.tempo0 = null; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzRender(); vzHead(); if (VZ.set) vzSettings(); return true; }
+    case 'vztmp': { const t0 = P.tempo; P.tempo = clamp(P.tempo + +v, 20, 200); if (P.tempo !== t0) vwTick(); P.tempo0 = null; saveP(); if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; vzRender(); vzHead(); if (VZ.set) vzSettings(); return true; }
     case 'vzkb': VZ.kb = !VZ.kb; vzRender(); return true;
     case 'vzsrch': VZ.srch = !VZ.srch; if (!VZ.srch) VZ.q = ''; vzRender(); if (VZ.srch) setTimeout(() => { const q = $('#vz-q'); q && q.focus(); }, 30); return true;
     case 'vzgo': { const id = VZ.sel || P.ex; vzGoEx(id, true); return true; }
@@ -6021,7 +6021,7 @@ function vwTick() { try { const a = ac(), t = a.currentTime, n = Math.floor(a.sa
 (function () { let dr = null; const ang = (e, el) => { const b = el.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI; };
   document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('#vz-tdial'); if (!el) return; dr = { el, a: ang(e, el), acc: 0 }; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
   document.addEventListener('pointermove', e => { if (!dr) return; let a = ang(e, dr.el), da = a - dr.a; if (da > 180) da -= 360; if (da < -180) da += 360; dr.a = a; dr.acc += da; const st = Math.trunc(dr.acc / 7); if (!st) return; dr.acc -= st * 7;
-    const t0 = P.tempo; P.tempo = clamp(P.tempo + st, 40, 200); if (P.tempo === t0) return; P.tempo0 = null; vwTick(); dr.el.innerHTML = tmpIris(P.tempo) + `<b>${P.tempo}</b>`; if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; });
+    const t0 = P.tempo; P.tempo = clamp(P.tempo + st, 20, 200); if (P.tempo === t0) return; P.tempo0 = null; vwTick(); dr.el.innerHTML = tmpIris(P.tempo) + `<b>${P.tempo}</b>`; if (H.sing && H.sing.on) H.sing.beat = 60 / P.tempo; });
   const end = () => { if (!dr) return; dr = null; saveP(); try { vzHead(); } catch (x) {} }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); })();
 function vzCss42() {
   if (document.getElementById('vz-css42')) return; const st = document.createElement('style'); st.id = 'vz-css42'; st.textContent = `
@@ -6603,14 +6603,14 @@ ${live ? '' : `<button class="go" data-t="mic">🎤 ${T('شروع تیونر (م
 <div class="row"><span class="k">A4 = <b id="tm-ref">${q.ref}</b> Hz</span><button class="k" data-t="ref" data-v="-1">−</button><button class="k" data-t="ref" data-v="1">+</button><button class="k ${q.ref === 440 ? 'on' : ''}" data-t="refs" data-v="440">440</button><button class="k ${q.ref === 432 ? 'on' : ''}" data-t="refs" data-v="432">432</button><button class="k ${TM.drone ? 'on' : ''}" data-t="drone">🔊 ${T('صدای مرجع', 'Drone')} <span id="tm-dn"></span></button></div></section>
 <section class="tp m"><h2>${T('مترونوم', 'Metronome')}</h2><div class="bp"><button class="k" data-t="bpm" data-v="-5">−5</button><button class="k" data-t="bpm" data-v="-1">−1</button>
 <div class="dial" data-t="tap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,.08)" stroke-width="3" fill="none"/><circle id="tm-arc" cx="50" cy="50" r="46" stroke="#F2603F" stroke-width="3.2" fill="none" stroke-linecap="round" transform="rotate(130 50 50)"/></svg><b id="tm-bv">${q.bpm}</b><span id="tm-bn">BPM · ${tmTempoName(q.bpm)}</span><em>TAP</em></div>
-<button class="k" data-t="bpm" data-v="1">+1</button><button class="k" data-t="bpm" data-v="5">+5</button></div><input type="range" id="tm-bpm" min="30" max="260" value="${q.bpm}">
+<button class="k" data-t="bpm" data-v="1">+1</button><button class="k" data-t="bpm" data-v="5">+5</button></div><input type="range" id="tm-bpm" min="20" max="260" value="${q.bpm}">
 <div class="lb">${T('ضرب‌ها · برای تاکید روی هر ضرب بزنید', 'Beats · tap one to change its accent')}</div><div class="bts" id="tm-bts">${q.acc.map((l, i) => `<button class="bt" data-t="acc" data-v="${i}" data-l="${l}" aria-label="beat ${i + 1}"></button>`).join('')}</div>
 ${tmRKeys()}<div class="lb">${T('کسر میزان', 'Time signature')}</div><div class="cs">${TMS.map((s, i) => `<button class="c ${q.ts === i ? 'on' : ''}" data-t="ts" data-v="${i}">${s[0]}/${s[1]}</button>`).join('')}</div>
 <div class="lb">${T('تقسیم ضرب · صدا', 'Subdivision · sound')}</div><div class="cs">${[[1, '♩'], [2, '♪♪'], [3, '3'], [4, '♬♬']].map(([v, s]) => `<button class="c ${q.sub === v ? 'on' : ''}" data-t="sub" data-v="${v}">${s}</button>`).join('')}<span style="width:10px"></span>${[['wood', T('چوبی', 'Wood')], ['click', T('کلیک', 'Click')], ['beep', T('بیپ', 'Beep')]].map(([v, s]) => `<button class="c ${q.snd === v ? 'on' : ''}" data-t="snd" data-v="${v}">${s}</button>`).join('')}<button class="c ${q.vib ? 'on' : ''}" data-t="vib">📳 ${T('لرزش', 'Vibrate')}</button></div>
 <div class="lb">${T('تندشدن تدریجی', 'Speed trainer')}</div><div class="cs"><button class="c ${q.tr ? 'on' : ''}" data-t="tr">${q.tr ? T('روشن', 'On') : T('خاموش', 'Off')}</button><button class="c" data-t="trInc">+${q.trInc} BPM</button><button class="c" data-t="trBars">${T('هر ' + q.trBars + ' میزان', 'every ' + q.trBars + ' bars')}</button></div>
 <button class="go ${TM.run ? 'st' : ''}" data-t="run" id="tm-run">${TM.run ? '■ ' + T('توقف', 'Stop') : '▶ ' + T('شروع', 'Start')}</button></section></div>`; tmBpm(); requestAnimationFrame(tmRStrip); }
 function tmBpm() { const q = tmP(), a = $('#tm-arc'); if ($('#tm-bv')) $('#tm-bv').textContent = q.bpm; if ($('#tm-bn')) $('#tm-bn').textContent = 'BPM · ' + tmTempoName(q.bpm); if ($('#tm-bpm') && +$('#tm-bpm').value !== q.bpm) $('#tm-bpm').value = q.bpm;
-  if (a) { const L = 2 * Math.PI * 46, f = (q.bpm - 30) / 230 * 0.78; a.setAttribute('stroke-dasharray', (L * f) + ' ' + L); } }
+  if (a) { const L = 2 * Math.PI * 46, f = Math.max(0, (q.bpm - 20) / 240) * 0.78; a.setAttribute('stroke-dasharray', (L * f) + ' ' + L); } }
 function tmAct(t, v, el) { const q = tmP(); const n = Number(v);
   switch (t) {
     case 'close': tmClose(); navDrop('tm'); return;
@@ -6630,8 +6630,8 @@ function tmAct(t, v, el) { const q = tmP(); const n = Number(v);
     case 'ref': q.ref = clamp(q.ref + n, 415, 466); break;
     case 'refs': q.ref = n; break;
     case 'drone': tmDrone(!TM.drone); break;
-    case 'bpm': q.bpm = clamp(q.bpm + n, 30, 260); saveP(); tmBpm(); return;
-    case 'tap': { const now = performance.now(); TM.taps = TM.taps.filter(x => now - x < 2500); TM.taps.push(now); if (TM.taps.length >= 2) { const d = (TM.taps[TM.taps.length - 1] - TM.taps[0]) / (TM.taps.length - 1); q.bpm = clamp(Math.round(60000 / d), 30, 260); saveP(); tmBpm(); } mClick(ac().currentTime + 0.005, 2, q.snd); return; }
+    case 'bpm': q.bpm = clamp(q.bpm + n, 20, 260); saveP(); tmBpm(); return;
+    case 'tap': { const now = performance.now(); TM.taps = TM.taps.filter(x => now - x < 2500); TM.taps.push(now); if (TM.taps.length >= 2) { const d = (TM.taps[TM.taps.length - 1] - TM.taps[0]) / (TM.taps.length - 1); q.bpm = clamp(Math.round(60000 / d), 20, 260); saveP(); tmBpm(); } mClick(ac().currentTime + 0.005, 2, q.snd); return; }
     case 'acc': q.acc[n] = (q.acc[n] + 3) % 4; el.dataset.l = q.acc[n]; saveP(); return;
     case 'ts': q.ts = n; q.acc = TMACC[TMS[n][0]].slice(); break;
     case 'sub': q.sub = n; break;
@@ -6671,7 +6671,7 @@ function tmTick() { const q = tmP(), c = ac(), ts = TMS[q.ts], n = ts[0], unit =
     if (si === 0) { const l = q.acc[bi] || 0; if (!mute) mClick(when, l, q.snd); if (q.rOn && ts[1] === 4 && !mute) { const C = RC[(q.rc || [])[bi] || 'q']; let tt = 0; C[1].forEach(e => { if (!e[1]) rHit(when + tt * unit); tt += e[0]; }); }
       const dl = Math.max(0, (when - c.currentTime) * 1000); setTimeout(() => { TM.cb = bi; TM.cbt = when; const b = $('#tm-bts') && $('#tm-bts').children[bi]; if (b) { b.classList.add('fl'); setTimeout(() => b.classList.remove('fl'), 110); } if (bi === 0 && q.vib && !mute) try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, dl); }
     else if (!mute) mClick(when, 's', q.snd);
-    TM.k++; TM.next += unit / sub; if (TM.k % (n * sub) === 0) { TM.bar++; if (q.tr && TM.bar % q.trBars === 0) { q.bpm = clamp(q.bpm + q.trInc, 30, 260); saveP(); setTimeout(tmBpm, Math.max(0, (when - c.currentTime) * 1000)); } } } }
+    TM.k++; TM.next += unit / sub; if (TM.k % (n * sub) === 0) { TM.bar++; if (q.tr && TM.bar % q.trBars === 0) { q.bpm = clamp(q.bpm + q.trInc, 20, 260); saveP(); setTimeout(tmBpm, Math.max(0, (when - c.currentTime) * 1000)); } } } }
 /* ---------- v2.47 (Ali 2026-12-19): rhythm reading — cells with Kodály and Persian syllables on a staff, listen, clap or tap with timing feedback, 12 lessons ---------- */
 const RC = { q: [1, [[1]], ['TA'], ['دام'], 'Quarter', 'سیاه', '♩'], ee: [1, [[.5], [.5]], ['TI', 'TI'], ['دا', 'دام'], 'Two eighths', 'دو چنگ', '♫'],
   ssss: [1, [[.25], [.25], [.25], [.25]], ['TI', 'KA', 'TI', 'KA'], ['دا', 'کا', 'دا', 'کا'], 'Four 16ths', 'چهار دولاچنگ', '♬♬'], ess: [1, [[.5], [.25], [.25]], ['TI', 'TI', 'KA'], ['دا', 'دا', 'کا'], 'Eighth + 2 16ths', 'چنگ + ۲ دولاچنگ', '♪♬'],
@@ -6916,7 +6916,7 @@ function vzSettings() { /* v2.44 (Ali 2026-12-18): settings as a board of differ
   const c2 = 2 * Math.PI * 70, fr = clamp((P.tempo - 40) / 160, 0, 1);
   b.innerHTML = `<div class="gh"><b>⚙ ${T('تنظیمات تمرین', 'Exercise settings')}</b><button class="gx" data-h="vzshx" aria-label="close">✕</button></div><div class="gg">
 <div class="gt tdial"><div class="gl">${T('سرعت', 'Tempo')} · BPM</div><div class="gdial"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="70" fill="none" stroke="#33363c" stroke-width="10" stroke-dasharray="3 7"/><circle cx="90" cy="90" r="70" fill="none" stroke="#F36B4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c2 * 0.82 * fr).toFixed(1)} ${c2.toFixed(1)}" transform="rotate(125 90 90)"/><circle cx="90" cy="90" r="52" fill="#2a2c31"/></svg><b id="vz-tpv">${P.tempo}</b></div>
- <div class="gpm"><button data-h="vztmp" data-v="-5" aria-label="slower">−</button><input type="range" id="vz-tp" min="40" max="200" step="5" value="${P.tempo}" aria-label="tempo"><button data-h="vztmp" data-v="5" aria-label="faster">+</button></div></div>
+ <div class="gpm"><button data-h="vztmp" data-v="-5" aria-label="slower">−</button><input type="range" id="vz-tp" min="20" max="200" step="5" value="${P.tempo}" aria-label="tempo"><button data-h="vztmp" data-v="5" aria-label="faster">+</button></div></div>
 <div class="gt tvol"><div class="gl">${T('صدای پیانو', 'Volume')}</div><b class="gv" id="vz-vlv">${vol}%</b><label class="gbar"><i style="height:${Math.min(100, vol / 2)}%"></i><input type="range" id="vz-vl" min="0" max="200" step="10" value="${vol}" aria-label="volume"></label></div>
 <div class="gt tall"><div class="gl">${T('صدای راهنما', 'Guide')}</div>${seg('inst', [['piano', '🎹<small>' + T('پیانو', 'Piano') + '</small>'], ['strings', '🎻<small>' + T('زهی', 'Strings') + '</small>'], ['both', '🎹🎻<small>' + T('هر دو', 'Both') + '</small>']], 'piano', 1)}</div>
 <div class="gt tall"><div class="gl">${T('جهت', 'Direction')}</div>${seg('dir', [['up', '↑'], ['down', '↓'], ['updown', '↑↓']], 'updown', 1)}</div>
