@@ -246,7 +246,7 @@ footer .nm{direction:ltr;color:var(--tx);font-weight:600;letter-spacing:.1em;fon
 
 <footer><div class="wrap">
 <div class="nm">FULL VOCAL TECHNIQUE · Ali FAZL ALIPOUR</div>
-<div data-en="App: FVT VoxView. 3D larynx: BodyParts3D © DBCLS, CC BY 4.0. Background music is generated live in your browser.">اپ: FVT VoxView. حنجره‌ی سه‌بعدی: BodyParts3D © DBCLS، CC BY 4.0. موزیک پس‌زمینه همین‌جا در مرورگر ساخته می‌شود.</div>
+<div data-en="App: FVT VoxView. 3D larynx: © FVT. Background music is generated live in your browser.">اپ: FVT VoxView. حنجره‌ی سه‌بعدی: © FVT. موزیک پس‌زمینه همین‌جا در مرورگر ساخته می‌شود.</div>
 </div></footer>
 
 <button id="mus" aria-pressed="false"><span aria-hidden="true">♪</span><span data-en="Music off">موزیک خاموش</span></button>
@@ -281,9 +281,9 @@ function harm(ts){const w=hc.clientWidth,h=hc.clientHeight,dp=Math.min(2,deviceP
     hx.strokeStyle=k===1?'rgba(94,230,208,.55)':k<5?'rgba(94,230,208,'+(0.32-k*0.04)+')':'rgba(139,155,255,'+(0.16-k*0.008)+')';hx.lineWidth=k===1?2.2:1.4;hx.stroke();}
   if(!RM&&!document.hidden)requestAnimationFrame(harm);}
 requestAnimationFrame(harm);
-/* 3D larynx: cinematic tour + 3 free lessons (anat.js demo mode) */
+/* 3D larynx: cinematic tour + 3 free lessons (vg3d.js demo mode) */
 function anat(opt){const go=()=>window.FVTANAT.open('lab',Object.assign({lang:EN?'en':'fa',demo:true,onLocked:()=>{window.FVTANAT.close();location.hash='#courses';toast(T('۱۳ درس دیگر در اپ FVT VoxView است؛ با کلاس، کد فعال‌سازی می‌گیرید.','The other 13 lessons are in the FVT VoxView app; you get an activation code with a class.'),6000);}},opt));
-  if(window.FVTANAT)return go();toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…','Loading the 3D larynx…'),3000);const s=document.createElement('script');s.src='anat.js?v=2.23';s.onload=go;s.onerror=()=>toast(T('بارگذاری نشد؛ اینترنت را بررسی کنید.','Could not load; check the connection.'));document.head.appendChild(s);}
+  if(window.FVTANAT)return go();toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…','Loading the 3D larynx…'),3000);const s=document.createElement('script');s.src='vg3d.js?v=3';s.onload=go;s.onerror=()=>toast(T('بارگذاری نشد؛ اینترنت را بررسی کنید.','Could not load; check the connection.'));document.head.appendChild(s);}
 $('#cine').onclick=()=>anat({cine:true});$('#mini').onclick=()=>anat({lesson:0});
 /* music: an original ambient pad synthesised live (off by default) */
 let MU=null;

@@ -1,10 +1,10 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.143';
+const CACHE = 'fvt-voxview-v4.144';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
-const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(anat-h3d\.(task|jpg)|art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
+const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
-const CODE = 'fvt-code-v1', CODEF = /^((snd-(piano|strings)|anat(-head|-body)?|artic|vg3d|torso3d)\.js|torso3d\.task)$/; /* v3.27: + the torso 3D files */
+const CODE = 'fvt-code-v1', CODEF = /^((snd-(piano|strings)|anat(-head|-body)?|artic|vg3d|torso3d|own3d)\.js|torso3d\.task|own\/[\w-]+\.(task|jpg))$/; /* v3.27: + the torso 3D files */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 /* v3.21 (Ali 2026-12-26 «بدون فیلتر شکن آپدیت نشد»): the server is abroad and the internet without VPN is slow and cuts out, so the new version is downloaded with patience (up to 3 tries, 90 s each). Only when the whole page has arrived does it replace the old one; if it fails, the old version keeps working and it tries again on the next check (never a half update) */
 const getTry = async (u, n = 3) => { let err; for (let i = 0; i < n; i++) { const ac = new AbortController(), k = setTimeout(() => ac.abort(), 90e3); try { const r = await fetch(new Request(u, { cache: 'reload', signal: ac.signal })); if (r.ok) { await r.clone().arrayBuffer(); return r; } err = new Error('http ' + r.status); } catch (x) { err = x; } finally { clearTimeout(k); } await new Promise(z => setTimeout(z, 3000 * (i + 1))); } throw err; };
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   const base = new URL('./', self.registration.scope).pathname, rel = u.pathname.slice(base.length);
-  if (!u.pathname.startsWith(base) || rel.includes('/')) return; /* a sub-folder = another app (VoiceGraph): not ours */
+  if (!u.pathname.startsWith(base) || (rel.includes('/') && !rel.startsWith('own/'))) return; /* a sub-folder = another app (VoiceGraph): not ours */
   if (CODEF.test(rel)) { e.respondWith(caches.open(CODE).then(async c => { const hit = await c.match(r); const net = check(r).then(async n => { if (n.ok) { await c.put(r, n.clone()); (await c.keys()).forEach(k => { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); }); } return n; }); if (hit) { try { e.waitUntil(net.catch(() => {})); } catch (x) {} return hit; } return net.catch(() => Response.error()); })); return; }
   if (HEAVYF.test(rel)) { e.respondWith(caches.open(HEAVY).then(async c => { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; const n = await fetch(r); if (n.ok) c.put(r, n.clone()); return n; })); return; }
   if (isPage(r, u)) {
