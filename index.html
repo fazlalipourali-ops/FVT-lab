@@ -1315,7 +1315,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.39 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.40 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -2193,8 +2193,8 @@ const CSS = `
 #h-plx.plx.xen .xr i,#h-plx.plx.xen .xs i,#h-plx.plx.xen .xnm small>i{display:none}
 #h-plx.plx .xs.xcoach{background:#FF9A56;color:#2a1200;box-shadow:inset 0 1px 0 #ffffff80}
 #h-plx.plx .xs svg{width:max(calc(36 * var(--u)),16px)}
-#h-plx.plx .xs b{font:600 calc(max(calc(30 * var(--u)),12.5px) * var(--fs,1))/1.2 Fig,Int,sans-serif}
-#h-plx.plx .xs i{font:600 calc(max(calc(29 * var(--u)),12.5px) * var(--fs,1))/1.6 Nas,Vaz,sans-serif;font-style:normal;direction:rtl}
+#h-plx.plx .xs b{font:600 max(13px,calc(max(calc(30 * var(--u)),12.5px) * var(--fs,1)))/1.2 Fig,Int,sans-serif}
+#h-plx.plx .xs i{font:600 max(13px,calc(max(calc(29 * var(--u)),12.5px) * var(--fs,1)))/1.6 Nas,Vaz,sans-serif;font-style:normal;direction:rtl}
 #h-plx.plx .xls{--g:calc(9 * var(--u));display:grid;grid-auto-rows:minmax(30px,calc((100% - 9 * var(--g)) / 10));gap:var(--g);align-content:center;overflow-y:auto;scrollbar-width:none;margin:-12px -14px;padding:12px 14px}
 #h-plx.plx .xls::-webkit-scrollbar{display:none}
 #h-plx.plx .xls.sub{grid-auto-rows:minmax(34px,calc(var(--rh) * var(--u)));--g:calc(var(--rg) * var(--u))}
@@ -2210,9 +2210,9 @@ const CSS = `
 @keyframes plxcr{0%,100%{opacity:.72}50%{opacity:1}}
 #h-plx.plx .xr.xcur.dk .xc{color:#19E0D0}
 #h-plx.plx .xr.hit{filter:brightness(1.16) saturate(1.15);box-shadow:inset 0 1.8px 1.2px #fff,inset 0 0 calc(34 * var(--u)) var(--r2),0 0 calc(44 * var(--u)) var(--hl)}
-#h-plx.plx .xr b{flex:1;min-width:0;overflow:hidden;font:600 calc((42 * var(--u)) * var(--fr,1))/1.3 Fig,Int,sans-serif;letter-spacing:-.015em;white-space:nowrap}
-#h-plx.plx .xr i{font:600 calc((42 * var(--u)) * var(--fr,1))/1.5 Nas,Vaz,sans-serif;font-style:normal;direction:rtl;white-space:nowrap;flex:none;padding-top:calc(5 * var(--u))}
-#h-plx.plx .xr u{font:600 calc((25 * var(--u)) * var(--fr,1))/1.4 Fig,Int,sans-serif;text-decoration:none;letter-spacing:0;margin-left:calc(18 * var(--u));padding:calc(3 * var(--u)) calc(16 * var(--u));border-radius:99px;background:var(--u0);text-shadow:none;vertical-align:calc(5 * var(--u))}
+#h-plx.plx .xr b{flex:1;min-width:0;overflow:hidden;font:600 max(13px,calc((42 * var(--u)) * var(--fr,1)))/1.3 Fig,Int,sans-serif;letter-spacing:-.015em;white-space:nowrap}
+#h-plx.plx .xr i{font:600 max(13px,calc((42 * var(--u)) * var(--fr,1)))/1.5 Nas,Vaz,sans-serif;font-style:normal;direction:rtl;white-space:nowrap;flex:none;padding-top:calc(5 * var(--u))}
+#h-plx.plx .xr u{font:600 max(9px,calc((25 * var(--u)) * var(--fr,1)))/1.4 Fig,Int,sans-serif;text-decoration:none;letter-spacing:0;margin-left:calc(18 * var(--u));padding:calc(3 * var(--u)) calc(16 * var(--u));border-radius:99px;background:var(--u0);text-shadow:none;vertical-align:calc(5 * var(--u))}
 #h-plx.plx .xc{flex:none;height:66%;aspect-ratio:1;display:grid;place-items:center;color:var(--sy);transition:transform .3s cubic-bezier(.2,2.2,.4,1)}
 #h-plx.plx .xc svg,#h-plx.plx .xc canvas{width:94%;height:94%;display:block}
 #h-plx.plx .xr.hit .xc{transform:scale(1.14) rotate(-5deg)}
@@ -4354,7 +4354,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.39 · 2026-12-27</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.40 · 2026-12-27</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -5596,7 +5596,7 @@ function verBox() { let v = {}; try { v = JSON.parse(localStorage.getItem('fvt-v
   const tk = ok => ok ? '<b style="color:#7ee2a0;-webkit-text-fill-color:#7ee2a0;font:800 9px/1 Int;margin-left:4px;opacity:1">✓</b>' : '';
   const nm = t => `<span style="font-family:Vaz,Vazirmatn,Tahoma,sans-serif;letter-spacing:0;margin-left:5px">${t}</span>`;
   const up = (x, t, ok) => `<span style="display:block;white-space:nowrap;color:#ffe2bf;-webkit-text-fill-color:#ffe2bf">${x ? 'v' + x : 'v…'}${nm(t)}${tk(ok)}</span>`;
-  return `<span id="fvtvers" style="display:inline-flex;flex-direction:column;vertical-align:bottom;font:600 10px/1.5 Int,monospace;letter-spacing:.5px;margin-left:6px"><span style="opacity:.6">${up(v.site, 'سایت', fresh && !!v.site)}${up(v.reg, 'ثبت‌نام', fresh && !!v.reg)}</span><span style="white-space:nowrap"><span style="opacity:.55">v3.39${nm('اپ')}</span>${tk(fresh && v.app === '3.39')}</span></span>`; }
+  return `<span id="fvtvers" style="display:inline-flex;flex-direction:column;vertical-align:bottom;font:600 10px/1.5 Int,monospace;letter-spacing:.5px;margin-left:6px"><span style="opacity:.6">${up(v.site, 'سایت', fresh && !!v.site)}${up(v.reg, 'ثبت‌نام', fresh && !!v.reg)}</span><span style="white-space:nowrap"><span style="opacity:.55">v3.40${nm('اپ')}</span>${tk(fresh && v.app === '3.40')}</span></span>`; }
   o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN ${verBox()}</div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
 <div class="cs"><div class="p vid"><div class="tag f">FREE</div><h3>Voice ID</h3><div class="sb fa">شناسنامهٔ صدا</div><div class="pr">Free <small>· 60 s · 3 tries<span class="fa"> · رایگان، ۳ بار</span></small></div>
 <ul><li><i>✓</i><div>Voice type<span class="fa"> · نوع صدا</span></div></li><li><i>✓</i><div>Range &amp; median note<span class="fa"> · وسعت صدا</span></div></li><li><i>✓</i><div>CPP · HNR · Jitter</div></li><li><i>✓</i><div>Shimmer · Ring · Vibrato</div></li><li><i>✓</i><div>Sent to the FVT team<span class="fa"> · برای تیم FVT</span></div></li></ul>
