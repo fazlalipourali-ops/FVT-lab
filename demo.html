@@ -283,7 +283,7 @@ function harm(ts){const w=hc.clientWidth,h=hc.clientHeight,dp=Math.min(2,deviceP
 requestAnimationFrame(harm);
 /* 3D larynx: cinematic tour + 3 free lessons (vg3d.js demo mode) */
 function anat(opt){const go=()=>window.FVTANAT.open('lab',Object.assign({lang:EN?'en':'fa',demo:true,onLocked:()=>{window.FVTANAT.close();location.hash='#courses';toast(T('۱۳ درس دیگر در اپ FVT VoxView است؛ با کلاس، کد فعال‌سازی می‌گیرید.','The other 13 lessons are in the FVT VoxView app; you get an activation code with a class.'),6000);}},opt));
-  if(window.FVTANAT)return go();toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…','Loading the 3D larynx…'),3000);const s=document.createElement('script');s.src='vg3d.js?v=6';s.onload=go;s.onerror=()=>toast(T('بارگذاری نشد؛ اینترنت را بررسی کنید.','Could not load; check the connection.'));document.head.appendChild(s);}
+  if(window.FVTANAT)return go();toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…','Loading the 3D larynx…'),3000);const s=document.createElement('script');s.src='vg3d.js?v=7';s.onload=go;s.onerror=()=>toast(T('بارگذاری نشد؛ اینترنت را بررسی کنید.','Could not load; check the connection.'));document.head.appendChild(s);}
 $('#cine').onclick=()=>anat({cine:true});$('#mini').onclick=()=>anat({lesson:0});
 /* music: an original ambient pad synthesised live (off by default) */
 let MU=null;

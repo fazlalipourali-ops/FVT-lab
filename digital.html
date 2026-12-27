@@ -2819,7 +2819,7 @@ function a3From(f1, f2, f3, cu) { const lg = Math.log, op = clamp((lg(f1) - lg(2
 const a3Want = () => P.a3 !== false && !P.a3weak;
 function a3Load() { if (H.a3) return; H.a3 = { st: 'load' }; const go = () => { try { window.FVTANAT.artic({ size: 320 }).then(c => { if (!a3Want()) { c.dispose(); H.a3 = null; return; } H.a3 = { st: 'ok', c, t0: performance.now(), slow: 0, st0: 0 }; }).catch(() => { H.a3 = { st: 'fail' }; }); } catch (x) { H.a3 = { st: 'fail' }; } };
   if (window.FVTANAT) return go(); if (H.anatLoading) { const w = () => window.FVTANAT ? go() : H.anatLoading ? setTimeout(w, 300) : (H.a3 = { st: 'fail' }); return w(); }
-  H.anatLoading = true; const sc = document.createElement('script'); sc.src = 'vg3d.js?v=6'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; H.a3 = { st: 'fail' }; }; document.head.appendChild(sc); }
+  H.anatLoading = true; const sc = document.createElement('script'); sc.src = 'vg3d.js?v=7'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; H.a3 = { st: 'fail' }; }; document.head.appendChild(sc); }
 function a3Off() { if (H.a3 && H.a3.c) H.a3.c.dispose(); H.a3 = null; H.a3rect = null; }
 const A3L = { lip: ['لب', 'lips', '#F08AA2'], tongue: ['زبان', 'tongue', '#FFE3EA'], palate: ['کام', 'palate', '#F0E2B6'], pharynx: ['حلق', 'pharynx', '#A9BBDD'], fold: ['تارها', 'folds', '#FF6FA0'], thyroid: ['تیروئید', 'thyroid', '#7FE3FF'], cricoid: ['کریکوئید', 'cricoid', '#8FA8FF'] };
 /* draws the 3D head (or larynx) into the 2D side panel; false = not ready → caller draws the 2D head */
@@ -3964,7 +3964,7 @@ const savePF = () => { try { localStorage.setItem('fvt-prof', JSON.stringify(PF)
 const ANAT_G = { 'THYROID': 'thy', 'HIDDEN LEVER': 'cri', 'HOURGLASS': 'aes', 'SECOND GATE': 'ff', 'LARYNX HEIGHT': 'lh', 'EDGES': 'ed', 'VELUM': 'vel', 'TONGUE': 'tng', 'JAW': 'jaw', 'LIPS': 'lip', 'HEAD & NECK': 'hn', 'TORSO': 'tor' };
 function anatOpen(k) { const go = () => { try { window.FVTANAT.open(k, { lang: T('fa', 'en') }); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
-  const sc = document.createElement('script'); sc.src = 'vg3d.js?v=6'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
+  const sc = document.createElement('script'); sc.src = 'vg3d.js?v=7'; sc.onload = () => { H.anatLoading = false; go(); }; sc.onerror = () => { H.anatLoading = false; toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }; document.head.appendChild(sc); }
 function profSheet() {
   const inv = H.pfInv || 'A', sel = H.pfSel, bk = PF[inv] || (PF[inv] = {});
   let last = '', rows = '';
