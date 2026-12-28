@@ -119,7 +119,14 @@ const HOT={thy:/^(thyroid|ct)$/,cri:/^(cricoid|ct)$/,aes:/^(epiglottis|aef|ary|c
 // s: {k,t,head,sex,hid,R,ll,cut,shell,nf}
 const shell_=s=>{const x=s.sex,k='g'+x;if(!HD.g[k]){if(!gb)gb=head(x,1).then(()=>{fadeAll(k);gb=null;fails=0;redraw()},e=>{gb=null;fails++;err=e;setTimeout(redraw,3000)});return false}
 S.visible=true;M.visible=false;HD.o=1;for(const q in HD.g)HD.g[q].visible=q==k;for(const q in NK)NK[q].visible=false;for(const q in K)K[q].visible=false;for(const q in SG)SG[q].visible=false;SX=x;LS_='';UH.value=(s.R||{}).h||0;LP.value.set(0,0,.2,0);HA.value=.02;JZ.value=0;LL.value.set(0,0,0);last='';return true};let gb=null;
-const sync=s=>{want=s;if(!s.head)return shell_(s);if(!K[s.sex]||!HD.g[s.sex]||!NK[s.sex]){load(s.sex);return false}
+let ab=null;const home=()=>{if(S.userData.art){S.userData.art=0;S.scale.setScalar(.82);S.position.set(0,-1,3);S.rotation.set(0,0,0);last='';LS_='';dk=''}};
+const KL={i:'i',e:'e',ae:'ae',a:'aa',o:'o',u:'u',ng:'ng',lab:'b',ldn:'f',alv:'t',sib:'s',pal:'sh',lat:'l',rho:'r',vel:'k',uvu:'x',glo:'x',l:'n',h:'n',c:'n',vh:'aa',vm:'aa',vn:'ng',lp:'u',ls:'i',jd:'aa'};
+const art=o=>{const x=o.sex;if(!HD.g[x]){if(!ab&&!busy)ab=head(x).then(()=>{fadeAll(x);ab=null;fails=0;redraw()},e=>{fails++;err=e;setTimeout(()=>{ab=null;redraw()},3000)});return false}
+S.userData.art=1;S.visible=true;M.visible=false;HD.o=1;for(const q in HD.g)HD.g[q].visible=q==x;for(const g of[NK,K,SG])for(const q in g)g[q].visible=false;hairLod(x,!!o.mv);
+const k=x=='f'?1.1578:.9957;S.scale.setScalar(k);S.rotation.set(.0517,0,0);S.position.set(0,x=='f'?-19.98:-23.95,x=='f'?30.8:25.84);
+const p=LPS[KL[o.k]||'m'],t=o.live?0:o.t;let l=p[0].map(v=>v*t);if(o.live){l=[.8*o.live.s,o.live.r,.45*Math.min(1,o.jaw*2),.4*o.live.s]}else if(o.jaw>.02)l[2]=Math.max(l[2],.45*Math.min(1,o.jaw*2.2));
+LP.value.set(...l);LF.value=o.live?0:(p[4]||0)*t;HA.value=o.jaw*24*Math.PI/180;JZ.value=o.fw/k;LL.value.set(0,0,0);UH.value=0;U2.value=0;last='';LS_='';return true};
+const sync=s=>{home();want=s;if(!s.head)return shell_(s);if(!K[s.sex]||!HD.g[s.sex]||!NK[s.sex]){load(s.sex);return false}
 const x=s.sex,hid=s.hid||[],on=n=>!hid.includes(n),L=s.R||{};if(SX!=x||LS_!=x){LS_=x;larynxShow(x)}
 const showHead=s.head||s.shell;HD.o=showHead&&(!s.head||on('face'));S.visible=true;
 for(const k in HD.g)HD.g[k].visible=!!HD.o&&k==x;hairLod(x,!!s.mv);for(const k in NK)NK[k].visible=!!s.head&&k==x;M.visible=!!s.head;
@@ -153,6 +160,6 @@ const top=()=>{const o=A.tongue.g.attributes.position.array;let b=0,i=34*56;for(
 const mean=n=>{const o=A[n].g.attributes.position.array,N=o.length/3;let y=0,z=0;for(let i=0;i<o.length;i+=3){y+=o[i+1];z+=o[i+2]}return W3([0,y/N,z/N])};
 const SP=p=>S.localToWorld(new T.Vector3(...p));const ANC={h_nasal:()=>W3([0,111,38]),h_palate:()=>W3([0,95,20]),h_tongue:top,h_lips:()=>W3([0,75-J*10,SX=='f'?62:58]),h_jaw:()=>W3([0,34,46],1),h_velum:()=>mean('velum'),h_cerv:()=>W3([0,36,-42]),h_scm:()=>SP(LBD[SX][0][2]),h_p1:()=>W3([0,86,42]),h_p2:()=>W3([0,97,-14]),h_p3:()=>SP(PT3(2)),h_p4:()=>SP(PT3(4)),h_lvp:()=>W3([15,105,-25])};
 const PT3=i=>(NPT[SX]||[])[i]||[[0,0,0],[0,0,0],[0,100,-70],[40,40,-30]][i];
-return{pts:()=>(NPT[SX]||[]).map(q=>S.parent?S.parent.worldToLocal(SP(q)):SP(q)),set fade(u){if(FDU!==u){FDU=u}},root:S,SG,sync,cam,load,anchor:k=>{if(!A.tongue||!ready||!ANC[k])return null;S.updateMatrixWorld(true);return ANC[k]()},get ready(){return ready||!!(HD.g.gm||HD.g.gf)},get fails(){return fails},get err(){return err},LBD,NPT,parts:()=>({K:Object.keys(K),A:Object.keys(A)})};
+return{art,pts:()=>(NPT[SX]||[]).map(q=>S.parent?S.parent.worldToLocal(SP(q)):SP(q)),set fade(u){if(FDU!==u){FDU=u}},root:S,SG,sync,cam,load,anchor:k=>{if(!A.tongue||!ready||!ANC[k])return null;S.updateMatrixWorld(true);return ANC[k]()},get ready(){return ready||!!(HD.g.gm||HD.g.gf)},get fails(){return fails},get err(){return err},LBD,NPT,parts:()=>({K:Object.keys(K),A:Object.keys(A)})};
 
 };})();
