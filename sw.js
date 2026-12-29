@@ -1,6 +1,6 @@
 // FVT VoxView service worker (v2.11.1): opens fast from the saved copy, asks the site only "is there a newer file?"
 // v2.11.1: handles only VoxView's own files — other apps on this site (e.g. /voicegraph/) are left alone and never saved as VoxView
-const CACHE = 'fvt-voxview-v4.161';
+const CACHE = 'fvt-voxview-v4.162';
 /* v2.83: the face-tracking files (13 MB) live in their own cache that survives app updates — downloaded once */
 const HEAVY = 'fvt-heavy-v1', HEAVYF = /^(art-face\.task|vision_bundle\.mjs|vision_wasm_internal\.(js|wasm)|face_landmarker\.task)$/;
 /* v3.17: the big code and sound files (anatomy, articulation, piano, strings) live in a cache that survives app updates; a new ?v= is a new file, the old one is dropped; each use asks the site cheaply (ETag) whether it changed */
@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   const base = new URL('./', self.registration.scope).pathname, rel = u.pathname.slice(base.length);
   if (!u.pathname.startsWith(base) || (rel.includes('/') && !rel.startsWith('own/'))) return; /* a sub-folder = another app (VoiceGraph): not ours */
   if (CODEF.test(rel)) { e.respondWith(caches.open(CODE).then(async c => { const hit = await c.match(r); const net = check(r).then(async n => { if (n.ok) { await c.put(r, n.clone()); (await c.keys()).forEach(k => { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); }); } return n; }); if (hit) { try { e.waitUntil(net.catch(() => {})); } catch (x) {} return hit; } return net.catch(() => Response.error()); })); return; }
+  /* v3.53: the lesson guides (guide.js?d=<day>) are asked from the site first, so new guides need no new app version; offline or slow (8 s) → the saved copy */
+  if (rel === 'guide.js') { e.respondWith(caches.open(CACHE).then(async c => { const ac = new AbortController(), k = setTimeout(() => ac.abort(), 8e3); try { const n = await fetch(new Request(r, { cache: 'no-cache', signal: ac.signal })); if (n.ok) { await c.put(r, n.clone()); return n; } } catch (x) {} finally { clearTimeout(k); } return (await c.match(r, { ignoreSearch: true })) || Response.error(); })); return; }
   if (HEAVYF.test(rel)) { e.respondWith(caches.open(HEAVY).then(async c => { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; const n = await fetch(r); if (n.ok) c.put(r, n.clone()); return n; })); return; }
   if (isPage(r, u)) {
     e.respondWith((async () => {
