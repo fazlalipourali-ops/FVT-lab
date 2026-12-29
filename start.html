@@ -252,8 +252,10 @@ setLang();
 <script>
 (function(){const P=window.parent!==window?window.parent.FVTLAND:null,D=document;D.body.classList.toggle('wait',!!P&&P.wait);let on=0;
 const pl=()=>{const H=D.getElementById('hero'),h=H.getBoundingClientRect(),m=innerWidth<=760,y=(q,e)=>D.querySelector(q).getBoundingClientRect()[e]-h.top,a=m?y('.ttl','bottom')+4:30,b=m?y('#path','top')-4:h.height-24,R=Math.max(90,Math.min(350,h.width*.4,(b-a)/2)),cy=Math.min(b-R,Math.max(a+R,m?(a+b)/2:h.height*.53));H.style.setProperty('--r',R+'px');H.style.setProperty('--cy',cy+'px')};pl();if(D.fonts)D.fonts.ready.then(pl);addEventListener('resize',pl);
-window.LDSTART=()=>{D.body.classList.remove('wait');if(on)return;on=1;const s=D.createElement('script');s.src='lab-anat-lite.js?v=3';s.onload=()=>{try{LDGO()}catch(e){}};D.head.appendChild(s)};
-try{if(P&&P.en&&P.en()||/[?&]en/.test(location.search)){const K=D.querySelector('.k2');K.classList.add('en');K.querySelectorAll('button').forEach((b,i)=>{b.querySelector('small b').textContent=b.querySelector('span').textContent;b.querySelector('em').textContent=['For students','For coaches and researchers'][i];b.querySelector('span').textContent=['Learning Guide','App Options'][i]})}}catch(e){}
+window.LDSTART=()=>{LDLANG();D.body.classList.remove('wait');if(on)return;on=1;const s=D.createElement('script');s.src='lab-anat-lite.js?v=3';s.onload=()=>{try{LDGO()}catch(e){}};D.head.appendChild(s)};
+const K=D.querySelector('.k2'),FA=[...K.querySelectorAll('span,em')].map(e=>e.textContent),ENT=['Learning Guide','For students','App Options','For coaches and researchers'];
+/* the language can be chosen in the plans window after this page has loaded: it is read again when the page is shown */
+window.LDLANG=()=>{let en=/[?&]en/.test(location.search);try{if(P&&P.en)en=P.en()}catch(e){}K.classList.toggle('en',en);K.querySelectorAll('span,em').forEach((e,i)=>{e.textContent=(en?ENT:FA)[i]})};LDLANG();
 D.querySelector('.k2').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&P)P.go(b.dataset.go)});
 if(P)P.ready();else LDSTART();
 const f=D.createElement('link');f.rel='prefetch';f.as='script';f.href='lab-anat-lite.js?v=3';setTimeout(()=>D.head.appendChild(f),1500)})();
