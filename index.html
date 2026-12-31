@@ -496,7 +496,14 @@ function yin(x, start, W, tMin, tMax, d, raw) {
   // parabolic refinement on the raw difference function (less bias at high pitch than on the normalised one)
   const a = raw[best - 1], b = raw[best], c = best + 1 <= tMax ? raw[best + 1] : b, den = a - 2 * b + c;
   const tt = best + (den > 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0);
-  return [SR / tt, d[best]];
+  return [SR / tt, d[best], apFine(raw, d, best, tMax)];
+}
+/* the least difference BETWEEN two lags (sinc): at 16 kHz a high note has few samples a cycle, so the whole-lag minimum reads a clean high voice as noisy */
+function apFine(raw, d, b, tMax) {
+  const H = Math.min(14, tMax - b - 1); if (H < 4 || !(raw[b] > 0)) return d[b]; const k = d[b] / raw[b];
+  const at = q => { let s = 0, w = 0; const i0 = Math.round(q); for (let i = i0 - H; i <= i0 + H; i++) { const u = q - i, v = raw[Math.abs(i)] || 0, c = Math.abs(u) < 1e-6 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u) * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, u / (H + 1))))); s += c * (i ? v : 0); w += c; } return s / w; };
+  let lo = b - 1, hi = b + 1; for (let n = 0; n < 16; n++) { const p = lo + (hi - lo) * 0.382, q = lo + (hi - lo) * 0.618; if (at(p) < at(q)) hi = q; else lo = p; }
+  return Math.max(1e-5, Math.min(d[b], at((lo + hi) / 2) * k));
 }
 const YRAW = new Float32Array(300), YMIN = 10, YMAX = 270; // 16 kHz lags → 59 Hz … 1600 Hz (C2 … G6)
 
@@ -606,12 +613,13 @@ async function analyze(orig, sr0, progress) {
   }
   // silence gate relative to loudest frames
   const loud = pct(Array.from(db), 0.95), gate = Math.max(loud - 35, -60);
+  const oL = { f: 0, n: 99 };
   for (let i = 0; i < nF; i++) {
-    if (db[i] < gate) { f0[i] = 0; ap[i] = 1; continue; }
-    const r = yin(x, i * HOP, 400, YMIN, YMAX, d); f0[i] = r[0] > 60 && r[0] < 1600 ? r[0] : 0; ap[i] = r[1];
+    if (db[i] < gate) { f0[i] = 0; ap[i] = 1; oL.n++; continue; }
+    const r = yin(x, i * HOP, 400, YMIN, YMAX, d); f0[i] = octFix(r, d, YMAX, oL); ap[i] = r[1];
     if (f0[i] && i % 3 === 0) {
       fmt.push(formants(x, i * HOP).f);
-      const rr = Math.max(0, Math.min(0.9999, 1 - r[1])); hnrv.push(10 * Math.log10(rr / (1 - rr)));
+      const rr = Math.max(0, Math.min(0.9999, 1 - (r[2] != null ? r[2] : r[1]))); hnrv.push(10 * Math.log10(rr / (1 - rr)));
     }
     if (f0[i] && i % 4 === 0 && i * HOP + 1024 < x.length) cppv.push(cpp(x, i * HOP));
     if (i % 300 === 0) { progress(0.8 + i / nF * 0.18); await new Promise(r => setTimeout(r, 0)); }
@@ -689,13 +697,23 @@ function sliceAt(x16, frame) {
 }
 
 // live pitch from a time-domain buffer at any rate
+function octFix(r, d, tEnd, L) {
+  /* a strong second harmonic (closed vowel, full sound) makes half the period look good enough and the note was written one octave (or, with a strong third, a twelfth) too high. A real leap repeats equally well at both periods; a false one repeats better at the longer one, so the note goes on where it was */
+  let f = r[0] > 60 && r[0] < 1600 ? r[0] : 0;
+  if (f) { const T = SR / f, on = L.f && L.n < 20, jp = g => { const j = g ? 12 * Math.log2(f / g) : 0; return Math.abs(j - 12) < 2.5 ? 2 : Math.abs(j - 19) < 2.5 ? 3 : 0; }, up = on ? jp(L.f) || (L.a < 60 ? jp(L.o) : 0) : 0, first = !on, k = up || 2, c = Math.round(k * T), w = Math.max(2, Math.round(T * 0.08 * k / 2));
+    if (up && T > 14 || first && T > 25) { let q = -1, m = 1e9; for (let t = c - w; t <= c + w && t < Math.min(YMAX, tEnd); t++) if (d[t] < m) { m = d[t]; q = t; }
+      if (q > 0 && r[1] > 0.018 && m < r[1] * (up ? 0.5 : 0.25)) { const a = YRAW[q - 1], b = YRAW[q], e = YRAW[q + 1], z = a - 2 * b + e; f = SR / (q + (z > 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - e) / z)) : 0)); } }
+    if (on && f > L.f * 1.7) { L.o = L.s > 9 ? L.f : 0; L.a = 0; L.s = 0; } else L.a = (L.a || 0) + 1; L.s = on ? (L.s || 0) + 1 : 0; L.f = f; L.n = 0; } else L.n++;
+  return f;
+}
 function livePitch(buf, sr) {
   const x = resampleLinear(buf, sr, SR), d = new Float32Array(300);
   let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
   const lvl = 10 * Math.log10(s / x.length + 1e-12);
   if (lvl < -55 || x.length < 640) return { f0: 0, db: lvl };
   const r = yin(x, 0, 400, YMIN, Math.min(YMAX, x.length - 401), d);
-  return { f0: r[0] > 60 && r[0] < 1600 ? r[0] : 0, db: lvl, clarity: 1 - r[1] };
+  const f = octFix(r, d, x.length - 401, livePitch.L || (livePitch.L = { f: 0, n: 99 }));
+  return { f0: f, db: lvl, clarity: 1 - r[1] };
 }
 
 // synthetic demo voice: sung vowel /a/ with glide and vibrato
@@ -1315,7 +1333,7 @@ R.about = () => {
   <p>${t('FVT روش آموزش صدای علی فضل‌علی‌پور است و این اپ آزمایشگاه صدای آن: ضبط، تحلیل صوتی، طیف‌نگار، منحنی زیر و بمی و مقایسه، در کنار ماژول‌های آموزشی کتاب FVT.', 'FVT is Ali Fazl Alipour’s voice training method, and this app is its voice laboratory: recording, acoustic analysis, spectrogram, pitch curve and comparison, alongside the educational modules of the FVT book.')}</p>
   <p>${t('شاخص‌های صوتی برای آموزش و مقایسه‌ی ضبط‌های خودت ساخته شده‌اند و جای ارزیابی پزشک یا گفتاردرمانگر را نمی‌گیرند. ضبط‌ها فقط روی دستگاه خودت ذخیره می‌شوند.', 'The acoustic measures are for training and comparing your own takes; they do not replace assessment by a doctor or speech-language pathologist. Takes are stored on your device only.')}</p>
   ${LICS.ok ? `<p style="text-align:center">${t('اشتراک', 'Licensed to')}: <b>${esc(LICS.name)}</b><br><span class="hint">${t('تا ', 'until ')}${fmtDate(LICS.exp)} · ${faN(LICS.left)} ${t('روز', 'days')}</span></p>` : ''}
-  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.56 · @full_vocal_technique</p></section>`;
+  <p class="mono" style="color:var(--mute);font-size:12px;text-align:center">VoiceGraph · v3.58 · @full_vocal_technique</p></section>`;
 };
 
 /* ---------- drawing for analysis ---------- */
@@ -2337,7 +2355,7 @@ try { Object.assign(P, JSON.parse(localStorage.getItem('fvt-home') || '{}')); } 
 if (!P.t120) { if (P.tempo === 100) P.tempo = 120; P.t120 = 1; } /* v2.44: the reference tempo is 120 */
 if (P.view === 'art') P.view = 'spec'; /* v2.39: Articulation is its own page now */
 const saveP = () => { try { localStorage.setItem('fvt-home', JSON.stringify(P)); } catch (e) {} };
-let REF = null; try { const r = JSON.parse(localStorage.getItem('fvt-ref') || 'null'); if (r) { REF = r; REF.cols = b64u8(r.c); } } catch (e) {}
+let REF = null; try { const r = JSON.parse(localStorage.getItem('fvt-ref') || 'null'); if (r && r.c) { REF = r; REF.cols = b64u8(r.c); if (r.fm !== 5000) { const nb = r.bins, a = REF.cols, o = new Uint8Array(a.length); for (let i = 0; i < a.length; i += nb) for (let b = 0; b < nb; b++) o[i + b] = a[i + Math.min(nb - 1, Math.round((b + 0.5) * 5 / 6 - 0.5))]; REF.cols = o; REF.old = 1; } } } catch (e) {}
 function u8b64(u) { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
 function b64u8(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 
@@ -3127,7 +3145,7 @@ function loop(ts) {
       H.hpos = (H.hpos + 1) % N; H.fc = (H.fc || 0) + 1; H.fill = (H.fill || 0) + 1; }
     if ((H.sideOn || H.artOn || H.artic) && !H.hold) vowTick(e, r);
     // ring 2–4 kHz vs < 1 kHz
-    const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * 80 - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
+    const binHz = ac().sampleRate / 4096; let lo = 0, hi = 0; const fdR = e.an2 ? e.an2.maxDecibels - e.an2.minDecibels : 80; for (let k = 1; k < e.fd.length; k++) { const f = k * binHz; if (f > 4000) break; const p = Math.pow(10, (e.fd[k] / 255 * fdR - 105) / 10); if (f >= 50 && f < 1000) lo += p; else if (f >= 2000) hi += p; }
     const ring = 10 * Math.log10((hi + 1e-14) / (lo + 1e-14));
     const M = H.m; M.db = r.db; if (r.f0) { M.cl = M.cl * 0.8 + (r.clarity || 0) * 0.2; M.ring = M.ring * 0.85 + ring * 0.15; M.cents = (midi - Math.round(midi)) * 100; } M.f0 = r.f0; M.midi = midi; M.rawRing = ring; M.rawCl = r.clarity || 0;
     r.hf = ring; onsetTick(r);
@@ -3657,28 +3675,51 @@ function drawPiano(cv0, L0) {
     if (!col) { q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(bw - 6 * d, y + 3 * d, 3 * d, Math.max(0, s - 6 * d)); }
     else if (m === cm || m === tg) { q.fillStyle = '#05050A'; q.font = '700 ' + Math.min(8 * d, s * 0.6) + 'px Int, sans-serif'; q.textAlign = 'right'; q.textBaseline = 'middle'; q.fillText(mName(m), bw - 4 * d, y + s / 2); } }
 }
-const FMAX = 6000, SPB = (() => { try { return matchMedia('(pointer:fine)').matches && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1536 : 1024; } catch (e) { return 1024; } })(); /* v2.48 (Ali 2026-12-19): twice the rows on desktop (3.9 Hz), 1024 on phones — sharp when zoomed; the 4096 FFT stays so vibrato keeps its shape */ /* v2.25: 384 rows; v2.28.3: 768 rows (7.8 Hz) + smooth (cubic) between FFT bins — Ali: harmonics still pixelated */
+const FMAX = 5000, SPB = (() => { try { return matchMedia('(pointer:fine)').matches && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1536 : 1024; } catch (e) { return 1024; } })(); /* v2.48 (Ali 2026-12-19): twice the rows on desktop (3.9 Hz), 1024 on phones — sharp when zoomed; the 4096 FFT stays so vibrato keeps its shape */ /* v2.25: 384 rows; v2.28.3: 768 rows (7.8 Hz) + smooth (cubic) between FFT bins — Ali: harmonics still pixelated */
 function cubAt(fd, k) { const L = fd.length - 1, i = Math.max(0, Math.min(L - 1, Math.floor(k))), t = Math.max(0, Math.min(1, k - i)), p0 = fd[i > 0 ? i - 1 : 0], p1 = fd[i], p2 = fd[i + 1], p3 = fd[i + 2 <= L ? i + 2 : L]; /* Catmull-Rom: smooth, keeps the harmonic peaks */
   const v = p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0))); return v < 0 ? 0 : v > 255 ? 255 : v; }
-/* v2.48 (Ali 2026-12-19): finer, sharper harmonics — each pixel is darkened by how far it sits below the highest point near it, so only the ridge of a harmonic stays bright */
-function sharpCol(a, r) { const n = a.length, o = sharpCol.o && sharpCol.o.length === n ? sharpCol.o : (sharpCol.o = new Float32Array(n)); for (let y = 0; y < n; y++) { let m = a[y]; for (let j = Math.max(0, y - r); j <= Math.min(n - 1, y + r); j++) if (a[j] > m) m = a[j]; o[y] = a[y] - (window.FVT_SK != null ? window.FVT_SK : 1.1) * (m - a[y]); }
-  for (let y = 0; y < n; y++) a[y] = o[y] < 0 ? 0 : o[y]; return a; }
-function fdCol(fd, nb) { const binHz = ac().sampleRate / 4096, f = new Float32Array(nb), col = new Uint8Array(nb); for (let b = 0; b < nb; b++) f[b] = cubAt(fd, (b + 0.5) / nb * FMAX / binHz); sharpCol(f, Math.max(2, Math.round(nb / 150))); for (let b = 0; b < nb; b++) col[b] = Math.round(f[b]); return col; }
+function fdCol(fd, nb) { const binHz = ac().sampleRate / 4096, f = new Float32Array(nb), col = new Uint8Array(nb); for (let b = 0; b < nb; b++) f[b] = cubAt(fd, (b + 0.5) / nb * FMAX / binHz); for (let b = 0; b < nb; b++) col[b] = Math.round(f[b]); return col; }
 /* the input lever recolours recorded takes too (Ali 2026-12-14); v2.34: the picture is redrawn while the lever moves, the signal follows, and the dB colour range (Max/Min) works on takes as well (Ali 2026-12-17) */
 const takeDb = o => (o && o._g != null ? o._g : 0) - (o && o.g0 || 0);
 const takeMap = o => { const r = (o && o.r0) || [-105, -25], lo = P.dbMin || -105, hi = P.dbMax || -25, sp = Math.max(20, hi - lo); return { a: (r[1] - r[0]) / sp, b: (r[0] + takeDb(o) - lo) / sp * 255 }; };
 const ampOf = (o, i) => clamp(((o.amp[i] == null ? -90 : o.amp[i] + takeDb(o)) + 60) / 60, 0, 1);
+/* v3.57: one engine writes the harmonics everywhere (live, takes, compare). harmPk: the exact place and level of each harmonic of one column (between two bins); hz = width of a bin, u = steps per dB; S keeps the column before. A peak counts as a harmonic only when it stands clear of what lies beside it AND goes on from the same harmonic a moment ago: air stays air, it is never written as lines */
+function harmPk(fd, off, n, hz, u, f0, S) {
+  const Q = [], P0 = S.Q || [], F0 = S.f || 0; if (!(f0 > 0)) { S.Q = Q; S.f = 0; return Q; }
+  const pk = (c, w) => { let m = -1, mv = 0; for (let i = Math.max(1, Math.ceil(c - w)); i <= Math.min(n - 2, c + w); i++) { const v = fd[off + i]; if (v > mv && v >= fd[off + i - 1] && v >= fd[off + i + 1]) { mv = v; m = i; } } if (m < 0) return null; const p = fd[off + m - 1], q = fd[off + m + 1], z = p - 2 * mv + q, x = z < 0 ? clamp(0.5 * (p - q) / z, -0.5, 0.5) : 0; return [m + x, mv - 0.25 * (p - q) * x, m]; };
+  let sw = 0, sf = 0; for (let k = 1; k <= 8; k++) { const q = pk(k * f0 / hz, Math.max(1.2, Math.min(f0 * 0.3 / hz, 1 + k * f0 * 0.03 / hz))); if (!q || q[1] < 25 * u) continue; const w = k * k * Math.pow(10, q[1] / u / 30); sw += w; sf += w * q[0] * hz / k; } const f = sw && Math.abs(sf / sw / f0 - 1) < 0.05 ? sf / sw : f0;
+  const h = Math.max(2, Math.round(f * 0.5 / hz)), h2 = Math.max(1, Math.round(h * 0.45)), nh = Math.min(70, Math.floor(Math.min(FMAX, (n - 3) * hz) / f));
+  for (let k = 1; k <= nh; k++) { const c = k * f / hz, q = pk(c, Math.max(1.4, Math.min(f * 0.3 / hz, 1 + c * 0.012))); if (!q || q[1] < 15 * u) continue; const m = q[2]; let va = 0, vn = 0; for (let i = h - h2; i <= h; i++) { if (m - i >= 0) { va += fd[off + m - i]; vn++; } if (m + i < n) { va += fd[off + m + i]; vn++; } }
+    if (q[1] - va / vn < (h < 5 ? 6 : 10.5) * u) continue; const o = P0[k], fq = q[0] * hz, on = o && Math.abs(fq - o[0] - k * (f - F0)) <= Math.max(hz * 1.2, f * 0.16); Q[k] = [fq, q[1], on ? Math.min(4, o[2] + 1) : 0]; }
+  S.Q = Q; S.f = f; return Q;
+}
+/* harmPt: the piece of every line between two columns A → B, written into the picture D (W × HH), x from x0 for w pixels */
+function harmPt(D, W, HH, x0, w, A, B, mp) {
+  const w0 = Math.max(0.8, HH / 520); if (!A || !B) return;
+  for (let k = 1; k < B.length; k++) { const q = B[k], o = A[k]; if (!q || !o || !q[2] || q[2] < 2 && k > 4) continue; const y0 = (1 - o[0] / FMAX) * HH - 0.5, y1 = (1 - q[0] / FMAX) * HH - 0.5, sl = (y1 - y0) / w, wd = w0 * Math.min(4, Math.sqrt(1 + sl * sl)), R = Math.ceil(wd * 2.6);
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, Math.ceil(x0 + w)); x++) { const t0 = (x + 1 - x0) / w; if (t0 < 0 || t0 > 1 + 1 / w) continue; const t = Math.min(1, t0), yc = y0 + (y1 - y0) * t; let v = o[1] + (q[1] - o[1]) * t; if (mp) v = v * mp.a + mp.b; if (v < 12) continue; const L = Math.min(255, Math.round(v)) * 3;
+      for (let y = Math.max(0, Math.floor(yc - R)); y <= Math.min(HH - 1, yc + R + 1); y++) { const e = (y - yc) / wd, a = Math.exp(-e * e * 0.7); if (a < 0.04) continue; const i = (y * W + x) * 4; for (let j = 0; j < 3; j++) D[i + j] = Math.round(D[i + j] + (LUT[L + j] - D[i + j]) * a); } } }
+}
+const AIRK = 0.8; /* the picture behind the lines */
+const fdU = e => 255 / Math.max(20, e.an2 ? e.an2.maxDecibels - e.an2.minDecibels : 80);
+/* the lines of a take: kept from the recording, or worked out once from its analysis */
+function pkOf(o) { if (!o || o.old) return null; if (o.pk) return o.pk; const h = o.hr; if (!h) return null; const S = {}, n = nCols(o), L = []; for (let i = 0; i < n; i++) L.push(harmPk(h.sp, i * h.n, h.n, h.hz, 255 / 90, h.f0[i] || 0, S)); return o.pk = L; }
 function specCol(e, f0, back) {
   const cv = $('#h-spec'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, binHz = ac().sampleRate / 4096;
   const NW = NWIN(), cw = W / NW, f = (H.fill || 0) - (back || 0); let sx, step;
   if (f > NW) { const sh = Math.round(f * cw) - Math.round((f - 1) * cw); if (sh > 0) g.drawImage(cv, sh, 0, W - sh, HH, 0, 0, W - sh, HH); step = Math.max(1, sh); sx = W - step; }
   else { sx = Math.floor((f - 1) * cw); step = Math.max(1, Math.floor(f * cw) - sx); }
-  if (sx < 0 || f < 1) return; const col = g.createImageData(step, HH);
+  if (sx < 0 || f < 1) return;
+  /* columns missed by a slow frame are not repeated: the next one bridges them */
+  if (back) { H.scGap = (H.scGap || 0) + step; return; }
+  if (H.scGap) { const w = Math.min(H.scGap, sx, Math.round(cw * 40)); sx -= w; step += w; H.scGap = 0; }
+  const col = g.createImageData(step, HH);
   /* v2.28.3: each row reads between FFT bins (cubic) and each pixel column blends from the previous column — no more blocks */
   let cur = H.scCur; if (!cur || cur.length !== HH) { cur = H.scCur = new Float32Array(HH); H.scPrev = null; }
-  if (!back || !H.scPrev) { for (let y = 0; y < HH; y++) cur[y] = cubAt(e.fd, (1 - (y + 0.5) / HH) * FMAX / binHz); sharpCol(cur, Math.max(2, Math.round(HH / 150))); }
+  if (!back || !H.scPrev) { for (let y = 0; y < HH; y++) cur[y] = cubAt(e.fd, (1 - (y + 0.5) / HH) * FMAX / binHz) * AIRK; }
   const prev = H.scPrev && H.scPrev.length === HH && f > 1 ? H.scPrev : cur;
   for (let y = 0; y < HH; y++) { const a = prev[y], b = cur[y]; for (let x = 0; x < step; x++) { const u = (x + 1) / step, v = Math.round(a + (b - a) * u), k = (y * step + x) * 4; col.data[k] = LUT[v * 3]; col.data[k + 1] = LUT[v * 3 + 1]; col.data[k + 2] = LUT[v * 3 + 2]; col.data[k + 3] = 255; } }
+  { const S = f <= 1 ? (H.scS = {}) : H.scS || (H.scS = {}), A = S.Q; harmPt(col.data, step, HH, 0, step, A, harmPk(e.fd, 0, e.fd.length, binHz, fdU(e), f0, S)); }
   g.putImageData(col, sx, 0); if (!back) { if (!H.scPrev || H.scPrev.length !== HH) H.scPrev = new Float32Array(HH); H.scPrev.set(cur); }
   if (P.res && f0) { // resonance analysis: mark the harmonics reinforced by resonances (local peaks of the harmonic envelope) in green
     const nh = Math.floor(FMAX / f0), A = []; for (let k = 1; k <= nh; k++) { const b = Math.round(k * f0 / binHz); let m = 0; for (let j = b - 1; j <= b + 1; j++) m = Math.max(m, e.fd[Math.max(0, Math.min(e.fd.length - 1, j))]); A.push(m); }
@@ -3687,7 +3728,7 @@ function specCol(e, f0, back) {
     for (let k = 1; k <= nh; k++) { const a0 = A[k - 1], am = k > 1 ? A[k - 2] : 0, ap = k < nh ? A[k] : 0; if (a0 >= th && a0 >= am && a0 >= ap) { const y = Math.round(HH - k * f0 / FMAX * HH); g.fillRect(sx, y - hh, step, hh * 2); } }
   }
 }
-function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; const gap = h / 6, fs = Math.round(Math.min(13, Math.max(8, gap * 0.55)) / TZ), sm = gap < 24; ax.innerHTML = [1000, 2000, 3000, 4000, 5000, 6000].map(f => `<span style="top:${Math.max(fs * 0.6, (1 - f / FMAX) * h)}px;font-size:${fs}px;white-space:nowrap">${f / 1000}${sm ? '' : ' <small>kHz</small>'}</span>`).join(''); }
+function drawAxis() { const ax = $('#h-axis'); if (!ax) return; const h = ax.clientHeight; const gap = h / 5, fs = Math.round(Math.min(13, Math.max(8, gap * 0.55)) / TZ), sm = gap < 24; ax.innerHTML = [1000, 2000, 3000, 4000, 5000].map(f => `<span style="top:${Math.max(fs * 0.6, (1 - f / FMAX) * h)}px;font-size:${fs}px;white-space:nowrap">${f / 1000}${sm ? '' : ' <small>kHz</small>'}</span>`).join(''); }
 function drawSpecOv() {
   if (H.srev) { drawSpecReview(); return; }
   const cv = $('#h-specov'); if (!cv || !cv.width) return; const g = cv.getContext('2d'), W = cv.width, HH = cv.height, d = dprOf(cv); g.clearRect(0, 0, W, HH);
@@ -3729,10 +3770,10 @@ function paintPane(cv, o, win, label, tgt) {
     if (!o._cv || o._cv.width !== W || o._cv.height !== spH) { o._cv = document.createElement('canvas'); o._cv.width = W; o._cv.height = spH; o._win = win; o._n = 0; const og = o._cv.getContext('2d'); og.fillStyle = '#05050A'; og.fillRect(0, 0, W, spH); }
     else if (o._win !== win) { // window grew: rescale what is already drawn instead of repainting everything (no stall, no gap)
       const nc = document.createElement('canvas'); nc.width = W; nc.height = spH; const ng = nc.getContext('2d'); ng.fillStyle = '#05050A'; ng.fillRect(0, 0, W, spH); ng.imageSmoothingEnabled = false; ng.drawImage(o._cv, 0, 0, Math.round(W * o._win / win), spH); o._cv = nc; o._win = win; }
-    const og = o._cv.getContext('2d'), n = nCols(o), nb = o.bins;
+    const og = o._cv.getContext('2d'), n = nCols(o), nb = o.bins, PK = pkOf(o), ak = PK ? AIRK : 1;
     for (let i = o._n; i < n; i++) { const x0 = Math.floor(tsOf(o, i) / win * W), x1 = Math.max(x0 + 1, Math.floor((i + 1 < n ? tsOf(o, i + 1) : tsOf(o, i) + 1 / 30) / win * W)); if (x0 >= W) break; const w = Math.min(x1, W) - x0, img = og.createImageData(w, spH), c = colOf(o, i);
-      for (let y = 0; y < spH; y++) { const v = c[Math.min(nb - 1, Math.floor((1 - y / spH) * nb))]; for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
-      og.putImageData(img, x0, 0); }
+      for (let y = 0; y < spH; y++) { const v = Math.round(c[Math.min(nb - 1, Math.floor((1 - y / spH) * nb))] * ak); for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; img.data[k] = LUT[v * 3]; img.data[k + 1] = LUT[v * 3 + 1]; img.data[k + 2] = LUT[v * 3 + 2]; img.data[k + 3] = 255; } }
+      if (PK && i) harmPt(img.data, w, spH, 0, w, PK[i - 1], PK[i]); og.putImageData(img, x0, 0); }
     o._n = n; g.drawImage(o._cv, 0, sigH);
     // signal strip
     if (o.amp) { const mid = sigH / 2, gr = g.createLinearGradient(0, 0, 0, sigH); gr.addColorStop(0, '#9FDCFF'); gr.addColorStop(0.5, '#4FB8F5'); gr.addColorStop(1, '#9FDCFF'); g.fillStyle = gr;
@@ -3751,11 +3792,12 @@ function tIdx(o, t) { const n = nCols(o); if (!n) return -1; if (!o.ts) return c
 function specImg(o, t0, t1, W, Hh) {
   W = Math.max(1, W | 0); Hh = Math.max(1, Hh | 0); const mp = takeMap(o), sh = mp.a.toFixed(3) + '/' + mp.b.toFixed(1);
   const k = t0.toFixed(3) + '|' + t1.toFixed(3) + '|' + W + '|' + Hh + '|' + nCols(o) + '|' + sh; if (o._ri && o._rk === k) return o._ri;
-  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), img = g.createImageData(W, Hh), D8 = img.data, nb = o.bins, dur = durOf(o), n = nCols(o);
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), img = g.createImageData(W, Hh), D8 = img.data, PK = pkOf(o), ak = PK ? AIRK : 1, nb = o.bins, dur = durOf(o), n = nCols(o);
   const ci = new Int32Array(W), cf = new Float32Array(W); for (let x = 0; x < W; x++) { const t = t0 + (x + 0.5) / W * (t1 - t0); if (t < 0 || t > dur + 0.05) { ci[x] = -1; continue; } const i = tIdx(o, t); ci[x] = i; if (i + 1 < n) { const a = tsOf(o, i), b = tsOf(o, i + 1); cf[x] = b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0; } }
   const r0 = new Int32Array(Hh), rf = new Float32Array(Hh); for (let y = 0; y < Hh; y++) { const fp = (1 - (y + 0.5) / Hh) * nb - 0.5, i0 = Math.max(0, Math.min(nb - 2, Math.floor(fp))); r0[y] = i0; rf[y] = Math.max(0, Math.min(1, fp - i0)); }
   for (let x = 0; x < W; x++) { const i = ci[x], A = i >= 0 ? colOf(o, i) : null, B = i >= 0 && i + 1 < n ? colOf(o, i + 1) : A, u = cf[x];
-    for (let y = 0; y < Hh; y++) { const p = (y * W + x) * 4; if (A) { const r = r0[y], f = rf[y], va = A[r] + (A[r + 1] - A[r]) * f, vb = B[r] + (B[r + 1] - B[r]) * f; let v = Math.round((va + (vb - va) * u) * mp.a + mp.b); v = v < 0 ? 0 : v > 255 ? 255 : v; D8[p] = LUT[v * 3]; D8[p + 1] = LUT[v * 3 + 1]; D8[p + 2] = LUT[v * 3 + 2]; } else { D8[p] = 5; D8[p + 1] = 5; D8[p + 2] = 10; } D8[p + 3] = 255; } }
+    for (let y = 0; y < Hh; y++) { const p = (y * W + x) * 4; if (A) { const r = r0[y], f = rf[y], va = A[r] + (A[r + 1] - A[r]) * f, vb = B[r] + (B[r + 1] - B[r]) * f; let v = Math.round(((va + (vb - va) * u) * mp.a + mp.b) * ak); v = v < 0 ? 0 : v > 255 ? 255 : v; D8[p] = LUT[v * 3]; D8[p + 1] = LUT[v * 3 + 1]; D8[p + 2] = LUT[v * 3 + 2]; } else { D8[p] = 5; D8[p + 1] = 5; D8[p + 2] = 10; } D8[p + 3] = 255; } }
+  if (PK) { const k = W / (t1 - t0), i1 = Math.min(n - 1, tIdx(o, t1) + 1); let a = Math.max(0, tIdx(o, t0)); for (let i = a + 1; i <= i1; i++) { const xa = (tsOf(o, a) - t0) * k, xb = (tsOf(o, i) - t0) * k; if (xb - xa < 1 && i < i1) continue; harmPt(D8, W, Hh, xa, Math.max(1, xb - xa), PK[a], PK[i], mp); a = i; } }
   g.putImageData(img, 0, 0); o._ri = c; o._rk = k; return c;
 }
 function tStep(span) { return [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 60].find(s => span / s <= 9) || 60; }
@@ -3837,7 +3879,7 @@ function setSrev(v) { H.srev = !!v; const h = document.getElementById('home'); i
 function drawCmp() {
   const rc = $('#h-ref'), lc = $('#h-cmplive'), msg = $('#h-refmsg'); if (!rc || !rc.width) return;
   const tg = H.cmpTarget || 'bot', rec = !!(H.sess && H.eng && H.eng.rec && H.eng.rec.state === 'recording');
-  const liveO = rec ? (H.sess._view || (H.sess._view = { bins: SPB, list: H.sess.cols, ts: H.sess.ts, amp: H.sess.amp })) : null;
+  const liveO = rec ? (H.sess._view || (H.sess._view = { bins: SPB, list: H.sess.cols, pk: H.sess.pk || (H.sess.pk = []), ts: H.sess.ts, amp: H.sess.amp })) : null;
   let top = H.cmpTop || (REF ? Object.assign(REF, { label: REF.label || T('نمونه‌ی مربی', 'Coach reference') }) : null), bot = H.cmpBot;
   if (rec) { if (tg === 'top') top = liveO; else bot = liveO; }
   // while recording: a fixed 30-second sweep like Voiceprint, so the bar runs on without jumping
@@ -3865,7 +3907,7 @@ async function recallTo(pane, src) {
     const HR = !!res.specHR, nb = HR ? SPB : 128, BIN = HR ? res.binsHR : res.bins, SP = HR ? res.specHR : res.spec, bhz = HR ? res.hzHR : 8000 / (res.bins - 1), nf = res.frames, u = new Uint8Array(nf * nb);
     for (let i = 0; i < nf; i++) for (let b = 0; b < nb; b++) { const fk = (b + 0.5) / nb * FMAX / bhz, k0 = Math.min(BIN - 2, Math.floor(fk)), fr = Math.min(1, Math.max(0, fk - k0)); u[i * nb + b] = Math.round(SP[i * BIN + k0] * (1 - fr) + SP[i * BIN + k0 + 1] * fr); }
     const hopS = res.dur / Math.max(1, nf), ts = Array.from({ length: nf }, (_, i) => i * hopS), amp = res.db ? Array.from(res.db) : null;
-    const o = { bins: nb, cols: u, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
+    const o = { bins: nb, cols: u, hr: HR && res.f0 ? { sp: SP, n: BIN, hz: bhz, f0: res.f0 } : null, label, ts, amp, dur: res.dur, take: src.take || null, f0: res.f0 ? Array.from(res.f0, h => h > 0 ? Math.round(hz2m(h) * 10) / 10 : 0) : null };
     if (P.view !== 'cmp' && pane !== 'top') H.curTake = o; /* v2.29.3 */
     if (P.view === 'pitch') { H.ptake = o; H.vz = H.vz || {}; H.vz.pitch = vzWin(o, false); setPrev(true); drawStatic(); toast('♪ ' + label); closeSheet(); return; }
     if (P.view === 'spec') { H.specTake = o; H.vz = H.vz || {}; H.vz.spec = vzWin(o, false); setSrev(true); drawStatic(); toast('▥ ' + label); closeSheet(); return; }
@@ -3914,26 +3956,26 @@ async function recToggle() {
   } catch (er) { toast(T('ضبط در این مرورگر ممکن نشد.', 'Recording is not available in this browser.')); }
 }
 function liveTick(e, r) { // live sweep for the Compare view: left → right from 0 sec, restarts at the end of the window
-  let L = H.live; const now = performance.now(); if (!L) L = H.live = { bins: SPB, list: [], ts: [], amp: [], t0: now, k: 0, live: true }; if (L.list.length > 2000) { L.list.splice(0, 1000); L.ts.splice(0, 1000); L.amp.splice(0, 1000); L._ri = null; }
+  let L = H.live; const now = performance.now(); if (!L) L = H.live = { bins: SPB, list: [], pk: [], S: {}, ts: [], amp: [], t0: now, k: 0, live: true }; if (L.list.length > 2000) { L.list.splice(0, 1000); L.pk.splice(0, 1000); L._n = Math.max(0, (L._n || 0) - 1000); L.ts.splice(0, 1000); L.amp.splice(0, 1000); L._ri = null; }
   if (++L.k % 2) return; const nb = SPB, col = fdCol(e.fd, nb);
-  L.list.push(col); L.ts.push((now - L.t0) / 1000); L.amp.push(r.db);
+  L.list.push(col); L.pk.push(harmPk(e.fd, 0, e.fd.length, ac().sampleRate / 4096, fdU(e), r.f0, L.S)); L.ts.push((now - L.t0) / 1000); L.amp.push(r.db);
 }
 function sessTick(e, r, midi, ring) {
   const s = H.sess; if (!s || s.cols.length > 4800 || H.hold) return; /* v2.28.3: every frame (60/s), not every 2nd */
   const nb = SPB, col = fdCol(e.fd, nb);
-  s.cols.push(col); s.ts.push((performance.now() - s.t0) / 1000); s.amp.push(r.db); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
+  s.cols.push(col); (s.pk || (s.pk = [])).push(harmPk(e.fd, 0, e.fd.length, ac().sampleRate / 4096, fdU(e), r.f0, s.hS || (s.hS = {}))); s.ts.push((performance.now() - s.t0) / 1000); s.amp.push(r.db); s.f0.push(r.f0 ? Math.round(midi * 10) / 10 : 0); if (r.f0) { s.ring.push(ring); s.cl.push(r.clarity || 0); }
 }
 function finishSess(s) {
   if (!s || s.cols.length < 20) { H.last = null; return; }
   const nb = SPB, u = new Uint8Array(s.cols.length * nb); s.cols.forEach((c, i) => u.set(c, i * nb));
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  H.lastLive = true; H.last = { g0: ingOf(), r0: [P.dbMin || -105, P.dbMax || -25], bins: nb, cols: u, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now(), ts: s.ts, amp: s.amp, dur: s.ts.length ? s.ts[s.ts.length - 1] : 0 };
+  H.lastLive = true; H.last = { g0: ingOf(), r0: [P.dbMin || -105, P.dbMax || -25], bins: nb, cols: u, pk: s.pk, f0: s.f0, ring: mean(s.ring), cl: mean(s.cl), ons: s.ons, at: Date.now(), ts: s.ts, amp: s.amp, dur: s.ts.length ? s.ts[s.ts.length - 1] : 0 };
 }
 function saveRef() {
   if (!H.last) { toast(T('اول یک ضبط از همین صفحه انجام دهید (● را بزنید، بخوانید، دوباره ● را بزنید).', 'First record a take on this screen.')); return; }
   REF = H.last; H.refImg = null;
   { const L = APP().takes ? APP().takes() : [], tk = L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0]; if (tk && !tk.ref && Math.abs((tk.at || 0) - (H.last.at || 0)) < 120000 && APP().markCoach) { const cn = APP().coachCount ? APP().coachCount() + 1 : 1; APP().markCoach(tk.id, T('مربی ', 'Coach ') + faN(cn)); } } /* v2.29.1: «ذخیره» also files the take under «صدای مربی» */
-  try { localStorage.setItem('fvt-ref', JSON.stringify({ bins: REF.bins, c: u8b64(REF.cols), f0: REF.f0, ring: REF.ring, cl: REF.cl, ons: REF.ons, at: REF.at })); toast(T('نمونه‌ی مربی ذخیره شد. نمای «مقایسه با مربی» را ببینید.', 'Coach reference saved. Open the Coach view.')); }
+  try { localStorage.setItem('fvt-ref', JSON.stringify({ bins: REF.bins, fm: FMAX, c: u8b64(REF.cols), f0: REF.f0, ring: REF.ring, cl: REF.cl, ons: REF.ons, at: REF.at })); toast(T('نمونه‌ی مربی ذخیره شد. نمای «مقایسه با مربی» را ببینید.', 'Coach reference saved. Open the Coach view.')); }
   catch (e) { toast(T('حافظه پر است؛ نمونه فقط تا بستن برنامه می‌ماند.', 'Storage full; reference kept until you close the app.')); }
   setView('cmp');
 }
@@ -4325,7 +4367,7 @@ async function takeO(id) { const o = APP().ensure ? await APP().ensure(id) : nul
   const hop = res.dur / Math.max(1, nf), f0 = res.f0 ? Array.from(res.f0).filter(h => h > 0).map(hz2m).sort((a, b) => a - b) : [];
   let ring = 0, rn = 0; for (let i = 0; i < nf; i++) { if (!res.f0 || !(res.f0[i] > 0)) continue; let a = 0, b2 = 0; for (let b = 0; b < nb; b++) { const p = Math.pow(10, SP ? u[i * nb + b] / 28 : 0); a += p; const f = (b + 0.5) / nb * FMAX; if (f >= 2000 && f < 4000) b2 += p; } if (a) { ring += b2 / a; rn++; } }
   const q = x => f0.length ? f0[Math.min(f0.length - 1, Math.max(0, Math.round(x * (f0.length - 1))))] : NaN;
-  return { bins: nb, cols: u, ts: Array.from({ length: nf }, (_, i) => i * hop), dur: res.dur, lo: q(0.05), hi: q(0.95), ring: rn ? ring / rn * 100 : 0 }; }
+  return { bins: nb, cols: u, hr: HR && res.f0 ? { sp: SP, n: BIN, hz: bhz, f0: res.f0 } : null, ts: Array.from({ length: nf }, (_, i) => i * hop), dur: res.dur, lo: q(0.05), hi: q(0.95), ring: rn ? ring / rn * 100 : 0 }; }
 async function baCard() { const tk = (APP().takes ? APP().takes() : []).slice().sort((a, b) => (a.at || a.id) > (b.at || b.id) ? 1 : -1);
   if (tk.length < 2) { toast(T('برای کارت قبل و بعد دست‌کم دو ضبط لازم است.', 'You need at least two takes for the card.')); return null; }
   toast(T('در حال ساخت کارت…', 'Making the card…'), 4000); const A = await takeO(tk[0].id), B = await takeO(tk[tk.length - 1].id); if (!A || !B) return null; await document.fonts.ready;
@@ -4354,7 +4396,7 @@ function helpSheet() {
   const l = APP().lic && APP().lic(), dv = APP().dev && APP().dev(), dvf = dv ? dv.slice(0, 4) + '-' + dv.slice(4, 8) : '';
   openSheet(`<div class="sh"><b>${T('راهنما', 'Help')}</b><span>FVT VoiceGraph</span></div>
 <div class="grp" id="h-subrow">${it('go', '🔑', T('اشتراک · کد فعال‌سازی', 'Subscription · activation code'), (l && l.ok ? T('فعال', 'Active') + (l.name ? ' · ' + T('ثبت‌شده برای ', 'registered to ') + esc(l.name) : '') + (l.phone ? ' · ' + esc(String(l.phone).slice(0, 4) + '***' + String(l.phone).slice(-4)) : '') : T('فعال نیست', 'Not active')) + (dvf ? ` · ${T('شناسه‌ی دستگاه', 'Device ID')} <span style="font-family:var(--mono,monospace);direction:ltr;unicode-bidi:isolate">${dvf}</span>` : ''), 'data-v="lock"', 'hi')}</div>
-<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.56 · 2026-12-29</p>
+<p class="note" style="direction:ltr;text-align:left;font-weight:700">FVT VoiceGraph v3.58 · 2026-12-31</p>
 <p class="note">${T('<b>پخش برای هنرجو در گوگل‌میت</b>: کروم صدای تب‌های خودش را از میکروفون حذف می‌کند، پس پخش VoiceGraph خودبه‌خود به هنرجو نمی‌رسد. VoiceGraph را در یک تب کروم باز کنید ← در میت «ارائه» (Present) ← Chrome Tab ← تب VoiceGraph ← «Share tab audio» روشن ← Share. حالا هنرجو صفحه را می‌بیند و هر ضبطی را که پلی کنید می‌شنود.', '<b>Playing to the student in Google Meet</b>: Chrome removes its own tabs’ sound from your microphone, so VoiceGraph playback does not reach the student by itself. Open VoiceGraph in a Chrome tab → in Meet Present → Chrome Tab → the VoiceGraph tab → keep “Share tab audio” on → Share. The student now sees the screen and hears every take you play.')}</p>
 <p class="note">${T('<b>میان‌برهای کامپیوتر</b>: Space مکث/ادامه · Esc توقف · F2 پنجره‌ی زمان · ← و → نت پایین و بالای مرجع.<br><b>هنگام ضبط</b> فقط ■ و ● کار می‌کنند. بعد از پر شدن پنجره، تصویر به چپ می‌لغزد و ▶ همان آخرین پنجره را از چپ دوباره می‌کشد.<br><b>مقایسه</b>: در حالت «تک» با «بالا» یا «پایین» ضبط به همان نیمه می‌رود و نیمه‌ی دیگر برای خواندن هنرجو یا بازخوانی صدای مربی آماده است.', '<b>Computer shortcuts</b>: Space pause/continue · Esc stop · F2 time window · ← and → low and high reference notes.<br><b>While recording</b> only ■ and ● work. When the window fills the image scrolls left, and ▶ redraws that last window from the left.<br><b>Compare</b>: in Single, Upper or Lower moves the take to that half; the other half is ready for the student or a recalled coach take.')}</p>
 <p class="note" style="opacity:.7;font-size:11px;direction:ltr;text-align:left">Piano sound: Salamander Grand Piano V3 by Alexander Holm — CC BY 3.0</p>
@@ -4501,7 +4543,7 @@ function torsoOpen(pre, gl) { { const o = document.getElementById('fvt-torso'); 
   const go = () => { if (!document.getElementById('fvt-torso')) return; if (!window.FVT3 || !window[['FVTTORSO', 'FVTGLOT', 'FVTSECG'][gl || 0]]) return torsoFail(r); try { TOR = window[['FVTTORSO', 'FVTGLOT', 'FVTSECG'][gl || 0]].mount(r, h, T(true, false)); if (pre) { let n = 0; const w = setInterval(() => { if (!document.getElementById('fvt-torso') || ++n > 240) return clearInterval(w); if (gl === 2 ? window.T3h && T3h.ready : window.T3 && T3.ready) { clearInterval(w); try { if (gl || /^(x\d+|coach|list)$/.test(pre)) TOR.go(pre); else T3.set(pre === 'rel' ? { on: ['dia', 'pelv'], cam: T3.V.front.slice(), b: 0 } : { on: ['dia', 'pelv', 'lung'], cam: T3.V.front.slice() }); } catch (x) {} } }, 250); } } catch (e) { torsoFail(r, T('این دستگاه نمایش سه‌بعدی را پشتیبانی نمی‌کند.', 'This device does not support 3D display.')); } };
   v3dLoad().then(ok => { if (!ok || !window.FVT3) return torsoFail(r); if (window[['FVTTORSO', 'FVTGLOT', 'FVTSECG'][gl || 0]]) return go(); const sc = document.createElement('script'); sc.src = gl === 2 ? 'gate3d.js?v=1' : 'torso3d.js?v=8'; sc.onload = go; sc.onerror = () => torsoFail(r); document.head.appendChild(sc); }); }
 function torsoClose(nav) { if (TOR) { try { TOR.stop(); } catch (e) {} TOR = null; } const h = document.getElementById('fvt-torso'); if (h) h.remove(); if (!nav) navDrop('torso'); }
-let V3DP = null; function v3dLoad() { if (window.FVTANAT && window.FVTART) return Promise.resolve(true); return V3DP || (V3DP = new Promise(res => { const sc = document.createElement('script'); sc.src = 'vg3d.js?v=12'; sc.onload = () => res(true); sc.onerror = () => { V3DP = null; res(false); }; document.head.appendChild(sc); })); }
+let V3DP = null; function v3dLoad() { if (window.FVTANAT && window.FVTART) return Promise.resolve(true); return V3DP || (V3DP = new Promise(res => { const sc = document.createElement('script'); sc.src = 'vg3d.js?v=13'; sc.onload = () => res(true); sc.onerror = () => { V3DP = null; res(false); }; document.head.appendChild(sc); })); }
 function anatOpen(k) { const mir = k === 'mirror'; if (mir) k = 'thy'; const go = () => { try { const o = { lang: T('fa', 'en'), mirror: mir ? 1 : 0 }; if ((k === 'zp' || k === 'ed') && anatOpenAt != null) o.t = anatOpenAt; anatOpenAt = null; window.FVTANAT.open(k, o); } catch (e) { toast(T('باز کردن آناتومی ممکن نشد.', 'Could not open the anatomy.')); } };
   if (window.FVTANAT) return go(); if (H.anatLoading) return; H.anatLoading = true; toast(T('در حال بارگذاری حنجره‌ی سه‌بعدی…', 'Loading the 3D larynx…'), 2500);
   v3dLoad().then(ok => { H.anatLoading = false; if (ok && window.FVTANAT) go(); else toast(T('فایل آناتومی بارگذاری نشد؛ اینترنت را بررسی کنید.', 'The anatomy file did not load; check the connection.'), 4000); }); }
@@ -4928,7 +4970,7 @@ function wmBar() { let b = document.getElementById('fvt-wb'); if (!b) { b = docu
   const h = `<button class="m" data-w="back">${T('› برگشت به کتاب', '‹ Back to the book')}</button><i></i>` + ['T', 'F', 'B'].filter(wmHas).map(w => `<button data-w="tog" data-v="${w}" class="${WM.open[w] ? 'on' : ''}" aria-pressed="${!!WM.open[w]}">${wmN[w]()}</button>`).join('') + `<i></i>` + [['side', T('کنار هم', 'Side by side')], ['tb', T('بالا و پایین', 'Above and below')]].map(x => `<button data-w="pre" data-v="${x[0]}" class="${!WM.free && WM.pre === x[0] ? 'on' : ''}">${ic(x[0])}${x[1]}</button>`).join(''); if (b._h !== h) b.innerHTML = b._h = h; }
 function wmFrame(w) { let f = document.querySelector('.fvt-wf[data-w=' + w + ']'); if (!f) { f = document.createElement('div'); f.className = 'fvt-wf'; f.dataset.w = w; f.dir = T('rtl', 'ltr'); f.innerHTML = '<div class="s"></div>' + ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'].map(e => `<u data-e="${e}"></u>`).join(''); document.body.appendChild(f); f.addEventListener('pointerdown', wmDown); f.addEventListener('click', wmTap); f.addEventListener('dblclick', e => { if (e.target.closest('.s') && !e.target.closest('button')) wmMax(w); }); }
   const seg = w === 'F' ? `<span class="g">${[['3d', T('سه‌بعدی', '3D')], ['2d', T('دوبعدی', '2D')], ['mv', T('آموزش', 'Lesson')]].map(x => `<button data-w="fm" data-v="${x[0]}" class="${(WM.mv ? 'mv' : WM.m) === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</span>` : ''; const h = `<b>${wmN[w]()}</b>${seg}<button data-w="max" aria-label="${T('تمام صفحه', 'Maximise')}">${WM.max === w ? '❐' : '▢'}</button><button data-w="tog" data-v="${w}" aria-label="${T('بستن', 'Close')}">✕</button>`; const s = f.firstChild; if (s._h !== h) s.innerHTML = s._h = h; return f; }
-function wmFsrc() { return WM.mv ? (BK.lesson === '07' ? 'zero' : 'edge') + '.html?v=4&win' + T('', '&en') : WM.m === '3d' ? 'folds3d.html?v=1&js=' + encodeURIComponent('vg3d.js?v=12') + T('', '&en') : 'folds.html?v=2' + T('', '&en'); }
+function wmFsrc() { return WM.mv ? (BK.lesson === '07' ? 'zero' : 'edge') + '.html?v=4&win' + T('', '&en') : WM.m === '3d' ? 'folds3d.html?v=2&js=' + encodeURIComponent('vg3d.js?v=13') + T('', '&en') : 'folds.html?v=2' + T('', '&en'); }
 /* put every window in its place */
 function wmPaint(quiet) { const H = document.documentElement, S = H.style; ['T', 'F', 'B'].forEach(w => { const up = wmUp(w) && (!WM.max || WM.max === w); let f = document.querySelector('.fvt-wf[data-w=' + w + ']'); if (!up || !WM.r[w]) { if (f) f.style.display = 'none'; return; } f = wmFrame(w); f.style.display = ''; const r = WM.max === w ? wmA() : WM.r[w], z = 2147483100 + WM.z.indexOf(w) * 10; Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', zIndex: z + 3 }); const X = Math.round(r.x), Y = Math.round(r.y + WMS), W = Math.round(r.w), Hh = Math.round(r.h - WMS), k = w.toLowerCase();
     if (w === 'T') { const m = BD.kind === 'home' || BD.kind === 'vz' ? [900, 500] : [400, 400], s = Math.min(1, W / m[0], Hh / m[1]); S.setProperty('--wmtx', X + 'px'); S.setProperty('--wmty', Y + 'px'); S.setProperty('--wmtw', W / s + 'px'); S.setProperty('--wmth', Hh / s + 'px'); S.setProperty('--wmts', s); S.setProperty('--wmtz', z); { const ob = document.getElementById('rfob'), sm = s < .8; if (ob && ob._sm !== sm) { ob._sm = sm; ob.classList.toggle('mini', sm); } } H.classList.toggle('bkn', W / s < 820); } else if (w === 'B') { S.setProperty('--wmbx', X + 'px'); S.setProperty('--wmby', Y + 'px'); S.setProperty('--wmbw', W + 'px'); S.setProperty('--wmbh', Hh + 'px'); S.setProperty('--wmbz', z); } else { const i = wmF(); if (i) Object.assign(i.style, { left: X + 'px', top: Y + 'px', width: W + 'px', height: Hh + 'px', zIndex: z, visibility: '' }); } });
@@ -5196,7 +5238,7 @@ function dkTool(t, el, o) {
     fit(); let n = 0; const iv = setInterval(() => { look(); if (++n > 20) clearInterval(iv); }, 600); try { new ResizeObserver(fit).observe(el); } catch (er) {} return {}; }
   if (ap) { el.innerHTML = `<iframe src="index.html?dk=${encodeURIComponent(ap)}" allow="microphone; camera; autoplay" style="border:0;width:100%;height:100%;display:block;border-radius:0 0 12px 12px;background:#0b0f14"></iframe>`; return {}; }
   if (t === 'anat' || t === 'mir') { el.innerHTML = `<iframe src="desk-anat.html?k=thy${t === 'mir' ? '&m=1' : ''}&l=${T('fa', 'en')}" allow="microphone; autoplay" style="border:0;width:100%;height:100%;display:block;border-radius:0 0 12px 12px"></iframe>`; return {}; }
-  if (t === 'fold3') { el.innerHTML = `<iframe src="folds3d.html?v=1&js=${encodeURIComponent('vg3d.js?v=12')}${T('', '&en')}" style="border:0;width:100%;height:100%;display:block;border-radius:0 0 12px 12px;background:#070505"></iframe>`; const f = el.firstChild; let dead = false; dkMic().then(() => { const go = () => { if (dead) return; const q = f.contentWindow && f.contentWindow.FOLDS; if (q && DK.src) q.src(DK.src); else setTimeout(go, 200); }; go(); }).catch(() => {}); return { stop() { dead = true; try { f.contentWindow.FOLDS.src(null); } catch (e) {} } }; }
+  if (t === 'fold3') { el.innerHTML = `<iframe src="folds3d.html?v=2&js=${encodeURIComponent('vg3d.js?v=13')}${T('', '&en')}" style="border:0;width:100%;height:100%;display:block;border-radius:0 0 12px 12px;background:#070505"></iframe>`; const f = el.firstChild; let dead = false; dkMic().then(() => { const go = () => { if (dead) return; const q = f.contentWindow && f.contentWindow.FOLDS; if (q && DK.src) q.src(DK.src); else setTimeout(go, 200); }; go(); }).catch(() => {}); return { stop() { dead = true; try { f.contentWindow.FOLDS.src(null); } catch (e) {} } }; }
   if (t === 'met') { let bpm = 80, on = false, tm = 0, n = 0; el.innerHTML = `<div class="dk-met"><div class="dk-big"><span class="v">80</span> BPM</div><div class="dk-dots">${'<i></i>'.repeat(4)}</div><div class="dk-row"><button data-m="-5">−5</button><button data-m="-1">−1</button><button data-m="go" class="p">▶</button><button data-m="1">+1</button><button data-m="5">+5</button></div></div>`;
     const tick = () => { const ac = DK.ac || (DK.ac = new (window.AudioContext || window.webkitAudioContext)()); try { ac.resume(); } catch (e) {} const o = ac.createOscillator(), g = ac.createGain(), acc = n % 4 === 0; o.frequency.value = acc ? 1500 : 1000; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(acc ? 0.5 : 0.3, ac.currentTime + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.06); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.08);
       el.querySelectorAll('.dk-dots i').forEach((d, i) => d.classList.toggle('on', i === n % 4)); n++; tm = setTimeout(tick, 60000 / bpm); };
@@ -5737,7 +5779,7 @@ function verBox() { let v = {}; try { v = JSON.parse(localStorage.getItem('fvt-v
   const tk = ok => ok ? '<b style="color:#7ee2a0;-webkit-text-fill-color:#7ee2a0;font:800 9px/1 Int;margin-left:4px;opacity:1">✓</b>' : '';
   const nm = t => `<span style="font-family:Vaz,Vazirmatn,Tahoma,sans-serif;letter-spacing:0;margin-left:5px">${t}</span>`;
   const up = (x, t, ok) => `<span style="display:block;white-space:nowrap;color:#ffe2bf;-webkit-text-fill-color:#ffe2bf">${x ? 'v' + x : 'v…'}${nm(t)}${tk(ok)}</span>`;
-  return `<span id="fvtvers" style="display:inline-flex;flex-direction:column;vertical-align:bottom;font:600 10px/1.5 Int,monospace;letter-spacing:.5px;margin-left:6px"><span style="opacity:.6">${up(v.site, 'سایت', fresh && !!v.site)}${up(v.reg, 'ثبت‌نام', fresh && !!v.reg)}</span><span style="white-space:nowrap"><span style="opacity:.55">v3.56${nm('اپ')}</span>${tk(fresh && v.app === '3.56')}</span></span>`; }
+  return `<span id="fvtvers" style="display:inline-flex;flex-direction:column;vertical-align:bottom;font:600 10px/1.5 Int,monospace;letter-spacing:.5px;margin-left:6px"><span style="opacity:.6">${up(v.site, 'سایت', fresh && !!v.site)}${up(v.reg, 'ثبت‌نام', fresh && !!v.reg)}</span><span style="white-space:nowrap"><span style="opacity:.55">v3.58${nm('اپ')}</span>${tk(fresh && v.app === '3.58')}</span></span>`; }
   o.innerHTML = `<style>${PLCSS}</style><div class="w"><div class="top"><div class="br">CHOOSE YOUR PLAN ${verBox()}</div><button class="lg ${first ? 'blk' : ''}" data-pl="lang">🌐 Language</button>${first ? '' : '<button class="x" data-pl="close">✕</button>'}</div>
 <div class="cs"><div class="p vid"><div class="tag f">FREE</div><h3>Voice ID</h3><div class="sb fa">شناسنامهٔ صدا</div><div class="pr">Free <small>· 60 s · 3 tries<span class="fa"> · رایگان، ۳ بار</span></small></div>
 <ul><li><i>✓</i><div>Voice type<span class="fa"> · نوع صدا</span></div></li><li><i>✓</i><div>Range &amp; median note<span class="fa"> · وسعت صدا</span></div></li><li><i>✓</i><div>CPP · HNR · Jitter</div></li><li><i>✓</i><div>Shimmer · Ring · Vibrato</div></li><li><i>✓</i><div>Sent to the FVT team<span class="fa"> · برای تیم FVT</span></div></li></ul>
